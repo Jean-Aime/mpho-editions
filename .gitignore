@@ -1,0 +1,14 @@
+node_modules
+.next
+.next-perf
+.next-verify
+out
+.freebuff
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+perf-report.json
+perf-report-*.json
+.DS_Store
