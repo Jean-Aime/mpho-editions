@@ -29,7 +29,10 @@ export function CameraRig() {
 
     const baseZ = (chapter?.framing?.scale ?? 1) > 1.3 ? 4.82 : 5;
     const nextZ = (next?.framing?.scale ?? 1) > 1.3 ? 4.82 : 5;
-    const targetZ = baseZ + (nextZ - baseZ) * wipe - Math.sin(scrollState.local * Math.PI) * 0.04;
+    // the sine bow returns to 0 at the end of every chapter, so the dolly keeps
+    // moving through the hold without snapping when the chapter switches
+    const targetZ =
+      baseZ + (nextZ - baseZ) * wipe - Math.sin(scrollState.local * Math.PI) * motion.chapterDolly;
 
     const targetX = pointer.x * motion.parallaxX;
     const targetY = pointer.y * motion.parallaxY;

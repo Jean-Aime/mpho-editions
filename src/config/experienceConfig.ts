@@ -232,6 +232,8 @@ export const motion = {
   lookAtSway: 0.03,
   /** damped camera follow per frame */
   cameraLerp: 0.06,
+  /** forward dolly across each chapter's hold, so a single wheel notch moves the frame */
+  chapterDolly: 0.16,
   /** macro chapter blink interval range (seconds) */
   blinkInterval: [4.5, 7.0] as [number, number],
   /** idle playback rate for rigged GLTF clips */
@@ -279,11 +281,13 @@ export const liquid = {
   /** seconds of inertial catch-up on the transition progress */
   inertia: 0.55,
   /** chapter fraction that holds the camera before the wipe starts */
-  holdFraction: 0.72,
+  holdFraction: 0.55,
 };
 
 export const scrollSettings = {
-  lenis: { lerp: 0.08, smoothWheel: true, wheelMultiplier: 0.9 },
+  // lerp is the per-frame catch-up of the smoothed scroll: low values feel
+  // heavy and swallow a single wheel notch. 0.14 answers the first notch.
+  lenis: { lerp: 0.14, smoothWheel: true, wheelMultiplier: 1.05 },
   /** scrub duration (seconds) applied to scroll-linked tweens */
   scrub: 1.15,
 };
@@ -298,7 +302,7 @@ export const chapters: Chapter[] = [
     slot: '[SECTION_1_ASSET]',
     navLabel: 'Sanctuary',
     displayIndex: 1,
-    scrollVh: 400,
+    scrollVh: 260,
     layout: 'hero',
     theme: { top: '#1B362D', bottom: '#0C1713', accent: '#C8A26A', light: false },
     asset: { kind: 'image', src: '/images/chapter-1-hero.webp' },
@@ -314,7 +318,7 @@ export const chapters: Chapter[] = [
     slot: '[SECTION_2_ASSET]',
     navLabel: 'Mila Nest',
     displayIndex: 2,
-    scrollVh: 400,
+    scrollVh: 260,
     layout: 'right',
     theme: { top: '#2E5244', bottom: '#13251F', accent: '#E5C99B', light: false },
     asset: { kind: 'image', src: '/images/chapter-2-sanctuary.webp' },
@@ -344,7 +348,7 @@ export const chapters: Chapter[] = [
     slot: '[SECTION_3_ASSET]',
     navLabel: 'Skojet',
     displayIndex: 3,
-    scrollVh: 400,
+    scrollVh: 260,
     layout: 'left',
     theme: { top: '#1B362D', bottom: '#0C1713', accent: '#C8A26A', light: false },
     asset: { kind: 'image', src: '/images/chapter-3-conservation.webp' },
@@ -374,7 +378,7 @@ export const chapters: Chapter[] = [
     slot: '[SECTION_4_ASSET]',
     navLabel: 'Conservation',
     displayIndex: 4,
-    scrollVh: 400,
+    scrollVh: 260,
     layout: 'macro-right',
     theme: { top: '#26463C', bottom: '#0C1713', accent: '#E5C99B', light: false },
     asset: { kind: 'image', src: '/images/chapter-4-rituals.webp' },
@@ -404,7 +408,7 @@ export const chapters: Chapter[] = [
     slot: '[SECTION_5_ASSET]',
     navLabel: 'Slow Living',
     displayIndex: 5,
-    scrollVh: 400,
+    scrollVh: 260,
     layout: 'adapt',
     theme: {
       top: '#F5F3EE',
@@ -438,7 +442,7 @@ export const chapters: Chapter[] = [
     slot: '[SECTION_6A_COPY]',
     navLabel: 'Experiences',
     displayIndex: null,
-    scrollVh: 240,
+    scrollVh: 180,
     layout: 'narrative',
     theme: { top: '#3A6153', bottom: '#183028', accent: '#E5C99B', light: false },
     body:
@@ -449,7 +453,7 @@ export const chapters: Chapter[] = [
     slot: '[SECTION_6_ASSET]',
     navLabel: 'Experiences',
     displayIndex: 6,
-    scrollVh: 460,
+    scrollVh: 300,
     layout: 'capabilities',
     theme: { top: '#2E5244', bottom: '#0F1E19', accent: '#C8A26A', light: false },
     asset: { kind: 'image', src: '/images/chapter-6-experiences.webp' },
