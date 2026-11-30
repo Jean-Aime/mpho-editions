@@ -1,0 +1,85 @@
+import { useEffect, useState } from 'react';
+import { stay, type DrawerContent } from './config/experienceConfig';
+import { setEntered as setEnteredState, setSoundOn } from './lib/scroll';
+import { DetailDrawer } from './components/DetailDrawer';
+import { FinalSection } from './components/FinalSection';
+import { Hud } from './components/Hud';
+import { InquiryModal } from './components/InquiryModal';
+import { PinnedChapters } from './components/PinnedChapters';
+import { Preloader } from './components/Preloader';
+import { StayEstimator } from './components/StayEstimator';
+import { ScrollManager } from './scroll/ScrollManager';
+import { ExperienceCanvas } from './three/ExperienceCanvas';
+import { setAmbientEnabled, startAmbient } from './lib/audio';
+
+if (typeof window !== 'undefined') {
+  window.history.scrollRestoration = 'manual';
+}
+
+export default function App() {
+  const [entered, setEntered] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [drawer, setDrawer] = useState<DrawerContent | null>(null);
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  // lock native scroll until the entry flow is complete
+  useEffect(() => {
+    document.body.style.overflow = entered ? '' : 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [entered]);
+
+  const handleEnter = (withSound: boolean) => {
+    setEntered(true);
+    setEnteredState(true);
+    setSound(withSound);
+    setSoundOn(withSound);
+    if (withSound) startAmbient();
+  };
+
+  const toggleSound = () => {
+    const next = !sound;
+    setSound(next);
+    setSoundOn(next);
+    if (next) startAmbient();
+    else setAmbientEnabled(false);
+  };
+
+  return (
+    <div className="relative min-h-screen bg-[#0C1713]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:inline-flex focus:h-11 focus:items-center focus:rounded-full focus:bg-[#E5C99B] focus:px-5 focus:font-mono focus:text-[10px] focus:uppercase focus:tracking-[0.18em] focus:text-[#0C1713]"
+      >
+        Skip to content
+      </a>
+
+      <ExperienceCanvas />
+
+      <ScrollManager running={entered} paused={Boolean(drawer) || inquiryOpen} />
+
+      <main id="main" className="relative z-10">
+        <PinnedChapters onOpenDrawer={setDrawer} />
+        {stay.enableCalculator ? <StayEstimator /> : null}
+        <FinalSection onOpenDrawer={setDrawer} onInquiry={() => setInquiryOpen(true)} />
+      </main>
+
+      <Hud
+        sound={sound}
+        onToggleSound={toggleSound}
+        onOpenInquiry={() => setInquiryOpen(true)}
+      />
+
+      <DetailDrawer content={drawer} onClose={() => setDrawer(null)} />
+
+      <InquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
+
+      <Preloader onEnter={handleEnter} />
+    </div>
+  );
+}

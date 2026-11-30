@@ -1,0 +1,276 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --page-bg: #0c1713;
+    --volcanic-ink: #0c1713;
+    --moss: #1b362d;
+    --brass: #c8a26a;
+    --champagne: #e5c99b;
+    --mist: #f5f3ee;
+    color-scheme: dark;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scrollbar-width: none;
+    background: var(--page-bg);
+    /* stop iOS landscape text inflation */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--mist);
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* clip (not hidden) so the sticky chapter stage keeps working */
+    overflow-x: clip;
+  }
+
+  /* visible keyboard focus everywhere, including custom buttons and sliders */
+  :focus-visible {
+    outline: 2px solid var(--champagne);
+    outline-offset: 3px;
+  }
+
+  button,
+  [role='button'],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  /* Lenis */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+
+  ::selection {
+    background: rgba(200, 162, 106, 0.35);
+    color: #fff;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .u-eyebrow {
+    @apply font-mono text-[10px] uppercase tracking-[0.22em] sm:text-[11px];
+  }
+
+  .u-body {
+    @apply font-mono text-[10px] uppercase leading-[1.7] tracking-[0.06em] sm:text-[12px] sm:leading-[1.65];
+  }
+
+  .glass-pill {
+    @apply inline-flex items-center justify-center rounded-full border px-6 text-[11px] uppercase tracking-[0.18em] backdrop-blur-md transition-colors duration-300;
+    height: 44px;
+  }
+
+  .arrow-circle {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-300;
+  }
+
+  .arrow-circle:hover {
+    transform: rotate(45deg) scale(1.05);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* HUD safe-area placement (notches, rounded corners, home indicator)  */
+/* ------------------------------------------------------------------ */
+@layer utilities {
+  .hud-top-safe {
+    top: max(1.25rem, calc(env(safe-area-inset-top) + 0.75rem));
+  }
+
+  .hud-bottom-safe {
+    bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+  }
+
+  .hud-left-safe {
+    left: max(1.25rem, calc(env(safe-area-inset-left) + 0.75rem));
+  }
+
+  .hud-right-safe {
+    right: max(1.25rem, calc(env(safe-area-inset-right) + 0.75rem));
+  }
+
+  /* below the top pill on phones, top-right from tablet up */
+  .hud-selector {
+    top: calc(max(1.25rem, env(safe-area-inset-top) + 0.75rem) + 3.75rem);
+    right: max(1rem, calc(env(safe-area-inset-right) + 0.75rem));
+  }
+
+  @media (min-width: 640px) {
+    .hud-selector {
+      top: max(1.5rem, calc(env(safe-area-inset-top) + 1rem));
+      right: max(1.75rem, calc(env(safe-area-inset-right) + 1rem));
+    }
+  }
+}
+
+/* hide the hero micro-copy on short landscape viewports */
+@media (max-height: 620px) {
+  .hero-microcopy {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Stay estimator range sliders (32px touch area)                     */
+/* ------------------------------------------------------------------ */
+input[type='range'].stay-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].stay-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+input[type='range'].stay-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: #f5f3ee;
+  border: 1px solid rgba(12, 23, 19, 0.35);
+  box-shadow: 0 0 0 0 rgba(229, 201, 155, 0.3);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+input[type='range'].stay-slider:hover::-webkit-slider-thumb,
+input[type='range'].stay-slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 6px rgba(229, 201, 155, 0.18);
+}
+
+input[type='range'].stay-slider::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  border-radius: 999px;
+  background: #f5f3ee;
+  border: 1px solid rgba(12, 23, 19, 0.35);
+  transition: transform 180ms ease;
+}
+
+input[type='range'].stay-slider::-moz-range-track {
+  height: 2px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+input[type='range'].stay-slider:focus-visible {
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilities                                                           */
+/* ------------------------------------------------------------------ */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .grain-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* full-screen sticky stage; svh keeps the mobile toolbar from cropping it */
+  .stage-viewport {
+    height: 100vh;
+    height: 100svh;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes drawerIn {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

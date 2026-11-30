@@ -1,0 +1,118 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  fillCopy,
+  finalCta,
+  footer,
+  hudDrawers,
+  type DrawerContent,
+} from '../config/experienceConfig';
+import { setZone } from '../lib/scroll';
+import { BrandMark } from './BrandMarks';
+import { ScrambleText } from './ScrambleText';
+
+interface FinalSectionProps {
+  onOpenDrawer: (content: DrawerContent) => void;
+  onInquiry: () => void;
+}
+
+const ArrowUpRight = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+    <path d="M3.2 10.8 10.8 3.2M10.8 3.2H4.6M10.8 3.2v6.2" stroke="currentColor" strokeWidth="1.4" />
+  </svg>
+);
+
+export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.isIntersecting);
+      if (entry.isIntersecting) setZone('final');
+    }, { threshold: 0.25 });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative z-10 overflow-hidden bg-[linear-gradient(180deg,#0C1713_0%,#152A22_55%,#1B362D_100%)] px-6 pb-6 pt-28 sm:px-10"
+    >
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {[
+          ['16%', '22%', 2.4],
+          ['82%', '34%', 1.8],
+          ['58%', '16%', 2.2],
+          ['34%', '72%', 1.6],
+          ['72%', '80%', 2],
+        ].map(([left, top, size], i) => (
+          <span
+            key={i}
+            className="absolute animate-pulse-soft rounded-full bg-[#E5C99B]/70"
+            style={{
+              left: left as string,
+              top: top as string,
+              width: `${size}px`,
+              height: `${size}px`,
+              animationDelay: `${i * 1.1}s`,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative mx-auto flex max-w-[900px] flex-col items-center pb-24 pt-10 text-center">
+        <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-[#E5C99B]/70">
+          <BrandMark size={14} />
+          Reservations
+        </span>
+
+        <h2 className="mt-8 text-balance font-semibold leading-[1.08] tracking-[-0.035em] text-[#F5F3EE] text-[clamp(1.95rem,3.8vw,3.75rem)] sm:leading-[1.04]">
+          <ScrambleText text={fillCopy(finalCta.sans)} active={inView} />
+          <br />
+          <span className="font-serif font-normal italic text-[#E5C99B]">
+            <ScrambleText text={fillCopy(finalCta.serif)} active={inView} delay={120} />
+          </span>
+        </h2>
+
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={onInquiry}
+            className="glass-pill border-[#E5C99B]/50 bg-[#E5C99B]/10 px-7 text-[#F5F3EE] backdrop-blur-md transition-colors duration-300 hover:bg-[#E5C99B] hover:text-[#0C1713]"
+          >
+            {finalCta.button}
+          </button>
+          <button
+            type="button"
+            onClick={onInquiry}
+            aria-label={finalCta.button}
+            className="arrow-circle bg-[#E5C99B] text-[#0C1713]"
+          >
+            <ArrowUpRight />
+          </button>
+        </div>
+      </div>
+
+      <footer className="relative mx-auto grid max-w-[1180px] gap-3 border-t border-[#E5C99B]/20 py-6 text-[10px] text-[#F5F3EE]/65 sm:text-[11px] md:grid-cols-3 md:items-center">
+        <span className="font-mono uppercase tracking-[0.12em]">{footer.left}</span>
+
+        <button
+          type="button"
+          onClick={() => onOpenDrawer(hudDrawers.sustainability)}
+          className="text-left transition-colors hover:text-[#E5C99B] md:text-center"
+        >
+          {footer.center}
+        </button>
+
+        <span className="font-mono uppercase tracking-[0.12em] md:text-right">{footer.right}</span>
+      </footer>
+
+      <p className="relative pb-4 text-center font-mono text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE]/25">
+        {fillCopy(footer.copyright)}
+      </p>
+    </section>
+  );
+}
