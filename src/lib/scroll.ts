@@ -90,8 +90,10 @@ export function setRunProgress(progress: number, direction: number, rawVelocity:
   const prevIndex = scrollState.chapterIndex;
   const prevLight = scrollState.light;
 
-  const wipeWindow = Math.max(0.0001, 1 - liquid.holdFraction);
-  const transition = clamp01((local - liquid.holdFraction) / wipeWindow);
+  // a chapter may override the global hold (the hero starts its wipe at once)
+  const hold = chapters[index]?.holdFraction ?? liquid.holdFraction;
+  const wipeWindow = Math.max(0.0001, 1 - hold);
+  const transition = clamp01((local - hold) / wipeWindow);
 
   scrollState.runProgress = clamp01(progress);
   scrollState.chapterIndex = index;

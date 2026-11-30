@@ -117,6 +117,8 @@ export interface Chapter {
   displayIndex: number | null;
   /** scroll budget for this chapter, in viewport heights */
   scrollVh: number;
+  /** optional override of `liquid.holdFraction` — lower answers the first notch */
+  holdFraction?: number;
   theme: Theme;
   layout: ChapterLayout;
   /** omit for interstitial chapters with no 3D subject */
@@ -302,7 +304,9 @@ export const chapters: Chapter[] = [
     slot: '[SECTION_1_ASSET]',
     navLabel: 'Sanctuary',
     displayIndex: 1,
-    scrollVh: 260,
+    scrollVh: 200,
+    /** the opening frame answers the very first wheel notch — no hold */
+    holdFraction: 0,
     layout: 'hero',
     theme: { top: '#1B362D', bottom: '#0C1713', accent: '#C8A26A', light: false },
     asset: { kind: 'image', src: '/images/chapter-1-hero.webp' },
