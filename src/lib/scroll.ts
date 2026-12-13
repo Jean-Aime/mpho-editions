@@ -74,13 +74,6 @@ export function chapterAt(progress: number): { index: number; local: number } {
   return { index, local };
 }
 
-/** True when the incoming chapter is the light-mode chapter and we are most of the way in. */
-function resolveLight(index: number, transition: number): boolean {
-  const current = chapters[index]?.theme.light ?? false;
-  const next = chapters[index + 1]?.theme.light ?? false;
-  return transition > 0.5 ? next : current;
-}
-
 /**
  * Called by the ScrollTrigger on every scroll frame.
  * Returns true when a discrete (React-visible) value changed.
@@ -102,7 +95,10 @@ export function setRunProgress(progress: number, direction: number, rawVelocity:
   scrollState.direction = direction >= 0 ? 1 : -1;
   scrollState.rawVelocity = rawVelocity;
   scrollState.velocity = clamp01(Math.abs(rawVelocity) / liquid.velocityNorm);
-  scrollState.light = resolveLight(index, transition);
+  // forward: the palette follows the rising wave; backward: it changes at the cut
+  const nextLight = chapters[index + 1]?.theme.light ?? false;
+  scrollState.light =
+    direction >= 0 && transition > 0.5 ? nextLight : (chapters[index]?.theme.light ?? false);
 
   if (prevIndex !== index || prevLight !== scrollState.light) {
     emitScroll();

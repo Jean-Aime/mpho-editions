@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { brand, footer } from '../config/experienceConfig';
+import { footer } from '../config/experienceConfig';
 import { useFocusTrap } from '../lib/useFocusTrap';
-import { BrandMark } from './BrandMarks';
+import { BrandLogo } from './BrandMarks';
 
 interface InquiryModalProps {
   open: boolean;
@@ -61,12 +61,7 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
           />
 
           <header className="relative flex items-start justify-between gap-4">
-            <span className="inline-flex items-center gap-2 text-[#E5C99B]">
-              <BrandMark size={18} />
-              <span className="font-mono text-[9px] uppercase tracking-[0.24em]">
-                {brand.logo.wordmarkSmall}
-              </span>
-            </span>
+            <BrandLogo tone="on-dark" className="h-8 w-[128px]" />
             <button
               type="button"
               onClick={onClose}

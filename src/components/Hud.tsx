@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { brand, chapters, indexItems, stay } from '../config/experienceConfig';
 import { getScrollVersion, scrollState, subscribeScroll } from '../lib/scroll';
-import { BrandMark, ParentWordmark } from './BrandMarks';
+import { BrandLogo } from './BrandMarks';
 
 interface HudProps {
   sound: boolean;
@@ -68,8 +68,10 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
         <div
           className={`pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border ${softBorder} ${glass} py-1.5 pl-3 pr-1.5 backdrop-blur-xl transition-colors duration-500 sm:gap-2.5 sm:pl-4`}
         >
-          <BrandMark size={15} className="shrink-0 opacity-80 sm:hidden" />
-          <ParentWordmark className="hidden shrink-0 opacity-90 sm:inline" />
+          <BrandLogo
+            tone={light ? 'on-light' : 'on-dark'}
+            className="h-7 w-[82px] shrink-0 sm:h-8 sm:w-[96px]"
+          />
           <span className="hidden h-3 w-px shrink-0 bg-current opacity-20 sm:block" />
           <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.26em] opacity-70 lg:inline">
             {brand.logo.division}

@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
@@ -10,6 +13,8 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
+    "@clerk/backend": "^3.39.0",
+    "@clerk/react": "^6.22.1",
     "@react-three/drei": "^9.117.3",
     "@react-three/fiber": "^8.17.10",
     "gsap": "^3.12.5",
@@ -19,6 +24,7 @@
     "three": "^0.169.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/three": "^0.169.0",

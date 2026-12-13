@@ -14,12 +14,13 @@ interface LiquidTransitionProps {
 
 /**
  * Full-screen post pass compositing the two offscreen render targets through
- * the liquid-wave shader. Progress is damped (~1s inertial catch-up) around the
- * scroll-scrubbed target so the waterline can be suspended mid-sweep.
+ * the liquid-wave shader. The sweep runs bottom-to-top only while scrolling
+ * forward; scrolling back switches chapters with a hard cut.
  */
 export function LiquidTransition({ incoming, outgoing }: LiquidTransitionProps) {
   const { size } = useThree();
   const eased = useRef(0);
+  const lastTarget = useRef(0);
 
   const uniforms = useMemo(
     () => ({
@@ -41,8 +42,16 @@ export function LiquidTransition({ incoming, outgoing }: LiquidTransitionProps) 
 
   useFrame((state, delta) => {
     const target = scrollState.transition;
-    eased.current = damp(eased.current, target, 4.2, Math.min(delta, 0.05));
-    if (Math.abs(eased.current - target) < 0.0004) eased.current = target;
+    // The waterline may only rise. When the scrub value retreats (the reader
+    // scrolls back), the sheet never sweeps down: it cuts to the current
+    // chapter instead.
+    if (target < lastTarget.current - 1e-4 || scrollState.direction < 0) {
+      eased.current = 0;
+    } else {
+      eased.current = damp(eased.current, target, 4.2, Math.min(delta, 0.05));
+      if (Math.abs(eased.current - target) < 0.0004) eased.current = target;
+    }
+    lastTarget.current = target;
 
     uniforms.uProgress.value = eased.current;
     uniforms.uTime.value = state.clock.elapsedTime;

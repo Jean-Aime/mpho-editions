@@ -1,5 +1,30 @@
 import { brand } from '../config/experienceConfig';
 
+export function BrandLogo({
+  className,
+  tone = 'on-dark',
+}: {
+  className?: string;
+  tone?: 'on-dark' | 'on-light';
+}) {
+  return (
+    <svg
+      viewBox="500 2900 8200 2500"
+      preserveAspectRatio="xMidYMid meet"
+      className={className}
+      role="img"
+      aria-label={brand.logo.wordmark}
+      style={
+        tone === 'on-dark'
+          ? { filter: 'invert(1)', mixBlendMode: 'screen' }
+          : { mixBlendMode: 'multiply' }
+      }
+    >
+      <image href="/images/logo.png" x="0" y="0" width="9240" height="8624" />
+    </svg>
+  );
+}
+
 /** Leaf icon mark — pure SVG so it scales and inherits currentColor. */
 export function BrandMark({ size = 20, className }: { size?: number; className?: string }) {
   return (

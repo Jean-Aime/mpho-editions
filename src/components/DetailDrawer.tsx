@@ -1,13 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DrawerContent } from '../config/experienceConfig';
-import { brand } from '../config/experienceConfig';
 import { useFocusTrap } from '../lib/useFocusTrap';
-import { BrandMark } from './BrandMarks';
+import { BrandLogo } from './BrandMarks';
 import { ScrambleText } from './ScrambleText';
 
 interface DetailDrawerProps {
   content: DrawerContent | null;
   onClose: () => void;
+}
+
+function renderParagraphs(text: string) {
+  const paragraphs = text
+    .trim()
+    .split(/\n[ \t]*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
+  return paragraphs.map((paragraph, index) => (
+    <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
+  ));
 }
 
 /** Left slide-over drawer used by every chapter CTA, hotspot and footer link. */
@@ -76,12 +87,7 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
           </svg>
 
           <header className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 text-[#1B362D]">
-              <BrandMark size={20} />
-              <span className="font-mono text-[10px] uppercase tracking-[0.24em]">
-                {brand.logo.wordmarkSmall}
-              </span>
-            </span>
+            <BrandLogo tone="on-light" className="h-7 w-[112px]" />
             <button
               type="button"
               onClick={onClose}
@@ -111,7 +117,9 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
                 {rendered.fact.label}
               </p>
             </div>
-            <p className="mt-3 text-[13.5px] leading-[1.7] text-[#33473C]">{rendered.fact.body}</p>
+            <div className="mt-3 space-y-3 text-[13.5px] leading-[1.7] text-[#33473C]">
+              {renderParagraphs(rendered.fact.body)}
+            </div>
           </div>
 
           <div className="mt-auto pt-8">
@@ -122,9 +130,9 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
                   {rendered.practice.label}
                 </p>
               </div>
-              <p className="mt-3 text-[12.5px] leading-[1.65] text-[#3C5245]">
-                {rendered.practice.body}
-              </p>
+              <div className="mt-3 space-y-2 text-[12.5px] leading-[1.65] text-[#3C5245]">
+                {renderParagraphs(rendered.practice.body)}
+              </div>
             </div>
           </div>
         </div>

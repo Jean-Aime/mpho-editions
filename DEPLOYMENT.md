@@ -1,0 +1,53 @@
+# Deploying the Mpho Editions admin panel
+
+The public site is built with Vite and can be hosted on Vercel. The production admin uses Clerk for email-code sign-in and commits content and image updates to the connected GitHub repository. Vercel redeploys the site from those commits. No application database is required.
+
+## 1. Connect the project to Vercel
+
+1. Push this project to a GitHub repository.
+2. In Vercel, import that repository as a Vite project. Use `npm run build` as the build command and `dist` as the output directory.
+3. Confirm the Vercel production branch matches the branch you plan to configure as `GITHUB_BRANCH`.
+
+## 2. Configure Clerk email-code sign-in
+
+1. Create a Clerk application.
+2. Enable email address sign-in and email verification codes.
+3. Disable public sign-up. Invite/create only the admin account that should be allowed in.
+4. Copy the Clerk publishable key and secret key from the Clerk dashboard.
+5. Copy the admin's Clerk user ID (it begins with `user_`) from the user details in Clerk.
+
+The browser checks the approved email as a convenience. The API independently checks the Clerk user ID, which is the actual authorization control.
+The one-time code is used when signing in; Clerk keeps a session until it expires or the admin signs out. Use the panel's **Sign out** button to end the session, or shorten the session lifetime in Clerk if you want to require a new code more often.
+
+## 3. Create a restricted GitHub token
+
+Create a fine-grained personal access token limited to this repository, with **Contents: Read and write** permission. Do not use a broad classic token. The server uses it to read and commit `src/config/content.json` and uploaded files under `public/images/`.
+
+## 4. Add Vercel environment variables
+
+In the Vercel project settings, add these values for **Production**:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Clerk publishable key (`pk_live_...` for production) |
+| `VITE_ADMIN_EMAILS` | Approved administrator email address(es), comma-separated |
+| `CLERK_SECRET_KEY` | Clerk secret key; server-side only |
+| `ADMIN_CLERK_USER_IDS` | Approved Clerk user ID(s), comma-separated |
+| `GITHUB_OWNER` | GitHub account or organization that owns the repository |
+| `GITHUB_REPO` | Repository name |
+| `GITHUB_BRANCH` | Production branch name, for example `main` |
+| `GITHUB_TOKEN` | Restricted fine-grained token; server-side only |
+
+Never prefix secret values with `VITE_`, and never commit real keys to the repository. `.env.example` lists the variable names without secrets. Set the server-only keys for Production only; previews should fail closed unless you deliberately configure a separate safe workflow.
+
+After adding variables, redeploy so Vite can include the public Clerk key and approved email in the admin build. Then open `/admin` on the deployed site.
+
+## 5. Connect a Namecheap domain (optional)
+
+Add the domain in Vercel's **Settings → Domains**, then copy the DNS records Vercel displays into Namecheap's **Advanced DNS** settings. Keep any existing email-related DNS records. Vercel provisions HTTPS after the records resolve.
+
+## How publishing works
+
+The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Saving content commits the JSON file to the configured GitHub branch; uploading an image commits it under `public/images/`. Vercel then builds and deploys that commit. Hosted image uploads are limited to 2.5 MB to fit the serverless request limit.
+
+The Vite development panel remains available locally without production sign-in and writes only to the local project files.

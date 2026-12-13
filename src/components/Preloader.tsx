@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { brand, preloadAssets } from '../config/experienceConfig';
 import { prefersReducedMotion } from '../lib/motionPref';
-import { BrandMark, OrbitMotif } from './BrandMarks';
+import { BrandLogo, OrbitMotif } from './BrandMarks';
 
 interface PreloaderProps {
   onEnter: (withSound: boolean) => void;
@@ -109,12 +109,10 @@ export function Preloader({ onEnter }: PreloaderProps) {
         <div className="relative flex flex-col items-center">
           <OrbitMotif className="absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 text-[#C8A26A]/50 animate-spin-slow" />
 
-          <div className="relative flex items-center gap-3">
-            <BrandMark size={30} className="text-[#C8A26A]" />
-            <span className="bg-gradient-to-r from-[#C8A26A] via-[#F0DFC0] to-[#C8A26A] bg-clip-text font-serif text-[clamp(36px,7vw,50px)] italic leading-none text-transparent">
-              {brand.logo.wordmark}
-            </span>
-          </div>
+          <BrandLogo
+            tone="on-dark"
+            className="relative h-[58px] w-[184px] sm:h-[74px] sm:w-[234px]"
+          />
 
           <div className="relative mt-6 h-5">
             {!ready ? (

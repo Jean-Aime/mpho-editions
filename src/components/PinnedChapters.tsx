@@ -34,10 +34,13 @@ export function PinnedChapters({ onOpenDrawer }: PinnedChaptersProps) {
     layers.current.forEach((layer, i) => {
       if (!layer) return;
 
+      // scrolling back cuts to the previous chapter: no reverse crossfade
+      const backward = scrollState.direction < 0;
+
       let opacity = 0;
       if (i === index) {
-        opacity = 1 - smoothstep(0.82, 0.995, local);
-      } else if (i === index + 1) {
+        opacity = backward ? 1 : 1 - smoothstep(0.82, 0.995, local);
+      } else if (!backward && i === index + 1) {
         opacity = smoothstep(0.86, 1, local);
       }
 

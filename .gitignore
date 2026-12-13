@@ -5,6 +5,7 @@ dist-ssr/
 out/
 coverage/
 perf-report.json
+backups/
 *.tsbuildinfo
 .env
 .env.*
