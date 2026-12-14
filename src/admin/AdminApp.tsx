@@ -86,14 +86,24 @@ function normalizeImageSource(value: string): string {
 interface ImageFieldEditorProps {
   field: Field;
   src: string;
-  onUpload: (file: File) => void;
+  onUpload: (file: File) => Promise<string | null>;
   onUseUrl: (src: string) => void;
+}
+
+interface LocalImagePreview {
+  objectUrl: string;
+  uploadedSrc: string | null;
 }
 
 function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorProps) {
   const [url, setUrl] = useState(src);
   const [urlError, setUrlError] = useState('');
   const [previewError, setPreviewError] = useState(false);
+  const [localPreview, setLocalPreview] = useState<LocalImagePreview | null>(null);
+  const previewSrc =
+    localPreview && (!localPreview.uploadedSrc || localPreview.uploadedSrc === src)
+      ? localPreview.objectUrl
+      : src;
 
   useEffect(() => {
     setUrl(src);
@@ -101,9 +111,32 @@ function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorPr
     setPreviewError(false);
   }, [src]);
 
+  useEffect(() => {
+    const objectUrl = localPreview?.objectUrl;
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [localPreview?.objectUrl]);
+
+  const handleUpload = async (file: File) => {
+    const objectUrl = URL.createObjectURL(file);
+    setLocalPreview({ objectUrl, uploadedSrc: null });
+    setPreviewError(false);
+
+    const uploadedSrc = await onUpload(file);
+    setLocalPreview((current) =>
+      current?.objectUrl === objectUrl
+        ? uploadedSrc
+          ? { ...current, uploadedSrc }
+          : null
+        : current,
+    );
+  };
+
   const applyUrl = () => {
     try {
       const nextSrc = normalizeImageSource(url);
+      setLocalPreview(null);
       onUseUrl(nextSrc);
       setUrl(nextSrc);
       setUrlError('');
@@ -120,7 +153,7 @@ function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorPr
       <div className="image-field">
         <div className="image-preview">
           <img
-            src={src}
+            src={previewSrc}
             alt=""
             onLoad={() => setPreviewError(false)}
             onError={() => setPreviewError(true)}
@@ -139,7 +172,7 @@ function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorPr
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 event.target.value = '';
-                if (file) onUpload(file);
+                if (file) void handleUpload(file);
               }}
             />
           </label>
@@ -172,7 +205,7 @@ function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorPr
             </div>
             <p className={`hint ${urlError ? 'image-url-error' : ''}`} role={urlError ? 'alert' : undefined}>
               {urlError ||
-                'Use a public HTTPS image link or a site path beginning with /images/. Save changes to publish it.'}
+                'Use a direct public HTTPS image link (the host must allow embedding) or a site path beginning with /images/. Save changes to publish it.'}
             </p>
             {previewError ? (
               <p className="hint image-url-error">
@@ -513,7 +546,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
     }
   };
 
-  const upload = async (path: string, file: File) => {
+  const upload = async (path: string, file: File): Promise<string | null> => {
     setStatus({ tone: 'busy', text: 'Uploading the image…' });
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -542,11 +575,13 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
         tone: 'ok',
         text: `Image saved as ${data.src}. Press Save changes to put it on the site.`,
       });
+      return data.src;
     } catch (error) {
       setStatus({
         tone: 'error',
         text: error instanceof Error ? error.message : 'Upload failed',
       });
+      return null;
     }
   };
 
@@ -588,7 +623,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
           key={field.path}
           field={field}
           src={String(value ?? '')}
-          onUpload={(file) => void upload(field.path, file)}
+          onUpload={(file) => upload(field.path, file)}
           onUseUrl={(src) => {
             update(field.path, src);
             setStatus({
