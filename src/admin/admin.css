@@ -717,8 +717,25 @@ select {
   background: var(--panel);
 }
 
+.image-preview {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.image-preview-error {
+  position: absolute;
+  inset: auto 5px 5px;
+  padding: 4px 6px;
+  border-radius: 3px;
+  background: rgba(12, 21, 18, 0.88);
+  color: var(--err);
+  font-size: 8px;
+  text-align: center;
+}
+
 .image-meta {
   display: flex;
+  flex: 1;
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
@@ -731,6 +748,40 @@ select {
   font-family: ui-monospace, SFMono-Regular, monospace;
   font-size: 9px;
   overflow-wrap: anywhere;
+}
+
+.image-url-controls {
+  width: 100%;
+  min-width: 0;
+}
+
+.image-url-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #c6b992;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.image-url-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.image-url-row input[type='text'] {
+  min-width: 0;
+  flex: 1;
+}
+
+.image-url-row .btn {
+  flex: 0 0 auto;
+}
+
+.image-url-error {
+  color: var(--err);
 }
 
 .upload {

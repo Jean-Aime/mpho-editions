@@ -65,6 +65,131 @@ function setValue(source: unknown, path: string, value: unknown): void {
   cursor[keys[keys.length - 1]] = value;
 }
 
+function normalizeImageSource(value: string): string {
+  const source = value.trim();
+  if (source.startsWith('/images/')) return source;
+
+  let url: URL;
+  try {
+    url = new URL(source);
+  } catch {
+    throw new Error('Use a public HTTPS image URL or a path beginning with /images/.');
+  }
+
+  if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
+    throw new Error('Image links must use HTTPS and must not contain login details.');
+  }
+
+  return url.href;
+}
+
+interface ImageFieldEditorProps {
+  field: Field;
+  src: string;
+  onUpload: (file: File) => void;
+  onUseUrl: (src: string) => void;
+}
+
+function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorProps) {
+  const [url, setUrl] = useState(src);
+  const [urlError, setUrlError] = useState('');
+  const [previewError, setPreviewError] = useState(false);
+
+  useEffect(() => {
+    setUrl(src);
+    setUrlError('');
+    setPreviewError(false);
+  }, [src]);
+
+  const applyUrl = () => {
+    try {
+      const nextSrc = normalizeImageSource(url);
+      onUseUrl(nextSrc);
+      setUrl(nextSrc);
+      setUrlError('');
+    } catch (error) {
+      setUrlError(error instanceof Error ? error.message : 'Enter a valid public image URL.');
+    }
+  };
+
+  const inputId = `image-url-${field.path.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+
+  return (
+    <div className="field image-editor">
+      <span className="field-label">{field.label}</span>
+      <div className="image-field">
+        <div className="image-preview">
+          <img
+            src={src}
+            alt=""
+            onLoad={() => setPreviewError(false)}
+            onError={() => setPreviewError(true)}
+          />
+          {previewError ? (
+            <span className="image-preview-error">Preview unavailable</span>
+          ) : null}
+        </div>
+        <div className="image-meta">
+          <p className="file">{src}</p>
+          <label className="btn ghost upload">
+            Upload image
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) onUpload(file);
+              }}
+            />
+          </label>
+          <div className="image-url-controls">
+            <label className="image-url-label" htmlFor={inputId}>
+              Or use an image URL
+            </label>
+            <div className="image-url-row">
+              <input
+                id={inputId}
+                type="text"
+                value={url}
+                placeholder="https://… or /images/…"
+                aria-label={`Image URL for ${field.label}`}
+                aria-invalid={Boolean(urlError)}
+                onChange={(event) => {
+                  setUrl(event.target.value);
+                  setUrlError('');
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    applyUrl();
+                  }
+                }}
+              />
+              <button type="button" className="btn ghost" onClick={applyUrl}>
+                Use URL
+              </button>
+            </div>
+            <p className={`hint ${urlError ? 'image-url-error' : ''}`} role={urlError ? 'alert' : undefined}>
+              {urlError ||
+                'Use a public HTTPS image link or a site path beginning with /images/. Save changes to publish it.'}
+            </p>
+            {previewError ? (
+              <p className="hint image-url-error">
+                Check that the URL is public and points directly to an image.
+              </p>
+            ) : null}
+          </div>
+          <p className="hint">
+            {field.hint ??
+              `PNG, JPG, WEBP or AVIF · up to ${import.meta.env.DEV ? '12' : '2.5'} MB`}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const text = (path: string, label: string, hint?: string): Field => ({ path, label, kind: 'text', hint });
 const area = (path: string, label: string, hint?: string): Field => ({ path, label, kind: 'area', hint });
 const color = (path: string, label: string): Field => ({ path, label, kind: 'color' });
@@ -459,31 +584,19 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
 
     if (field.kind === 'image') {
       return (
-        <div className="field" key={field.path}>
-          <span className="field-label">{field.label}</span>
-          <div className="image-field">
-            <img src={String(value)} alt="" />
-            <div className="image-meta">
-              <p className="file">{String(value)}</p>
-              <label className="btn ghost upload">
-                Replace image
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/avif"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = '';
-                    if (file) void upload(field.path, file);
-                  }}
-                />
-              </label>
-              <p className="hint">
-                {field.hint ??
-                  `PNG, JPG, WEBP or AVIF · up to ${import.meta.env.DEV ? '12' : '2.5'} MB`}
-              </p>
-            </div>
-          </div>
-        </div>
+        <ImageFieldEditor
+          key={field.path}
+          field={field}
+          src={String(value ?? '')}
+          onUpload={(file) => void upload(field.path, file)}
+          onUseUrl={(src) => {
+            update(field.path, src);
+            setStatus({
+              tone: 'ok',
+              text: 'Image URL applied. Press Save changes to publish it.',
+            });
+          }}
+        />
       );
     }
 
