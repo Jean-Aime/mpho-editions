@@ -51,3 +51,5 @@ Add the domain in Vercel's **Settings → Domains**, then copy the DNS records V
 The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Saving content commits the JSON file to the configured GitHub branch; uploading an image commits it under `public/images/`. Image fields can also use a publicly accessible HTTPS image URL or a site path beginning with `/images/`. Vercel then builds and deploys that commit. Hosted image uploads are limited to 2.5 MB to fit the serverless request limit.
 
 The Vite development panel remains available locally without production sign-in and writes only to the local project files.
+
+The public experience uses WebGL2 for its animated scenes. Browsers that cannot create a WebGL2 context still show the story and controls over a static hero image.

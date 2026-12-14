@@ -1,4 +1,13 @@
-import { Suspense, useEffect, useMemo, useSyncExternalStore } from 'react';
+import {
+  Component,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ErrorInfo,
+  type ReactNode,
+} from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useFBO, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
@@ -23,9 +32,64 @@ export const blankChapter: Chapter = {
 const FALLBACK_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
+const heroAsset = chapters[0]?.asset;
+const fallbackImage = heroAsset?.kind === 'image' ? heroAsset.src : undefined;
+
+function supportsWebGL2() {
+  const canvas = document.createElement('canvas');
+  try {
+    const context = canvas.getContext('webgl2');
+    if (!context) return false;
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
+function StaticBackdrop() {
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-[#0C1713]">
+      {fallbackImage ? (
+        <img
+          src={fallbackImage}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-65"
+        />
+      ) : null}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0C1713]/20 via-[#0C1713]/25 to-[#0C1713]" />
+    </div>
+  );
+}
+
+class CanvasFallbackBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error, _info: ErrorInfo) {
+    console.warn('WebGL rendering failed; using the static backdrop.', error);
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 export function ExperienceCanvas() {
+  const [webGLAvailable, setWebGLAvailable] = useState(false);
+
   useEffect(() => {
     bindPointer();
+    setWebGLAvailable(supportsWebGL2());
   }, []);
 
   // phones get a lighter render target budget
@@ -34,23 +98,35 @@ export function ExperienceCanvas() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
-      <Canvas
-        dpr={compact ? [1, 1.5] : [1, 1.75]}
-        gl={{
-          antialias: false,
-          alpha: false,
-          powerPreference: 'high-performance',
-          outputColorSpace: THREE.LinearSRGBColorSpace,
-        }}
-        camera={{ position: [0, 0, 5], fov: 45, near: 0.1, far: 60 }}
-        onCreated={({ gl }) => {
-          gl.setClearColor(new THREE.Color('#0C1713'), 1);
-        }}
-      >
-        <Suspense fallback={null}>
-          <Experience />
-        </Suspense>
-      </Canvas>
+      {webGLAvailable ? (
+        <CanvasFallbackBoundary fallback={<StaticBackdrop />}>
+          <Canvas
+            dpr={compact ? [1, 1.25] : [1, 1.75]}
+            fallback={<StaticBackdrop />}
+            gl={{
+              antialias: false,
+              alpha: false,
+              powerPreference: 'high-performance',
+              outputColorSpace: THREE.LinearSRGBColorSpace,
+            }}
+            camera={{ position: [0, 0, 5], fov: 45, near: 0.1, far: 60 }}
+            onCreated={({ gl }) => {
+              gl.domElement.addEventListener(
+                'webglcontextlost',
+                () => setWebGLAvailable(false),
+                { once: true },
+              );
+              gl.setClearColor(new THREE.Color('#0C1713'), 1);
+            }}
+          >
+            <Suspense fallback={null}>
+              <Experience />
+            </Suspense>
+          </Canvas>
+        </CanvasFallbackBoundary>
+      ) : (
+        <StaticBackdrop />
+      )}
     </div>
   );
 }
