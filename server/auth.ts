@@ -58,15 +58,8 @@ export async function requireAdmin(
     return false;
   }
 
-  const verification = await verifyToken(match[1], { secretKey });
-  const claims: unknown = verification.data;
-  const userId =
-    claims !== null &&
-    typeof claims === 'object' &&
-    'sub' in claims &&
-    typeof claims.sub === 'string'
-      ? claims.sub
-      : undefined;
+  const claims = await verifyToken(match[1], { secretKey });
+  const userId = claims.sub;
   if (!userId) {
     sendJson(res, 401, { error: 'Your sign-in has expired. Please sign in again.' });
     return false;
