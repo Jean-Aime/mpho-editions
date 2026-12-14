@@ -1,7 +1,7 @@
 import type { ServerResponse } from 'node:http';
-import { requireAdmin, readJsonBody, sendJson, isSameOrigin, type ApiRequest } from '../server/auth';
-import { commitRepositoryFile, GitHubApiError, readRepositoryContent } from '../server/github';
-import { ContentValidationError, validateContent } from '../src/config/validateContent';
+import { requireAdmin, readJsonBody, sendJson, isSameOrigin, type ApiRequest } from '../server/auth.js';
+import { commitRepositoryFile, GitHubApiError, readRepositoryContent } from '../server/github.js';
+import { ContentValidationError, validateContent } from '../src/config/validateContent.js';
 
 const CONTENT_PATH = 'src/config/content.json';
 const MAX_CONTENT_BYTES = 2 * 1024 * 1024;

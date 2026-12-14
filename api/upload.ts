@@ -1,6 +1,6 @@
 import type { ServerResponse } from 'node:http';
-import { requireAdmin, readJsonBody, sendJson, isSameOrigin, type ApiRequest } from '../server/auth';
-import { commitRepositoryFile, GitHubApiError } from '../server/github';
+import { requireAdmin, readJsonBody, sendJson, isSameOrigin, type ApiRequest } from '../server/auth.js';
+import { commitRepositoryFile, GitHubApiError } from '../server/github.js';
 
 const MAX_IMAGE_BYTES = 2.5 * 1024 * 1024;
 const MAX_REQUEST_BYTES = 3_800_000;
