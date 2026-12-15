@@ -5,15 +5,23 @@ import { BrandLogo } from '../components/BrandMarks';
 /*  Types                                                                     */
 /* -------------------------------------------------------------------------- */
 
-type Kind = 'text' | 'area' | 'color' | 'number' | 'check' | 'select' | 'image';
+type Kind = 'text' | 'area' | 'color' | 'number' | 'check' | 'select' | 'media';
+type MediaKind = 'image' | 'video';
 
 interface Field {
   path: string;
+  /** second path edited by a media field (asset.kind) */
+  kindPath?: string;
   label: string;
   kind: Kind;
   hint?: string;
   step?: string;
   options?: { value: string; label: string }[];
+}
+
+interface UploadedMedia {
+  src: string;
+  kind: MediaKind;
 }
 
 interface Group {
@@ -65,43 +73,69 @@ function setValue(source: unknown, path: string, value: unknown): void {
   cursor[keys[keys.length - 1]] = value;
 }
 
-function normalizeImageSource(value: string): string {
+function normalizeMediaSource(value: string, kind: MediaKind): string {
   const source = value.trim();
-  if (source.startsWith('/images/')) return source;
+  const label = kind === 'video' ? 'video' : 'image';
+  const localPrefix = kind === 'video' ? '/videos/' : '/images/';
+
+  if (source.startsWith(localPrefix) && !source.includes('..')) return source;
+  if (source.startsWith('/')) {
+    throw new Error(`Use a path beginning with ${localPrefix} or a public HTTPS ${label} URL.`);
+  }
 
   let url: URL;
   try {
     url = new URL(source);
   } catch {
-    throw new Error('Use a public HTTPS image URL or a path beginning with /images/.');
+    throw new Error(`Use a public HTTPS ${label} URL or a path beginning with ${localPrefix}.`);
   }
 
   if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
-    throw new Error('Image links must use HTTPS and must not contain login details.');
+    throw new Error(
+      `${kind === 'video' ? 'Video' : 'Image'} links must use HTTPS and must not contain login details.`,
+    );
   }
 
   return url.href;
 }
 
-interface ImageFieldEditorProps {
+interface MediaFieldEditorProps {
   field: Field;
+  kind: MediaKind;
   src: string;
-  onUpload: (file: File) => Promise<string | null>;
+  onKindChange: (kind: MediaKind) => void;
+  onUpload: (file: File) => Promise<UploadedMedia | null>;
   onUseUrl: (src: string) => void;
 }
 
-interface LocalImagePreview {
+interface LocalMediaPreview {
   objectUrl: string;
   uploadedSrc: string | null;
+  kind: MediaKind;
 }
 
-function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorProps) {
+function MediaFieldEditor({
+  field,
+  kind,
+  src,
+  onKindChange,
+  onUpload,
+  onUseUrl,
+}: MediaFieldEditorProps) {
   const [url, setUrl] = useState(src);
   const [urlError, setUrlError] = useState('');
   const [previewError, setPreviewError] = useState(false);
-  const [localPreview, setLocalPreview] = useState<LocalImagePreview | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [localPreview, setLocalPreview] = useState<LocalMediaPreview | null>(null);
+  const isVideo = kind === 'video';
+  const kindLabel = isVideo ? 'video' : 'image';
+  const localPrefix = isVideo ? '/videos/' : '/images/';
+  const accept = isVideo
+    ? 'video/mp4,video/webm,.mp4,.webm'
+    : 'image/png,image/jpeg,image/webp,image/avif';
+  const maxLabel = import.meta.env.DEV ? (isVideo ? '60' : '12') : '2.5';
   const previewSrc =
-    localPreview && (!localPreview.uploadedSrc || localPreview.uploadedSrc === src)
+    localPreview && localPreview.kind === kind && (!localPreview.uploadedSrc || localPreview.uploadedSrc === src)
       ? localPreview.objectUrl
       : src;
 
@@ -109,7 +143,7 @@ function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorPr
     setUrl(src);
     setUrlError('');
     setPreviewError(false);
-  }, [src]);
+  }, [src, kind]);
 
   useEffect(() => {
     const objectUrl = localPreview?.objectUrl;
@@ -119,56 +153,110 @@ function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorPr
   }, [localPreview?.objectUrl]);
 
   const handleUpload = async (file: File) => {
+    if (uploading) return;
     const objectUrl = URL.createObjectURL(file);
-    setLocalPreview({ objectUrl, uploadedSrc: null });
+    setLocalPreview({ objectUrl, uploadedSrc: null, kind });
     setPreviewError(false);
+    setUrlError('');
+    setUploading(true);
+    try {
+      const uploaded = await onUpload(file);
+      setLocalPreview((current) => {
+        if (current?.objectUrl !== objectUrl) return current;
+        if (!uploaded) return null;
+        return uploaded.kind === kind ? { ...current, uploadedSrc: uploaded.src } : null;
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
 
-    const uploadedSrc = await onUpload(file);
-    setLocalPreview((current) =>
-      current?.objectUrl === objectUrl
-        ? uploadedSrc
-          ? { ...current, uploadedSrc }
-          : null
-        : current,
-    );
+  const chooseKind = (next: MediaKind) => {
+    if (next === kind || uploading) return;
+    setLocalPreview(null);
+    setPreviewError(false);
+    setUrlError('');
+    onKindChange(next);
   };
 
   const applyUrl = () => {
     try {
-      const nextSrc = normalizeImageSource(url);
+      const nextSrc = normalizeMediaSource(url, kind);
       setLocalPreview(null);
       onUseUrl(nextSrc);
       setUrl(nextSrc);
       setUrlError('');
     } catch (error) {
-      setUrlError(error instanceof Error ? error.message : 'Enter a valid public image URL.');
+      setUrlError(
+        error instanceof Error ? error.message : `Enter a valid public ${kindLabel} URL.`,
+      );
     }
   };
 
-  const inputId = `image-url-${field.path.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+  const inputId = `media-url-${field.path.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
   return (
-    <div className="field image-editor">
+    <div className="field media-editor">
       <span className="field-label">{field.label}</span>
-      <div className="image-field">
-        <div className="image-preview">
-          <img
-            src={previewSrc}
-            alt=""
-            onLoad={() => setPreviewError(false)}
-            onError={() => setPreviewError(true)}
-          />
-          {previewError ? (
-            <span className="image-preview-error">Preview unavailable</span>
+      <div className="media-field">
+        <div className="media-preview">
+          {previewSrc ? (
+            isVideo ? (
+              <video
+                key={previewSrc}
+                src={previewSrc}
+                muted
+                loop
+                autoPlay
+                playsInline
+                preload="metadata"
+                aria-hidden="true"
+                onLoadedData={() => setPreviewError(false)}
+                onError={() => setPreviewError(true)}
+              />
+            ) : (
+              <img
+                src={previewSrc}
+                alt=""
+                onLoad={() => setPreviewError(false)}
+                onError={() => setPreviewError(true)}
+              />
+            )
+          ) : (
+            <div className="media-empty">No {kindLabel} yet</div>
+          )}
+          {previewError && previewSrc ? (
+            <span className="media-preview-error">Preview unavailable</span>
           ) : null}
         </div>
-        <div className="image-meta">
-          <p className="file">{src}</p>
-          <label className="btn ghost upload">
-            Upload image
+        <div className="media-meta">
+          <div className="media-kind-toggle" role="group" aria-label={`${field.label} type`}>
+            <button
+              type="button"
+              className={kind === 'image' ? 'active' : ''}
+              aria-pressed={kind === 'image'}
+              disabled={uploading}
+              onClick={() => chooseKind('image')}
+            >
+              Image
+            </button>
+            <button
+              type="button"
+              className={kind === 'video' ? 'active' : ''}
+              aria-pressed={kind === 'video'}
+              disabled={uploading}
+              onClick={() => chooseKind('video')}
+            >
+              Video
+            </button>
+          </div>
+          <p className="file">{src || `No ${kindLabel} selected yet`}</p>
+          <label className={`btn ghost upload ${uploading ? 'is-busy' : ''}`}>
+            {uploading ? `Uploading ${kindLabel}…` : `Upload ${kindLabel}`}
             <input
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/avif"
+              accept={accept}
+              disabled={uploading}
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 event.target.value = '';
@@ -176,18 +264,19 @@ function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorPr
               }}
             />
           </label>
-          <div className="image-url-controls">
-            <label className="image-url-label" htmlFor={inputId}>
-              Or use an image URL
+          <div className="media-url-controls">
+            <label className="media-url-label" htmlFor={inputId}>
+              Or use {isVideo ? 'a video' : 'an image'} URL
             </label>
-            <div className="image-url-row">
+            <div className="media-url-row">
               <input
                 id={inputId}
                 type="text"
                 value={url}
-                placeholder="https://… or /images/…"
-                aria-label={`Image URL for ${field.label}`}
+                placeholder={isVideo ? 'https://… or /videos/…' : 'https://… or /images/…'}
+                aria-label={`${isVideo ? 'Video' : 'Image'} URL for ${field.label}`}
                 aria-invalid={Boolean(urlError)}
+                disabled={uploading}
                 onChange={(event) => {
                   setUrl(event.target.value);
                   setUrlError('');
@@ -199,23 +288,28 @@ function ImageFieldEditor({ field, src, onUpload, onUseUrl }: ImageFieldEditorPr
                   }
                 }}
               />
-              <button type="button" className="btn ghost" onClick={applyUrl}>
+              <button type="button" className="btn ghost" onClick={applyUrl} disabled={uploading}>
                 Use URL
               </button>
             </div>
-            <p className={`hint ${urlError ? 'image-url-error' : ''}`} role={urlError ? 'alert' : undefined}>
+            <p
+              className={`hint ${urlError ? 'media-url-error' : ''}`}
+              role={urlError ? 'alert' : undefined}
+            >
               {urlError ||
-                'Use a direct public HTTPS image link (the host must allow embedding) or a site path beginning with /images/. Save changes to publish it.'}
+                `Use a direct public HTTPS ${kindLabel} link (the host must allow embedding) or a path beginning with ${localPrefix}. Save changes to publish it.`}
             </p>
             {previewError ? (
-              <p className="hint image-url-error">
-                Check that the URL is public and points directly to an image.
+              <p className="hint media-url-error">
+                Check that the URL is public and points directly to {isVideo ? 'a video' : 'an image'} file.
               </p>
             ) : null}
           </div>
           <p className="hint">
-            {field.hint ??
-              `PNG, JPG, WEBP or AVIF · up to ${import.meta.env.DEV ? '12' : '2.5'} MB`}
+            {field.hint ?? 'Its size and position stay as they are.'}{' '}
+            {isVideo
+              ? `MP4 or WEBM, up to ${maxLabel} MB. Plays muted on a loop.`
+              : `PNG, JPG, WEBP or AVIF, up to ${maxLabel} MB.`}
           </p>
         </div>
       </div>
@@ -227,7 +321,13 @@ const text = (path: string, label: string, hint?: string): Field => ({ path, lab
 const area = (path: string, label: string, hint?: string): Field => ({ path, label, kind: 'area', hint });
 const color = (path: string, label: string): Field => ({ path, label, kind: 'color' });
 const check = (path: string, label: string, hint?: string): Field => ({ path, label, kind: 'check', hint });
-const image = (path: string, label: string, hint?: string): Field => ({ path, label, kind: 'image', hint });
+const media = (path: string, kindPath: string, label: string, hint?: string): Field => ({
+  path,
+  kindPath,
+  label,
+  kind: 'media',
+  hint,
+});
 const numberField = (path: string, label: string, step = '1', hint?: string): Field => ({
   path,
   label,
@@ -272,10 +372,19 @@ function buildGroups(content: Content): Group[] {
     const sectionMatch = /SECTION_(\w+?)_/.exec(slot);
     const sectionLabel = sectionMatch ? `Section ${sectionMatch[1]}` : `Section ${index + 1}`;
     const fields: Field[] = [];
-    const hasImage = chapter.asset?.kind === 'image' && typeof chapter.asset.src === 'string';
+    const assetKind = chapter.asset?.kind;
+    const hasMedia =
+      (assetKind === 'image' || assetKind === 'video') && typeof chapter.asset.src === 'string';
 
-    if (hasImage) {
-      fields.push(image(`chapters.${index}.asset.src`, 'Section image', 'Its size and position stay as they are.'));
+    if (hasMedia) {
+      fields.push(
+        media(
+          `chapters.${index}.asset.src`,
+          `chapters.${index}.asset.kind`,
+          'Section image or video',
+          'Its size and position stay as they are.',
+        ),
+      );
     }
 
     fields.push(text(`chapters.${index}.navLabel`, 'Index label'));
@@ -311,7 +420,7 @@ function buildGroups(content: Content): Group[] {
       id: `chapter-${index}`,
       kicker: sectionLabel,
       title: chapter.layout === 'narrative' ? 'Interlude' : String(chapter.navLabel ?? chapter.id ?? 'Section'),
-      note: hasImage ? undefined : 'This section has no image.',
+      note: hasMedia ? undefined : 'This section has no image or video.',
       fields,
     });
   });
@@ -510,14 +619,18 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const update = (path: string, value: unknown) => {
+  const updatePaths = (entries: Array<[string, unknown]>) => {
     setContent((current) => {
       if (!current) return current;
       const next = JSON.parse(JSON.stringify(current)) as Content;
-      setValue(next, path, value);
+      entries.forEach(([path, value]) => setValue(next, path, value));
       return next;
     });
     setDirty(true);
+  };
+
+  const update = (path: string, value: unknown) => {
+    updatePaths([[path, value]]);
   };
 
   const save = async () => {
@@ -546,36 +659,67 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
     }
   };
 
-  const upload = async (path: string, file: File): Promise<string | null> => {
-    setStatus({ tone: 'busy', text: 'Uploading the image…' });
+  const upload = async (
+    kindPath: string,
+    srcPath: string,
+    file: File,
+  ): Promise<UploadedMedia | null> => {
     try {
+      const isVideo = file.type === 'video/mp4' || file.type === 'video/webm';
+      const isImage =
+        file.type === 'image/png' ||
+        file.type === 'image/jpeg' ||
+        file.type === 'image/webp' ||
+        file.type === 'image/avif';
+      if (!isVideo && !isImage) {
+        throw new Error('Use a PNG, JPG, WEBP, AVIF, MP4 or WEBM file.');
+      }
+      if (file.size === 0) throw new Error('The file is empty.');
+
+      const maxBytes = (import.meta.env.DEV ? (isVideo ? 60 : 12) : 2.5) * 1024 * 1024;
+      if (file.size > maxBytes) {
+        throw new Error(
+          import.meta.env.DEV
+            ? isVideo
+              ? 'The video must be 60 MB or smaller.'
+              : 'The image must be 12 MB or smaller.'
+            : isVideo
+              ? 'Videos must be 2.5 MB or smaller in the hosted panel. Use a public HTTPS video link for larger files.'
+              : 'Images must be 2.5 MB or smaller in the hosted panel.',
+        );
+      }
+
+      setStatus({ tone: 'busy', text: isVideo ? 'Uploading the video…' : 'Uploading the image…' });
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
         reader.onerror = () => reject(new Error('Cannot read that file'));
         reader.readAsDataURL(file);
       });
-      const maxBytes = import.meta.env.DEV ? 12 * 1024 * 1024 : 2.5 * 1024 * 1024;
-      if (file.size > maxBytes) {
-        throw new Error(
-          import.meta.env.DEV
-            ? 'The image must be 12 MB or smaller.'
-            : 'Images must be 2.5 MB or smaller in the hosted panel.',
-        );
-      }
       const response = await apiFetch('/api/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: file.name, dataUrl }),
       });
-      const data = (await response.json().catch(() => ({}))) as { src?: string; error?: string };
-      if (!response.ok || !data.src) throw new Error(data.error ?? 'Upload failed');
-      update(path, data.src);
+      const data = (await response.json().catch(() => ({}))) as {
+        src?: string;
+        kind?: string;
+        error?: string;
+      };
+      if (!response.ok || !data.src || (data.kind !== 'image' && data.kind !== 'video')) {
+        throw new Error(data.error ?? 'Upload failed');
+      }
+
+      updatePaths([
+        [kindPath, data.kind],
+        [srcPath, data.src],
+      ]);
+      const label = data.kind === 'video' ? 'Video' : 'Image';
       setStatus({
         tone: 'ok',
-        text: `Image saved as ${data.src}. Press Save changes to put it on the site.`,
+        text: `${label} saved as ${data.src}. Press Save changes to put it on the site.`,
       });
-      return data.src;
+      return { src: data.src, kind: data.kind };
     } catch (error) {
       setStatus({
         tone: 'error',
@@ -587,9 +731,9 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
 
   const groups = useMemo(() => (content ? buildGroups(content) : []), [content]);
   const group = groups.find((entry) => entry.id === activeId) ?? groups[0];
-  const imageCount = content
+  const visualCount = content
     ? (content.chapters as Array<Record<string, any>>).filter(
-        (chapter) => chapter.asset?.kind === 'image',
+        (chapter) => chapter.asset?.kind === 'image' || chapter.asset?.kind === 'video',
       ).length
     : 0;
 
@@ -617,18 +761,34 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
   const renderField = (field: Field) => {
     const value = getValue(content, field.path);
 
-    if (field.kind === 'image') {
+    if (field.kind === 'media' && field.kindPath) {
+      const kindPath = field.kindPath;
+      const mediaKind: MediaKind = getValue(content, kindPath) === 'video' ? 'video' : 'image';
+      const mediaLabel = mediaKind === 'video' ? 'Video' : 'Image';
       return (
-        <ImageFieldEditor
+        <MediaFieldEditor
           key={field.path}
           field={field}
+          kind={mediaKind}
           src={String(value ?? '')}
-          onUpload={(file) => upload(field.path, file)}
+          onKindChange={(nextKind) => {
+            updatePaths([
+              [kindPath, nextKind],
+              [field.path, ''],
+            ]);
+            setStatus({
+              tone: 'ok',
+              text: `${nextKind === 'video' ? 'Video' : 'Image'} selected. Add a ${
+                nextKind === 'video' ? 'video file or URL' : 'image file or URL'
+              }, then save.`,
+            });
+          }}
+          onUpload={(file) => upload(kindPath, field.path, file)}
           onUseUrl={(src) => {
             update(field.path, src);
             setStatus({
               tone: 'ok',
-              text: 'Image URL applied. Press Save changes to publish it.',
+              text: `${mediaLabel} URL applied. Press Save changes to publish it.`,
             });
           }}
         />
@@ -806,7 +966,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
               </article>
               <article className="overview-card">
                 <span className="card-icon" aria-hidden="true">▧</span>
-                <span className="card-value">{imageCount}</span>
+                <span className="card-value">{visualCount}</span>
                 <span className="card-label">Visual assets</span>
               </article>
               <article className={`overview-card save-card ${dirty ? 'is-dirty' : ''}`}>

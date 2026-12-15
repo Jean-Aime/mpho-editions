@@ -27,6 +27,7 @@ export type Hex = string;
 
 export type MediaAsset =
   | { kind: 'image'; src: string; /** optional crop/zoom of the plane */ zoom?: number }
+  | { kind: 'video'; src: string; /** optional crop/zoom of the plane */ zoom?: number }
   | {
       kind: 'model';
       src: string;
@@ -200,34 +201,10 @@ export const hudDrawers = content.hudDrawers as unknown as { sustainability: Dra
 /* -------------------------------------------------------------------------- */
 
 export const motion = {
-  /** idle vertical float amplitude (world units) */
-  floatAmplitude: 0.06,
-  floatSpeed: 0.85,
-  swayAmplitude: 0.025,
-  swaySpeed: 0.5,
-  /** pointer parallax damping per frame (THREE.MathUtils.lerp factor) */
-  parallaxDamping: 0.04,
-  parallaxX: 0.28,
-  parallaxY: 0.18,
-  /** camera look-at counter rotation */
-  lookAtSway: 0.03,
-  /** damped camera follow per frame */
-  cameraLerp: 0.06,
-  /** forward dolly across each chapter's hold, so a single wheel notch moves the frame */
-  chapterDolly: 0.16,
   /** macro chapter blink interval range (seconds) */
   blinkInterval: [4.5, 7.0] as [number, number],
   /** idle playback rate for rigged GLTF clips */
   idleTimeScale: 0.65,
-  particles: {
-    /** drifting pollen / embers rather than bioluminescence */
-    count: 150,
-    riseMin: 0.04,
-    riseMax: 0.12,
-    color: '#E5C99B',
-    colorLight: '#2E5244',
-    size: 22,
-  },
   scramble: {
     minDuration: 450,
     maxDuration: 650,
@@ -251,24 +228,16 @@ export const liquid = {
   secondarySpeed: 2.7,
   secondaryWeight: 0.008,
   feather: 0.012,
-  /** warm champagne-gold specular rim — vec3(0.88, 0.78, 0.58) */
-  rimColor: '#E0C794',
-  rimIntensity: 0.35,
-  refractionBand: 0.14,
-  refractionPeak: 0.045,
-  aberration: 0.0065,
-  reflectionDepth: 0.08,
-  reflectionMix: 0.18,
   /** seconds of inertial catch-up on the transition progress */
   inertia: 0.55,
-  /** chapter fraction that holds the camera before the wipe starts */
-  holdFraction: 0.55,
+  /** chapter fraction before the wipe starts; lower shows the next section sooner */
+  holdFraction: 0.38,
 };
 
 export const scrollSettings = {
-  // lerp is the per-frame catch-up of the smoothed scroll: low values feel
-  // heavy and swallow a single wheel notch. 0.14 answers the first notch.
-  lenis: { lerp: 0.14, smoothWheel: true, wheelMultiplier: 1.05 },
+  // lerp is the per-frame catch-up of the smoothed scroll; 0.22 keeps the
+  // scroll light and responsive so the first wheel gestures reach the wipe.
+  lenis: { lerp: 0.22, smoothWheel: true, wheelMultiplier: 1.45 },
   /** scrub duration (seconds) applied to scroll-linked tweens */
   scrub: 1.15,
 };

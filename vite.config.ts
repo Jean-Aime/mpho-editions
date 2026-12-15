@@ -6,14 +6,23 @@ import { fileURLToPath } from 'node:url';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { TLSSocket } from 'node:tls';
 import { validateContent } from './src/config/validateContent';
+import {
+  MEDIA_DATA_URL_PATTERN,
+  MEDIA_FORMATS,
+  hasExpectedMediaSignature,
+  sanitizeUploadName,
+} from './server/media';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const contentPath = path.join(projectRoot, 'src', 'config', 'content.json');
-const imagesDir = path.join(projectRoot, 'public', 'images');
+const publicDir = path.join(projectRoot, 'public');
 const backupRoot = path.join(projectRoot, 'backups');
 
 const MAX_CONTENT_BYTES = 2 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
+// Base64 adds about a third to the binary size; leave room for the JSON wrapper.
+const MAX_UPLOAD_REQUEST_BYTES = Math.ceil((MAX_VIDEO_BYTES * 4) / 3) + 1024 * 1024;
 
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-');
 
@@ -132,37 +141,58 @@ function contentPanel(): Plugin {
 
         void (async () => {
           try {
-            const payload = JSON.parse(await readBody(req, 20 * 1024 * 1024)) as {
-              name?: string;
-              dataUrl?: string;
+            const payload = JSON.parse(await readBody(req, MAX_UPLOAD_REQUEST_BYTES)) as {
+              name?: unknown;
+              dataUrl?: unknown;
             };
-            const match = /^data:image\/(png|jpeg|webp|avif);base64,(.+)$/s.exec(payload.dataUrl ?? '');
-            if (!match) throw new Error('Use a PNG, JPG, WEBP or AVIF image');
+            const dataUrl = typeof payload.dataUrl === 'string' ? payload.dataUrl : '';
+            const match = MEDIA_DATA_URL_PATTERN.exec(dataUrl);
+            if (!match) throw new Error('Use a PNG, JPG, WEBP, AVIF, MP4 or WEBM file');
 
+            const format = MEDIA_FORMATS[match[1]];
             const buffer = Buffer.from(match[2], 'base64');
-            if (buffer.length > MAX_IMAGE_BYTES) throw new Error('The image must be 12 MB or smaller');
+            if (buffer.length === 0) throw new Error('The file is empty');
 
-            const extension = match[1] === 'jpeg' ? 'jpg' : match[1];
-            const base = path
-              .basename(payload.name || `image-${Date.now()}.${extension}`)
-              .replace(/\.(png|jpe?g|webp|avif)$/i, '')
-              .replace(/[^a-zA-Z0-9._-]/g, '-')
-              .slice(0, 80) || `image-${Date.now()}`;
-            const filename = `${base}.${extension}`;
+            const maxBytes = format.kind === 'image' ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES;
+            if (buffer.length > maxBytes) {
+              throw new Error(
+                format.kind === 'image'
+                  ? 'The image must be 12 MB or smaller'
+                  : 'The video must be 60 MB or smaller',
+              );
+            }
+            if (!hasExpectedMediaSignature(buffer, match[1])) {
+              throw new Error(
+                format.kind === 'image'
+                  ? 'The image file does not match its type'
+                  : 'The video file does not match its type',
+              );
+            }
 
-            fs.mkdirSync(imagesDir, { recursive: true });
-            const target = path.join(imagesDir, filename);
+            const filename = sanitizeUploadName(
+              typeof payload.name === 'string' ? payload.name : undefined,
+              format.extension,
+              format.kind,
+            );
+            const targetDir = path.join(publicDir, format.directory);
+            const target = path.join(targetDir, filename);
+
+            fs.mkdirSync(targetDir, { recursive: true });
             if (fs.existsSync(target)) {
-              fs.mkdirSync(path.join(backupRoot, 'images'), { recursive: true });
-              fs.copyFileSync(target, path.join(backupRoot, 'images', `${filename}.${stamp()}`));
+              const mediaBackupDir = path.join(backupRoot, format.directory);
+              fs.mkdirSync(mediaBackupDir, { recursive: true });
+              fs.copyFileSync(target, path.join(mediaBackupDir, `${filename}.${stamp()}`));
             }
             fs.writeFileSync(target, buffer);
 
-            sendJson(res, 200, { ok: true, src: `/images/${filename}` });
-          } catch (error) {
-            sendJson(res, 400, {
-              error: error instanceof Error ? error.message : 'Upload failed',
+            sendJson(res, 200, {
+              ok: true,
+              src: `/${format.directory}/${filename}`,
+              kind: format.kind,
             });
+          } catch (error) {
+            const message = error instanceof Error ? error.message : 'Upload failed';
+            sendJson(res, /too large/i.test(message) ? 413 : 400, { error: message });
           }
         })();
       });

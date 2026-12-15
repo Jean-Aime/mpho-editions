@@ -50,7 +50,11 @@ export default async function handler(req: ApiRequest, res: ServerResponse): Pro
       });
       return;
     }
-    if (error instanceof SyntaxError || error instanceof ContentValidationError) {
+    if (error instanceof ContentValidationError) {
+      sendJson(res, 400, { error: error.message });
+      return;
+    }
+    if (error instanceof SyntaxError) {
       sendJson(res, 400, { error: 'The submitted content is not valid JSON.' });
       return;
     }

@@ -1,7 +1,6 @@
 import {
   Component,
   Suspense,
-  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -13,8 +12,6 @@ import { useFBO, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { chapters, preloadAssets, type Chapter } from '../config/experienceConfig';
 import { getScrollVersion, scrollState, subscribeScroll } from '../lib/scroll';
-import { bindPointer } from '../lib/pointer';
-import { CameraRig } from './CameraRig';
 import { LiquidTransition } from './LiquidTransition';
 import { ChapterScene } from './SceneLayers';
 
@@ -33,7 +30,8 @@ const FALLBACK_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 const heroAsset = chapters[0]?.asset;
-const fallbackImage = heroAsset?.kind === 'image' ? heroAsset.src : undefined;
+const fallbackAsset =
+  heroAsset && (heroAsset.kind === 'image' || heroAsset.kind === 'video') ? heroAsset : undefined;
 
 function supportsWebGL2() {
   const canvas = document.createElement('canvas');
@@ -53,10 +51,20 @@ function supportsWebGL2() {
 function StaticBackdrop() {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#0C1713]">
-      {fallbackImage ? (
+      {fallbackAsset?.kind === 'image' ? (
         <img
-          src={fallbackImage}
+          src={fallbackAsset.src}
           alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-65"
+        />
+      ) : fallbackAsset?.kind === 'video' ? (
+        <video
+          src={fallbackAsset.src}
+          muted
+          autoPlay
+          loop
+          playsInline
+          preload="auto"
           className="absolute inset-0 h-full w-full object-cover opacity-65"
         />
       ) : null}
@@ -85,12 +93,7 @@ class CanvasFallbackBoundary extends Component<
 }
 
 export function ExperienceCanvas() {
-  const [webGLAvailable, setWebGLAvailable] = useState(false);
-
-  useEffect(() => {
-    bindPointer();
-    setWebGLAvailable(supportsWebGL2());
-  }, []);
+  const [webGLAvailable, setWebGLAvailable] = useState(() => supportsWebGL2());
 
   // phones get a lighter render target budget
   const compact =
@@ -102,7 +105,6 @@ export function ExperienceCanvas() {
         <CanvasFallbackBoundary fallback={<StaticBackdrop />}>
           <Canvas
             dpr={compact ? [1, 1.25] : [1, 1.75]}
-            fallback={<StaticBackdrop />}
             gl={{
               antialias: false,
               alpha: false,
@@ -187,8 +189,11 @@ function Experience() {
 
   return (
     <>
-      <CameraRig />
-      <LiquidTransition incoming={incomingRT.texture} outgoing={outgoingRT.texture} />
+      <LiquidTransition
+        sceneKey={`${outgoingChapter.id}|${incomingChapter.id}`}
+        incoming={incomingRT.texture}
+        outgoing={outgoingRT.texture}
+      />
 
       <ChapterScene
         key={`out-${outgoingChapter.id}`}

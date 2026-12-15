@@ -43,7 +43,7 @@
       "slot": "[SECTION_1_ASSET]",
       "navLabel": "Sanctuary",
       "displayIndex": 1,
-      "scrollVh": 200,
+      "scrollVh": 130,
       "holdFraction": 0,
       "layout": "hero",
       "theme": {
@@ -71,7 +71,7 @@
       "slot": "[SECTION_2_ASSET]",
       "navLabel": "Mila Nest",
       "displayIndex": 2,
-      "scrollVh": 260,
+      "scrollVh": 170,
       "layout": "right",
       "theme": {
         "top": "#2E5244",
@@ -111,7 +111,7 @@
       "slot": "[SECTION_3_ASSET]",
       "navLabel": "Skojet",
       "displayIndex": 3,
-      "scrollVh": 260,
+      "scrollVh": 170,
       "layout": "left",
       "theme": {
         "top": "#1B362D",
@@ -151,7 +151,7 @@
       "slot": "[SECTION_4_ASSET]",
       "navLabel": "Conservation",
       "displayIndex": 4,
-      "scrollVh": 260,
+      "scrollVh": 170,
       "layout": "macro-right",
       "theme": {
         "top": "#26463C",
@@ -191,7 +191,7 @@
       "slot": "[SECTION_5_ASSET]",
       "navLabel": "Slow Living",
       "displayIndex": 5,
-      "scrollVh": 260,
+      "scrollVh": 170,
       "layout": "adapt",
       "theme": {
         "top": "#F5F3EE",
@@ -230,7 +230,7 @@
       "slot": "[SECTION_6A_COPY]",
       "navLabel": "Experiences",
       "displayIndex": null,
-      "scrollVh": 180,
+      "scrollVh": 120,
       "layout": "narrative",
       "theme": {
         "top": "#3A6153",
@@ -245,7 +245,7 @@
       "slot": "[SECTION_6_ASSET]",
       "navLabel": "Experiences",
       "displayIndex": 6,
-      "scrollVh": 300,
+      "scrollVh": 200,
       "layout": "capabilities",
       "theme": {
         "top": "#2E5244",

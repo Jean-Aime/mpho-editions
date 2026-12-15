@@ -1,27 +1,17 @@
 import type { ServerResponse } from 'node:http';
 import { requireAdmin, readJsonBody, sendJson, isSameOrigin, type ApiRequest } from '../server/auth.js';
 import { commitRepositoryFile, GitHubApiError } from '../server/github.js';
+import {
+  MEDIA_DATA_URL_PATTERN,
+  MEDIA_FORMATS,
+  hasExpectedMediaSignature,
+  sanitizeUploadName,
+} from '../server/media.js';
 
-const MAX_IMAGE_BYTES = 2.5 * 1024 * 1024;
+// Vercel serverless requests are capped at about 4.5 MB. Base64 makes the
+// media about a third larger, so hosted uploads stay at 2.5 MB per file.
+const MAX_HOSTED_BYTES = 2.5 * 1024 * 1024;
 const MAX_REQUEST_BYTES = 3_800_000;
-
-function hasExpectedSignature(buffer: Buffer, mime: string): boolean {
-  if (mime === 'image/png') {
-    return buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  }
-  if (mime === 'image/jpeg') {
-    return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
-  }
-  if (mime === 'image/webp') {
-    return buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
-  }
-  return (
-    mime === 'image/avif' &&
-    buffer.length >= 12 &&
-    buffer.toString('ascii', 4, 8) === 'ftyp' &&
-    /^(avif|avis)$/.test(buffer.toString('ascii', 8, 12))
-  );
-}
 
 export default async function handler(req: ApiRequest, res: ServerResponse): Promise<void> {
   if (req.method !== 'POST') {
@@ -40,46 +30,55 @@ export default async function handler(req: ApiRequest, res: ServerResponse): Pro
       dataUrl?: unknown;
     };
     if (typeof payload.dataUrl !== 'string' || typeof payload.name !== 'string') {
-      sendJson(res, 400, { error: 'Choose a supported image file.' });
+      sendJson(res, 400, { error: 'Choose a supported image or video file.' });
       return;
     }
 
-    const match = /^data:(image\/(?:png|jpeg|webp|avif));base64,([A-Za-z0-9+/]+={0,2})$/.exec(
-      payload.dataUrl,
-    );
+    const match = MEDIA_DATA_URL_PATTERN.exec(payload.dataUrl);
     if (!match) {
-      sendJson(res, 400, { error: 'Use a PNG, JPG, WEBP or AVIF image.' });
+      sendJson(res, 400, { error: 'Use a PNG, JPG, WEBP, AVIF, MP4 or WEBM file.' });
       return;
     }
 
+    const format = MEDIA_FORMATS[match[1]];
     const buffer = Buffer.from(match[2], 'base64');
-    if (buffer.length > MAX_IMAGE_BYTES) {
-      sendJson(res, 413, { error: 'Images must be 2.5 MB or smaller when using the hosted panel.' });
+    if (buffer.length === 0) {
+      sendJson(res, 400, { error: 'The file is empty.' });
       return;
     }
-    if (!hasExpectedSignature(buffer, match[1])) {
-      sendJson(res, 400, { error: 'The image file does not match its file type.' });
+    if (buffer.length > MAX_HOSTED_BYTES) {
+      sendJson(res, 413, {
+        error:
+          format.kind === 'image'
+            ? 'Images must be 2.5 MB or smaller when using the hosted panel.'
+            : 'Videos must be 2.5 MB or smaller when using the hosted panel. Use a public HTTPS video URL for larger files.',
+      });
+      return;
+    }
+    if (!hasExpectedMediaSignature(buffer, match[1])) {
+      sendJson(res, 400, {
+        error:
+          format.kind === 'image'
+            ? 'The image file does not match its file type.'
+            : 'The video file does not match its file type.',
+      });
       return;
     }
 
-    const extension = match[1] === 'image/jpeg' ? 'jpg' : match[1].slice('image/'.length);
-    const base =
-      payload.name
-        .split(/[\\/]/)
-        .pop()
-        ?.replace(/\.(png|jpe?g|webp|avif)$/i, '')
-        .replace(/[^a-zA-Z0-9._-]/g, '-')
-        .slice(0, 80) || `image-${Date.now()}`;
-    const filename = `${base}.${extension}`;
+    const filename = sanitizeUploadName(payload.name, format.extension, format.kind);
     await commitRepositoryFile(
-      `public/images/${filename}`,
+      `public/${format.directory}/${filename}`,
       buffer,
       `Upload ${filename} from admin panel`,
     );
 
-    sendJson(res, 200, { ok: true, src: `/images/${filename}` });
+    sendJson(res, 200, {
+      ok: true,
+      src: `/${format.directory}/${filename}`,
+      kind: format.kind,
+    });
   } catch (error) {
-    console.error('Admin image upload failed:', error);
+    console.error('Admin media upload failed:', error);
     if (error instanceof SyntaxError) {
       sendJson(res, 400, { error: 'The upload request is invalid.' });
       return;
@@ -90,14 +89,14 @@ export default async function handler(req: ApiRequest, res: ServerResponse): Pro
     }
     if (error instanceof GitHubApiError) {
       sendJson(res, error.status === 409 || error.status === 422 ? 409 : 502, {
-        error: 'Could not save the image to GitHub.',
+        error: 'Could not save the file to GitHub.',
       });
       return;
     }
     if (error instanceof Error && error.message.includes('not configured')) {
-      sendJson(res, 503, { error: 'Image storage is not configured.' });
+      sendJson(res, 503, { error: 'Media storage is not configured.' });
       return;
     }
-    sendJson(res, 500, { error: 'Could not upload the image. Check server logs.' });
+    sendJson(res, 500, { error: 'Could not upload the file. Check server logs.' });
   }
 }

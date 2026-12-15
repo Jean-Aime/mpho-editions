@@ -1,6 +1,6 @@
 # Deploying the Mpho Editions admin panel
 
-The public site is built with Vite and can be hosted on Vercel. The production admin uses Clerk for email-code sign-in and commits content and image updates to the connected GitHub repository. Vercel redeploys the site from those commits. No application database is required.
+The public site is built with Vite and can be hosted on Vercel. The production admin uses Clerk for email-code sign-in and commits content and media updates to the connected GitHub repository. Vercel redeploys the site from those commits. No application database is required.
 
 ## 1. Connect the project to Vercel
 
@@ -21,7 +21,7 @@ The one-time code is used when signing in; Clerk keeps a session until it expire
 
 ## 3. Create a restricted GitHub token
 
-Create a fine-grained personal access token limited to this repository, with **Contents: Read and write** permission. Do not use a broad classic token. The server uses it to read and commit `src/config/content.json` and uploaded files under `public/images/`.
+Create a fine-grained personal access token limited to this repository, with **Contents: Read and write** permission. Do not use a broad classic token. The server uses it to read and commit `src/config/content.json` and uploaded files under `public/images/` and `public/videos/`.
 
 ## 4. Add Vercel environment variables
 
@@ -48,8 +48,8 @@ Add the domain in Vercel's **Settings → Domains**, then copy the DNS records V
 
 ## How publishing works
 
-The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Saving content commits the JSON file to the configured GitHub branch; uploading an image commits it under `public/images/`. Image fields can also use a publicly accessible HTTPS image URL or a site path beginning with `/images/`. Vercel then builds and deploys that commit. Hosted image uploads are limited to 2.5 MB to fit the serverless request limit.
+The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Saving content commits the JSON file to the configured GitHub branch; uploading an image commits it under `public/images/` and uploading a video commits it under `public/videos/`. Media fields can use images (PNG, JPG, WEBP, AVIF) or videos (MP4, WEBM), from an upload, a publicly accessible HTTPS link, or a site path beginning with `/images/` or `/videos/`. Vercel then builds and deploys that commit. Hosted uploads are limited to 2.5 MB per file to fit the serverless request limit; larger videos can use a public HTTPS video URL.
 
-The Vite development panel remains available locally without production sign-in and writes only to the local project files.
+The Vite development panel remains available locally without production sign-in and writes only to the local project files. Local uploads allow images up to 12 MB and videos up to 60 MB.
 
 The public experience uses WebGL2 for its animated scenes. Browsers that cannot create a WebGL2 context still show the story and controls over a static hero image.
