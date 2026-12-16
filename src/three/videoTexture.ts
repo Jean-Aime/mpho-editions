@@ -4,10 +4,14 @@ import * as THREE from 'three';
 /**
  * Shared, muted, looping video textures for the WebGL scene.
  *
- * Two chapter scenes are mounted at once (outgoing and incoming). Keeping a
- * small reference-counted cache keyed by source lets a video keep playing when
- * it moves from the incoming slot to the outgoing slot. Unused videos are
- * paused and released shortly after their last scene unmounts.
+ * Two chapter scenes are mounted at once (outgoing and incoming), and the next
+ * chapter's video is warmed up ahead of time. Keeping a small reference-counted
+ * cache keyed by source lets a video keep playing as it moves between slots.
+ * Unused videos are paused and released shortly after their last scene unmounts.
+ *
+ * The video element stays attached to a hidden host in the page so mobile
+ * browsers decode frames and allow muted inline autoplay reliably. It always
+ * plays the uploaded file at its native resolution and aspect ratio.
  */
 
 export interface VideoLease {
@@ -28,6 +32,25 @@ interface VideoEntry extends VideoLease {
 
 const entries = new Map<string, VideoEntry>();
 const RELEASE_DELAY_MS = 1500;
+let videoHost: HTMLDivElement | null = null;
+
+function getVideoHost(): HTMLDivElement {
+  if (videoHost && videoHost.isConnected) return videoHost;
+  const host = document.createElement('div');
+  host.setAttribute('aria-hidden', 'true');
+  host.style.position = 'fixed';
+  host.style.left = '-10000px';
+  host.style.top = '0';
+  host.style.width = '1px';
+  host.style.height = '1px';
+  host.style.overflow = 'hidden';
+  host.style.opacity = '0';
+  host.style.pointerEvents = 'none';
+  host.style.zIndex = '-1';
+  document.body.appendChild(host);
+  videoHost = host;
+  return host;
+}
 
 function notify(entry: VideoEntry): void {
   entry.listeners.forEach((listener) => listener());
@@ -39,11 +62,21 @@ function createEntry(src: string): VideoEntry {
   video.muted = true;
   video.defaultMuted = true;
   video.loop = true;
+  video.autoplay = true;
   video.playsInline = true;
   video.preload = 'auto';
+  video.controls = false;
+  video.disablePictureInPicture = true;
+  video.tabIndex = -1;
   video.setAttribute('crossorigin', 'anonymous');
   video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
   video.setAttribute('muted', '');
+  video.setAttribute('autoplay', '');
+  video.setAttribute('loop', '');
+  video.setAttribute('aria-hidden', 'true');
+
+  getVideoHost().appendChild(video);
 
   const texture = new THREE.VideoTexture(video);
   texture.minFilter = THREE.LinearFilter;
@@ -76,13 +109,19 @@ function createEntry(src: string): VideoEntry {
     dispose() {
       video.removeEventListener('loadedmetadata', updateAspect);
       video.removeEventListener('resize', updateAspect);
+      video.removeEventListener('loadedmetadata', tryPlay);
       video.removeEventListener('loadeddata', tryPlay);
+      video.removeEventListener('canplay', tryPlay);
       video.removeEventListener('error', markFailed);
       window.removeEventListener('pointerdown', retryOnGesture);
       window.removeEventListener('keydown', retryOnGesture);
+      window.removeEventListener('touchstart', retryOnGesture);
+      window.removeEventListener('wheel', retryOnGesture);
+      document.removeEventListener('visibilitychange', retryWhenVisible);
       video.pause();
       video.removeAttribute('src');
       video.load();
+      video.remove();
       texture.dispose();
       if (entries.get(src) === entry) entries.delete(src);
     },
@@ -90,8 +129,10 @@ function createEntry(src: string): VideoEntry {
 
   const tryPlay = () => {
     if (entry.refs === 0 || entry.failed) return;
+    if (!video.paused) return;
+    video.muted = true;
     void video.play().catch(() => {
-      // Muted autoplay is normally allowed; the next pointer gesture retries.
+      // Muted autoplay is normally allowed; the next user gesture retries.
     });
   };
 
@@ -113,16 +154,24 @@ function createEntry(src: string): VideoEntry {
     if (video.paused) tryPlay();
   };
 
+  const retryWhenVisible = () => {
+    if (!document.hidden && video.paused) tryPlay();
+  };
+
   video.addEventListener('loadedmetadata', updateAspect);
+  video.addEventListener('loadedmetadata', tryPlay);
   video.addEventListener('resize', updateAspect);
   video.addEventListener('loadeddata', tryPlay);
+  video.addEventListener('canplay', tryPlay);
   video.addEventListener('error', markFailed);
   window.addEventListener('pointerdown', retryOnGesture, { passive: true });
   window.addEventListener('keydown', retryOnGesture);
+  window.addEventListener('touchstart', retryOnGesture, { passive: true });
+  window.addEventListener('wheel', retryOnGesture, { passive: true });
+  document.addEventListener('visibilitychange', retryWhenVisible);
 
   video.src = src;
   video.load();
-  tryPlay();
 
   return entry;
 }
@@ -137,8 +186,9 @@ function acquireVideoTexture(src: string): VideoEntry {
     entry.disposeTimer = null;
   }
   entry.refs += 1;
-  if (entry.video.readyState >= 2 && entry.video.paused && !entry.failed) {
-    void entry.video.play().catch(() => {});
+  if (!entry.failed) {
+    entry.video.muted = true;
+    if (entry.video.paused) void entry.video.play().catch(() => {});
   }
   return entry;
 }
@@ -174,4 +224,13 @@ export function useVideoTexture(src: string): VideoTextureState | null {
 
   if (!state || state.src !== src || state.failed) return null;
   return { texture: state.texture, aspect: state.aspect };
+}
+
+/** Starts loading and playing a video one chapter before it is shown. */
+export function usePreloadVideo(src: string | undefined): void {
+  useEffect(() => {
+    if (!src) return;
+    const lease = acquireVideoTexture(src);
+    return () => lease.release();
+  }, [src]);
 }

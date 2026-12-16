@@ -14,6 +14,12 @@ import { chapters, preloadAssets, type Chapter } from '../config/experienceConfi
 import { getScrollVersion, scrollState, subscribeScroll } from '../lib/scroll';
 import { LiquidTransition } from './LiquidTransition';
 import { ChapterScene } from './SceneLayers';
+import { usePreloadVideo } from './videoTexture';
+
+function VideoWarmup({ src }: { src: string }) {
+  usePreloadVideo(src);
+  return null;
+}
 
 /** Scene revealed after the final chapter (the calculator's backdrop). */
 export const blankChapter: Chapter = {
@@ -104,7 +110,7 @@ export function ExperienceCanvas() {
       {webGLAvailable ? (
         <CanvasFallbackBoundary fallback={<StaticBackdrop />}>
           <Canvas
-            dpr={compact ? [1, 1.25] : [1, 1.75]}
+            dpr={compact ? [1, 1.25] : [1, 2]}
             gl={{
               antialias: false,
               alpha: false,
@@ -143,6 +149,7 @@ function Experience() {
   const index = Math.min(scrollState.chapterIndex, chapters.length - 1);
   const outgoingChapter = chapters[index] ?? chapters[0];
   const incomingChapter = chapters[index + 1] ?? blankChapter;
+  const warmupAsset = chapters[index + 2]?.asset;
 
   const paths = preloadAssets.length ? preloadAssets : [FALLBACK_PIXEL];
   const loadedTextures = useTexture(paths) as THREE.Texture[];
@@ -207,6 +214,9 @@ function Experience() {
         target={inScene}
         texture={textureFor(incomingChapter)}
       />
+      {warmupAsset?.kind === 'video' ? (
+        <VideoWarmup key={`warmup-${warmupAsset.src}`} src={warmupAsset.src} />
+      ) : null}
     </>
   );
 }

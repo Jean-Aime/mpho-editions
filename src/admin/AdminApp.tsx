@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { upload as uploadToBlob } from '@vercel/blob/client';
 import { BrandLogo } from '../components/BrandMarks';
 
 /* -------------------------------------------------------------------------- */
@@ -45,6 +46,89 @@ type AdminAppProps = {
 
 const paragraphHint =
   'Separate paragraphs with a blank line; they display as separate paragraphs in the drawer.';
+
+interface UploadFileFormat {
+  mime: string;
+  extension: string;
+  kind: MediaKind;
+}
+
+const UPLOAD_FILE_FORMATS: Record<string, UploadFileFormat> = {
+  'image/png': { mime: 'image/png', extension: 'png', kind: 'image' },
+  'image/jpeg': { mime: 'image/jpeg', extension: 'jpg', kind: 'image' },
+  'image/webp': { mime: 'image/webp', extension: 'webp', kind: 'image' },
+  'image/avif': { mime: 'image/avif', extension: 'avif', kind: 'image' },
+  'video/mp4': { mime: 'video/mp4', extension: 'mp4', kind: 'video' },
+  'video/webm': { mime: 'video/webm', extension: 'webm', kind: 'video' },
+};
+
+const UPLOAD_EXTENSION_FORMATS: Record<string, UploadFileFormat> = {
+  png: UPLOAD_FILE_FORMATS['image/png'],
+  jpg: UPLOAD_FILE_FORMATS['image/jpeg'],
+  jpeg: UPLOAD_FILE_FORMATS['image/jpeg'],
+  webp: UPLOAD_FILE_FORMATS['image/webp'],
+  avif: UPLOAD_FILE_FORMATS['image/avif'],
+  mp4: UPLOAD_FILE_FORMATS['video/mp4'],
+  webm: UPLOAD_FILE_FORMATS['video/webm'],
+};
+
+function detectFileFormat(file: File): UploadFileFormat | null {
+  const byMime = UPLOAD_FILE_FORMATS[file.type.toLowerCase()];
+  if (byMime) return byMime;
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  return UPLOAD_EXTENSION_FORMATS[extension] ?? null;
+}
+
+function safeUploadName(name: string, extension: string, kind: MediaKind): string {
+  const base =
+    name
+      .split(/[\\/]/)
+      .pop()
+      ?.replace(/\.[^.]+$/, '')
+      .replace(/[^a-zA-Z0-9._-]/g, '-')
+      .replace(/^[.-]+/, '')
+      .slice(0, 80) || `${kind}-${Date.now()}`;
+  return `${base}.${extension}`;
+}
+
+function uploadLocalFile(
+  file: File,
+  format: UploadFileFormat,
+  onProgress: (percentage: number) => void,
+): Promise<UploadedMedia> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload');
+    xhr.setRequestHeader('Content-Type', format.mime);
+    xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
+    xhr.upload.onprogress = (event) => {
+      if (!event.lengthComputable || event.total === 0) return;
+      onProgress(Math.min(99, Math.max(1, Math.round((event.loaded / event.total) * 100))));
+    };
+    xhr.onload = () => {
+      let data: { src?: unknown; kind?: unknown; error?: unknown } = {};
+      try {
+        data = JSON.parse(xhr.responseText) as typeof data;
+      } catch {
+        data = {};
+      }
+      if (
+        xhr.status >= 200 &&
+        xhr.status < 300 &&
+        typeof data.src === 'string' &&
+        (data.kind === 'image' || data.kind === 'video')
+      ) {
+        resolve({ src: data.src, kind: data.kind });
+        return;
+      }
+      reject(new Error(typeof data.error === 'string' ? data.error : 'Upload failed.'));
+    };
+    xhr.onerror = () =>
+      reject(new Error('Upload failed. Check that the local server is running and try again.'));
+    xhr.onabort = () => reject(new Error('Upload cancelled.'));
+    xhr.send(file);
+  });
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Helpers                                                                   */
@@ -103,6 +187,7 @@ interface MediaFieldEditorProps {
   field: Field;
   kind: MediaKind;
   src: string;
+  directUpload: boolean;
   onKindChange: (kind: MediaKind) => void;
   onUpload: (file: File) => Promise<UploadedMedia | null>;
   onUseUrl: (src: string) => void;
@@ -118,6 +203,7 @@ function MediaFieldEditor({
   field,
   kind,
   src,
+  directUpload,
   onKindChange,
   onUpload,
   onUseUrl,
@@ -125,15 +211,17 @@ function MediaFieldEditor({
   const [url, setUrl] = useState(src);
   const [urlError, setUrlError] = useState('');
   const [previewError, setPreviewError] = useState(false);
+  const [resolution, setResolution] = useState('');
   const [uploading, setUploading] = useState(false);
   const [localPreview, setLocalPreview] = useState<LocalMediaPreview | null>(null);
+  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
   const isVideo = kind === 'video';
   const kindLabel = isVideo ? 'video' : 'image';
   const localPrefix = isVideo ? '/videos/' : '/images/';
   const accept = isVideo
     ? 'video/mp4,video/webm,.mp4,.webm'
     : 'image/png,image/jpeg,image/webp,image/avif';
-  const maxLabel = import.meta.env.DEV ? (isVideo ? '60' : '12') : '2.5';
+  const canUploadAnySize = import.meta.env.DEV || directUpload;
   const previewSrc =
     localPreview && localPreview.kind === kind && (!localPreview.uploadedSrc || localPreview.uploadedSrc === src)
       ? localPreview.objectUrl
@@ -144,6 +232,30 @@ function MediaFieldEditor({
     setUrlError('');
     setPreviewError(false);
   }, [src, kind]);
+
+  useEffect(() => {
+    setResolution('');
+  }, [previewSrc, kind]);
+
+  useEffect(() => {
+    const video = previewVideoRef.current;
+    if (!isVideo || !previewSrc || !video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    const tryPlay = () => {
+      if (video.paused) void video.play().catch(() => {});
+    };
+    tryPlay();
+    video.addEventListener('loadedmetadata', tryPlay);
+    video.addEventListener('loadeddata', tryPlay);
+    video.addEventListener('canplay', tryPlay);
+    return () => {
+      video.removeEventListener('loadedmetadata', tryPlay);
+      video.removeEventListener('loadeddata', tryPlay);
+      video.removeEventListener('canplay', tryPlay);
+    };
+  }, [isVideo, previewSrc]);
 
   useEffect(() => {
     const objectUrl = localPreview?.objectUrl;
@@ -203,14 +315,19 @@ function MediaFieldEditor({
           {previewSrc ? (
             isVideo ? (
               <video
+                ref={previewVideoRef}
                 key={previewSrc}
                 src={previewSrc}
                 muted
                 loop
                 autoPlay
                 playsInline
-                preload="metadata"
+                preload="auto"
                 aria-hidden="true"
+                onLoadedMetadata={(event) => {
+                  const { videoWidth, videoHeight } = event.currentTarget;
+                  setResolution(videoWidth && videoHeight ? `${videoWidth} × ${videoHeight}` : '');
+                }}
                 onLoadedData={() => setPreviewError(false)}
                 onError={() => setPreviewError(true)}
               />
@@ -251,6 +368,9 @@ function MediaFieldEditor({
             </button>
           </div>
           <p className="file">{src || `No ${kindLabel} selected yet`}</p>
+          {isVideo && previewSrc && resolution ? (
+            <p className="file">Original resolution: {resolution}</p>
+          ) : null}
           <label className={`btn ghost upload ${uploading ? 'is-busy' : ''}`}>
             {uploading ? `Uploading ${kindLabel}…` : `Upload ${kindLabel}`}
             <input
@@ -308,8 +428,18 @@ function MediaFieldEditor({
           <p className="hint">
             {field.hint ?? 'Its size and position stay as they are.'}{' '}
             {isVideo
-              ? `MP4 or WEBM, up to ${maxLabel} MB. Plays muted on a loop.`
-              : `PNG, JPG, WEBP or AVIF, up to ${maxLabel} MB.`}
+              ? `${
+                  canUploadAnySize
+                    ? 'MP4 or WEBM, any size.'
+                    : 'MP4 or WEBM, up to 2.5 MB without cloud storage.'
+                } Keeps its original resolution and plays muted on a loop.`
+              : `PNG, JPG, WEBP or AVIF${
+                  import.meta.env.DEV
+                    ? ', up to 12 MB.'
+                    : directUpload
+                      ? '.'
+                      : ', up to 2.5 MB.'
+                }`}
           </p>
         </div>
       </div>
@@ -569,6 +699,7 @@ function buildGroups(content: Content): Group[] {
 
 export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
   const [content, setContent] = useState<Content | null>(null);
+  const [directUpload, setDirectUpload] = useState(false);
   const [status, setStatus] = useState<Status>({ tone: 'busy', text: 'Loading content…' });
   const [activeId, setActiveId] = useState('brand');
   const [dirty, setDirty] = useState(false);
@@ -588,9 +719,20 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
   const load = useCallback(async (initial = false) => {
     setStatus({ tone: 'busy', text: 'Loading content…' });
     try {
-      const response = await apiFetch('/api/content', { cache: 'no-store' });
+      const [response, uploadInfo] = await Promise.all([
+        apiFetch('/api/content', { cache: 'no-store' }),
+        import.meta.env.DEV
+          ? Promise.resolve(null)
+          : apiFetch('/api/upload', { cache: 'no-store' }).catch(() => null),
+      ]);
       const data = (await response.json().catch(() => ({}))) as Content & { error?: string };
       if (!response.ok) throw new Error(data.error ?? 'Could not load saved content.');
+      if (uploadInfo?.ok) {
+        const capability = (await uploadInfo.json().catch(() => null)) as {
+          directUpload?: boolean;
+        } | null;
+        setDirectUpload(Boolean(capability?.directUpload));
+      }
       setContent(data);
       setDirty(false);
       setStatus({ tone: 'ok', text: initial ? '' : 'Reloaded the saved content.' });
@@ -665,61 +807,101 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
     file: File,
   ): Promise<UploadedMedia | null> => {
     try {
-      const isVideo = file.type === 'video/mp4' || file.type === 'video/webm';
-      const isImage =
-        file.type === 'image/png' ||
-        file.type === 'image/jpeg' ||
-        file.type === 'image/webp' ||
-        file.type === 'image/avif';
-      if (!isVideo && !isImage) {
-        throw new Error('Use a PNG, JPG, WEBP, AVIF, MP4 or WEBM file.');
-      }
+      const format = detectFileFormat(file);
+      if (!format) throw new Error('Use a PNG, JPG, WEBP, AVIF, MP4 or WEBM file.');
       if (file.size === 0) throw new Error('The file is empty.');
+      const isVideo = format.kind === 'video';
+      const label = isVideo ? 'video' : 'image';
 
-      const maxBytes = (import.meta.env.DEV ? (isVideo ? 60 : 12) : 2.5) * 1024 * 1024;
-      if (file.size > maxBytes) {
+      if (import.meta.env.DEV && !isVideo && file.size > 12 * 1024 * 1024) {
+        throw new Error('The image must be 12 MB or smaller.');
+      }
+      if (!import.meta.env.DEV && !directUpload && file.size > 2.5 * 1024 * 1024) {
         throw new Error(
-          import.meta.env.DEV
-            ? isVideo
-              ? 'The video must be 60 MB or smaller.'
-              : 'The image must be 12 MB or smaller.'
-            : isVideo
-              ? 'Videos must be 2.5 MB or smaller in the hosted panel. Use a public HTTPS video link for larger files.'
-              : 'Images must be 2.5 MB or smaller in the hosted panel.',
+          isVideo
+            ? 'Videos larger than 2.5 MB need Vercel Blob storage. Connect a Blob store to this project or use a public HTTPS video link.'
+            : 'Images larger than 2.5 MB need Vercel Blob storage. Connect a Blob store to this project or use a public HTTPS image link.',
         );
       }
 
-      setStatus({ tone: 'busy', text: isVideo ? 'Uploading the video…' : 'Uploading the image…' });
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error('Cannot read that file'));
-        reader.readAsDataURL(file);
+      setStatus({
+        tone: 'busy',
+        text: isVideo ? 'Uploading the video…' : 'Uploading the image…',
       });
-      const response = await apiFetch('/api/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: file.name, dataUrl }),
-      });
-      const data = (await response.json().catch(() => ({}))) as {
-        src?: string;
-        kind?: string;
-        error?: string;
-      };
-      if (!response.ok || !data.src || (data.kind !== 'image' && data.kind !== 'video')) {
-        throw new Error(data.error ?? 'Upload failed');
+
+      let uploaded: UploadedMedia;
+      if (import.meta.env.DEV) {
+        uploaded = await uploadLocalFile(file, format, (percentage) => {
+          setStatus({ tone: 'busy', text: `Uploading the ${label}… ${percentage}%` });
+        });
+      } else if (directUpload) {
+        const token = getTokenRef.current ? await getTokenRef.current() : null;
+        if (!token) throw new Error('Your sign-in has expired. Please sign in again.');
+        const pathname = `${isVideo ? 'videos' : 'images'}/${safeUploadName(
+          file.name,
+          format.extension,
+          format.kind,
+        )}`;
+        let blob: { url?: string } | null = null;
+        try {
+          blob = await uploadToBlob(pathname, file, {
+            access: 'public',
+            handleUploadUrl: '/api/upload',
+            headers: { Authorization: `Bearer ${token}` },
+            contentType: format.mime,
+            clientPayload: JSON.stringify({ kind: format.kind }),
+            multipart: file.size > 80 * 1024 * 1024,
+            onUploadProgress: ({ percentage }) => {
+              setStatus({
+                tone: 'busy',
+                text: `Uploading the ${label}… ${Math.max(1, Math.min(99, Math.round(percentage)))}%`,
+              });
+            },
+          });
+        } catch (error) {
+          const message = error instanceof Error ? error.message : '';
+          if (/client token/i.test(message)) {
+            throw new Error(
+              'Could not start the upload. Check Vercel Blob storage and sign-in, then try again.',
+            );
+          }
+          throw error;
+        }
+        if (!blob?.url) throw new Error('Upload failed.');
+        uploaded = { src: blob.url, kind: format.kind };
+      } else {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('Cannot read that file'));
+          reader.readAsDataURL(file);
+        });
+        const response = await apiFetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: file.name, dataUrl }),
+        });
+        const data = (await response.json().catch(() => ({}))) as {
+          src?: string;
+          kind?: string;
+          error?: string;
+        };
+        if (!response.ok || !data.src || (data.kind !== 'image' && data.kind !== 'video')) {
+          throw new Error(data.error ?? 'Upload failed');
+        }
+        uploaded = { src: data.src, kind: data.kind };
       }
 
       updatePaths([
-        [kindPath, data.kind],
-        [srcPath, data.src],
+        [kindPath, uploaded.kind],
+        [srcPath, uploaded.src],
       ]);
-      const label = data.kind === 'video' ? 'Video' : 'Image';
+      const savedLabel = uploaded.kind === 'video' ? 'Video' : 'Image';
       setStatus({
         tone: 'ok',
-        text: `${label} saved as ${data.src}. Press Save changes to put it on the site.`,
+        text: `${savedLabel} saved as ${uploaded.src}. Press Save changes to put it on the site.`,
       });
-      return { src: data.src, kind: data.kind };
+      return uploaded;
     } catch (error) {
       setStatus({
         tone: 'error',
@@ -771,6 +953,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
           field={field}
           kind={mediaKind}
           src={String(value ?? '')}
+          directUpload={directUpload}
           onKindChange={(nextKind) => {
             updatePaths([
               [kindPath, nextKind],

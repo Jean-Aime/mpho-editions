@@ -18,6 +18,23 @@ export const MEDIA_FORMATS: Record<string, MediaFormat> = {
 export const MEDIA_DATA_URL_PATTERN =
   /^data:(image\/(?:png|jpeg|webp|avif)|video\/(?:mp4|webm));base64,([A-Za-z0-9+/]+={0,2})$/;
 
+export class MediaUploadError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MediaUploadError';
+  }
+}
+
+export function mediaFormatFromExtension(
+  extension: string,
+): { mime: string; format: MediaFormat } | null {
+  const normalized = extension.trim().toLowerCase().replace(/^\./, '');
+  for (const [mime, format] of Object.entries(MEDIA_FORMATS)) {
+    if (format.extension === normalized) return { mime, format };
+  }
+  return null;
+}
+
 export function hasExpectedMediaSignature(buffer: Buffer, mime: string): boolean {
   if (mime === 'image/png') {
     return (

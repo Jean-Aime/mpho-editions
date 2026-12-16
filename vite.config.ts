@@ -2,14 +2,15 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
+import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { TLSSocket } from 'node:tls';
 import { validateContent } from './src/config/validateContent';
 import {
-  MEDIA_DATA_URL_PATTERN,
   MEDIA_FORMATS,
   hasExpectedMediaSignature,
+  mediaFormatFromExtension,
   sanitizeUploadName,
 } from './server/media';
 
@@ -17,14 +18,22 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const contentPath = path.join(projectRoot, 'src', 'config', 'content.json');
 const publicDir = path.join(projectRoot, 'public');
 const backupRoot = path.join(projectRoot, 'backups');
+const uploadTmpDir = path.join(backupRoot, '.uploads');
 
 const MAX_CONTENT_BYTES = 2 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
-// Base64 adds about a third to the binary size; leave room for the JSON wrapper.
-const MAX_UPLOAD_REQUEST_BYTES = Math.ceil((MAX_VIDEO_BYTES * 4) / 3) + 1024 * 1024;
 
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-');
+
+class LocalUploadError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'LocalUploadError';
+  }
+}
 
 function readBody(req: IncomingMessage, limit: number): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -72,12 +81,142 @@ function isSameOrigin(req: IncomingMessage): boolean {
   }
 }
 
+/**
+ * Streams a raw file body straight to disk. There is no body or video size
+ * limit, so multi-gigabyte videos never sit in memory or in a base64 payload.
+ */
+async function receiveUpload(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  let tempPath: string | null = null;
+  let out: fs.WriteStream | null = null;
+
+  try {
+    const rawNameHeader = req.headers['x-file-name'];
+    let rawName = typeof rawNameHeader === 'string' ? rawNameHeader : '';
+    try {
+      rawName = decodeURIComponent(rawName);
+    } catch {
+      // keep the header text as-is; sanitizeUploadName cleans it below
+    }
+
+    const headerMime = String(req.headers['content-type'] ?? '')
+      .split(';')[0]
+      .trim()
+      .toLowerCase();
+    let format = MEDIA_FORMATS[headerMime];
+    let mime = headerMime;
+    if (!format) {
+      const extension = rawName.includes('.') ? (rawName.split('.').pop() ?? '') : '';
+      const resolved = mediaFormatFromExtension(extension);
+      if (!resolved) {
+        req.resume();
+        sendJson(res, 400, { error: 'Use a PNG, JPG, WEBP, AVIF, MP4 or WEBM file' });
+        return;
+      }
+      format = resolved.format;
+      mime = resolved.mime;
+    }
+
+    const filename = sanitizeUploadName(rawName || undefined, format.extension, format.kind);
+    fs.mkdirSync(uploadTmpDir, { recursive: true });
+    const partPath = path.join(
+      uploadTmpDir,
+      `upload-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.part`,
+    );
+    tempPath = partPath;
+
+    out = fs.createWriteStream(partPath, { flags: 'wx' });
+    let streamError: Error | null = null;
+    out.on('error', (error) => {
+      streamError = error;
+    });
+
+    let total = 0;
+    let prefix = Buffer.alloc(0);
+    for await (const chunk of req) {
+      if (streamError) throw streamError;
+      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      total += buffer.length;
+      if (prefix.length < 16) {
+        prefix = Buffer.concat([prefix, buffer.subarray(0, 16 - prefix.length)]);
+      }
+      if (!out.write(buffer)) await once(out, 'drain');
+    }
+    if (streamError) throw streamError;
+    await new Promise<void>((resolve, reject) => {
+      out!.once('error', reject);
+      out!.end(() => resolve());
+    });
+    out = null;
+
+    if (total === 0) throw new LocalUploadError(400, 'The file is empty');
+    if (format.kind === 'image' && total > MAX_IMAGE_BYTES) {
+      throw new LocalUploadError(413, 'The image must be 12 MB or smaller');
+    }
+    if (!hasExpectedMediaSignature(prefix, mime)) {
+      throw new LocalUploadError(
+        400,
+        format.kind === 'image'
+          ? 'The image file does not match its type'
+          : 'The video file does not match its type',
+      );
+    }
+
+    const targetDir = path.join(publicDir, format.directory);
+    const target = path.join(targetDir, filename);
+    fs.mkdirSync(targetDir, { recursive: true });
+    if (fs.existsSync(target)) {
+      const mediaBackupDir = path.join(backupRoot, format.directory);
+      fs.mkdirSync(mediaBackupDir, { recursive: true });
+      fs.copyFileSync(target, path.join(mediaBackupDir, `${filename}.${stamp()}`));
+    }
+    fs.rmSync(target, { force: true });
+    fs.renameSync(partPath, target);
+    tempPath = null;
+
+    sendJson(res, 200, {
+      ok: true,
+      src: `/${format.directory}/${filename}`,
+      kind: format.kind,
+      bytes: total,
+    });
+  } catch (error) {
+    if (out) out.destroy();
+    if (tempPath) {
+      try {
+        fs.rmSync(tempPath, { force: true });
+      } catch {
+        // ignore cleanup failure for a partial upload
+      }
+    }
+    const status = error instanceof LocalUploadError ? error.status : 500;
+    const message =
+      error instanceof LocalUploadError
+        ? error.message
+        : /aborted|ECONNRESET|premature close/i.test(error instanceof Error ? error.message : '')
+          ? 'The upload was interrupted. Try again.'
+          : 'Could not save the file. Check free disk space and try again.';
+    if (!res.headersSent && !res.writableEnded) sendJson(res, status, { error: message });
+    if (!(error instanceof LocalUploadError) && !/aborted|ECONNRESET/i.test(String(error))) {
+      console.error('Local media upload failed:', error);
+    }
+  }
+}
+
 /** Dev-only endpoints so the /admin panel can read and write project files. */
 function contentPanel(): Plugin {
   return {
     name: 'mpho-content-panel',
     apply: 'serve',
     configureServer(server) {
+      // Large local videos can take as long as they take; never time out a
+      // streaming upload on the dev server.
+      if (server.httpServer) {
+        const httpServer = server.httpServer as Server;
+        httpServer.requestTimeout = 0;
+        httpServer.headersTimeout = 0;
+        httpServer.timeout = 0;
+      }
+
       server.middlewares.use((req, res, next) => {
         if (req.url === '/admin' || req.url === '/admin/') {
           res.statusCode = 302;
@@ -139,62 +278,7 @@ function contentPanel(): Plugin {
           return;
         }
 
-        void (async () => {
-          try {
-            const payload = JSON.parse(await readBody(req, MAX_UPLOAD_REQUEST_BYTES)) as {
-              name?: unknown;
-              dataUrl?: unknown;
-            };
-            const dataUrl = typeof payload.dataUrl === 'string' ? payload.dataUrl : '';
-            const match = MEDIA_DATA_URL_PATTERN.exec(dataUrl);
-            if (!match) throw new Error('Use a PNG, JPG, WEBP, AVIF, MP4 or WEBM file');
-
-            const format = MEDIA_FORMATS[match[1]];
-            const buffer = Buffer.from(match[2], 'base64');
-            if (buffer.length === 0) throw new Error('The file is empty');
-
-            const maxBytes = format.kind === 'image' ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES;
-            if (buffer.length > maxBytes) {
-              throw new Error(
-                format.kind === 'image'
-                  ? 'The image must be 12 MB or smaller'
-                  : 'The video must be 60 MB or smaller',
-              );
-            }
-            if (!hasExpectedMediaSignature(buffer, match[1])) {
-              throw new Error(
-                format.kind === 'image'
-                  ? 'The image file does not match its type'
-                  : 'The video file does not match its type',
-              );
-            }
-
-            const filename = sanitizeUploadName(
-              typeof payload.name === 'string' ? payload.name : undefined,
-              format.extension,
-              format.kind,
-            );
-            const targetDir = path.join(publicDir, format.directory);
-            const target = path.join(targetDir, filename);
-
-            fs.mkdirSync(targetDir, { recursive: true });
-            if (fs.existsSync(target)) {
-              const mediaBackupDir = path.join(backupRoot, format.directory);
-              fs.mkdirSync(mediaBackupDir, { recursive: true });
-              fs.copyFileSync(target, path.join(mediaBackupDir, `${filename}.${stamp()}`));
-            }
-            fs.writeFileSync(target, buffer);
-
-            sendJson(res, 200, {
-              ok: true,
-              src: `/${format.directory}/${filename}`,
-              kind: format.kind,
-            });
-          } catch (error) {
-            const message = error instanceof Error ? error.message : 'Upload failed';
-            sendJson(res, /too large/i.test(message) ? 413 : 400, { error: message });
-          }
-        })();
+        void receiveUpload(req, res);
       });
     },
   };

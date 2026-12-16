@@ -37,19 +37,33 @@ In the Vercel project settings, add these values for **Production**:
 | `GITHUB_REPO` | Repository name |
 | `GITHUB_BRANCH` | Production branch name, for example `main` |
 | `GITHUB_TOKEN` | Restricted fine-grained token; server-side only |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob read-write token; added automatically when a Blob store is connected (optional, needed for hosted uploads above 2.5 MB) |
 
 Never prefix secret values with `VITE_`, and never commit real keys to the repository. `.env.example` lists the variable names without secrets. Set the server-only keys for Production only; previews should fail closed unless you deliberately configure a separate safe workflow.
 
 After adding variables, redeploy so Vite can include the public Clerk key and approved email in the admin build. Then open `/admin` on the deployed site.
 
-## 5. Connect a Namecheap domain (optional)
+## 5. Connect Vercel Blob for large hosted videos
+
+Vercel Functions cap one request at about 4.5 MB, so large videos cannot pass through the API route. Vercel Blob sends the file straight from the browser to storage with a short-lived token from the admin API.
+
+1. In Vercel, open the project's **Storage** tab.
+2. Choose **Create Storage → Blob**, then select **Public** access.
+3. Connect the store to this project. Vercel adds `BLOB_READ_WRITE_TOKEN` to the project automatically.
+4. Redeploy.
+
+With a Blob store connected, the hosted panel uploads any image or video (up to Vercel's 5 TB per-file limit; files over 80 MB upload in parallel parts) and stores the original file without changing its resolution. Without a Blob store, hosted uploads stay capped at 2.5 MB through GitHub; use a public HTTPS video link for larger files.
+
+## 6. Connect a Namecheap domain (optional)
 
 Add the domain in Vercel's **Settings → Domains**, then copy the DNS records Vercel displays into Namecheap's **Advanced DNS** settings. Keep any existing email-related DNS records. Vercel provisions HTTPS after the records resolve.
 
 ## How publishing works
 
-The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Saving content commits the JSON file to the configured GitHub branch; uploading an image commits it under `public/images/` and uploading a video commits it under `public/videos/`. Media fields can use images (PNG, JPG, WEBP, AVIF) or videos (MP4, WEBM), from an upload, a publicly accessible HTTPS link, or a site path beginning with `/images/` or `/videos/`. Vercel then builds and deploys that commit. Hosted uploads are limited to 2.5 MB per file to fit the serverless request limit; larger videos can use a public HTTPS video URL.
+The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Saving content commits the JSON file to the configured GitHub branch. Uploads use Vercel Blob when a Blob store is connected; otherwise small uploads are committed under `public/images/` or `public/videos/`. Media fields can use images (PNG, JPG, WEBP, AVIF) or videos (MP4, WEBM), from an upload, a publicly accessible HTTPS link, or a site path beginning with `/images/` or `/videos/`. Vercel then builds and deploys that commit.
 
-The Vite development panel remains available locally without production sign-in and writes only to the local project files. Local uploads allow images up to 12 MB and videos up to 60 MB.
+Uploaded videos keep their original file and native resolution. On the site they load only when their section is near, start muted automatically, loop inline, and use HTTP range requests so playback can start before the whole file arrives.
+
+The Vite development panel remains available locally without production sign-in and writes only to the local project files. Local video uploads stream straight to disk with no size limit; local images allow up to 12 MB. Hosted uploads work with arbitrary video sizes when Vercel Blob is connected, and otherwise allow up to 2.5 MB per file plus public HTTPS links for larger videos.
 
 The public experience uses WebGL2 for its animated scenes. Browsers that cannot create a WebGL2 context still show the story and controls over a static hero image.
