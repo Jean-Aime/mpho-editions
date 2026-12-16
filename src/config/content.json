@@ -53,8 +53,8 @@
         "light": false
       },
       "asset": {
-        "kind": "image",
-        "src": "/images/Hiking-Mount-Bisoke-and-Karisimbi-1024x675.webp"
+        "kind": "video",
+        "src": "/videos/IMG_9381.mp4"
       },
       "framing": {
         "scale": 0.9,
