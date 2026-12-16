@@ -109,7 +109,7 @@
     {
       "id": "skojet",
       "slot": "[SECTION_3_ASSET]",
-      "navLabel": "Skojet",
+      "navLabel": "MPHO-EDITIONS",
       "displayIndex": 3,
       "scrollVh": 170,
       "layout": "left",
@@ -129,8 +129,8 @@
         "y": -0.04,
         "rotate": 0.02
       },
-      "eyebrow": "03 — Skojet",
-      "title": "Skojet",
+      "eyebrow": "03 — Mpho-editions",
+      "title": "Mpho-editions",
       "body": "SKOJET BY MPHO EDITION OFFERS JUST FOUR PRIVATE SUITES IN MUSANZE — HOSTING A MAXIMUM OF EIGHT GUESTS AT A TIME WITH VOLCANO VIEWS, OUTDOOR SHOWERS, AND BESPOKE FARM-TO-TABLE DINING.",
       "cta": "View suites",
       "drawer": {
@@ -254,8 +254,8 @@
         "light": false
       },
       "asset": {
-        "kind": "image",
-        "src": "/images/wrmhpgdwvbczw6pnynwb.png"
+        "kind": "video",
+        "src": "/videos/IMG_5047.mp4"
       },
       "framing": {
         "scale": 1.04,

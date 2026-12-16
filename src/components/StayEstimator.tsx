@@ -66,7 +66,7 @@ export function StayEstimator() {
     <section
       ref={sectionRef}
       id="stay-estimator"
-      className="relative z-10 overflow-hidden bg-[linear-gradient(180deg,#0C1713_0%,#12241E_45%,#1B362D_100%)] px-5 pb-20 pt-24 sm:px-10 sm:pb-24 sm:pt-32"
+      className="relative z-10 overflow-hidden bg-[linear-gradient(180deg,#0C1713_0%,#12241E_45%,#1B362D_100%)] px-5 pb-20 pt-28 sm:px-10 sm:pb-24 sm:pt-32"
     >
       {/* ambient brass embers */}
       <div className="pointer-events-none absolute inset-0 opacity-70" aria-hidden="true">

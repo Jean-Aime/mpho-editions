@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { createPortal, useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import type { Chapter, Framing, MediaAsset } from '../config/experienceConfig';
+import type { Chapter, ChapterLayout, Framing, MediaAsset } from '../config/experienceConfig';
 import { motion } from '../config/experienceConfig';
 import { hexToVec3 } from '../lib/color';
 import {
@@ -32,6 +32,7 @@ export function ChapterScene({ chapter, target, texture }: ChapterSceneProps) {
           <ImageSubject
             asset={chapter.asset}
             framing={chapter.framing}
+            layout={chapter.layout}
             texture={texture}
             tint={chapter.theme.accent}
             light={chapter.theme.light}
@@ -40,6 +41,7 @@ export function ChapterScene({ chapter, target, texture }: ChapterSceneProps) {
           <VideoSubject
             asset={chapter.asset}
             framing={chapter.framing}
+            layout={chapter.layout}
             tint={chapter.theme.accent}
             light={chapter.theme.light}
           />
@@ -98,6 +100,8 @@ function Backdrop({ chapter }: { chapter: Chapter }) {
 
 interface MediaPlaneProps {
   framing?: Framing;
+  /** chapter layout decides whether the subject stacks above the copy */
+  layout?: ChapterLayout;
   texture: THREE.Texture;
   /** natural width / height of the image or video */
   mediaAspect: number;
@@ -107,16 +111,47 @@ interface MediaPlaneProps {
   blink?: boolean;
 }
 
-function MediaPlane({ framing, texture, mediaAspect, zoom, tint, light, blink }: MediaPlaneProps) {
+const STACKED_LAYOUTS: ChapterLayout[] = ['right', 'left', 'macro-right', 'adapt'];
+
+function MediaPlane({
+  framing,
+  layout: chapterLayout,
+  texture,
+  mediaAspect,
+  zoom,
+  tint,
+  light,
+  blink,
+}: MediaPlaneProps) {
   const { size, camera } = useThree();
 
   const fov = (camera as THREE.PerspectiveCamera).fov ?? 45;
   const viewportAspect = size.width / Math.max(1, size.height);
 
-  const layout = useMemo(() => {
+  const placement = useMemo(() => {
     const visibleH = 2 * Math.tan(((fov * Math.PI) / 180) / 2) * 5;
     const visibleW = visibleH * viewportAspect;
-    const scale = (framing?.scale ?? 0.9) * (zoom ?? 1);
+    const zoomFactor = zoom ?? 1;
+    const portrait = viewportAspect <= 0.95;
+    const stacked = portrait && chapterLayout && STACKED_LAYOUTS.includes(chapterLayout);
+
+    if (stacked) {
+      // Keep the media as a wide band in the upper part of the screen, then
+      // leave the lower area to the aligned copy. Width is capped so portrait
+      // screens do not crop away most of the subject.
+      const fittedH = Math.min(visibleH * 0.52, (visibleW * 1.35) / mediaAspect);
+      const planeH = fittedH * zoomFactor;
+      const planeW = planeH * mediaAspect;
+
+      return {
+        planeH,
+        planeW,
+        x: (framing?.x ?? 0) * visibleW * 0.18,
+        y: (0.64 - 0.5) * visibleH + (framing?.y ?? 0) * visibleH * 0.08,
+      };
+    }
+
+    const scale = (framing?.scale ?? 0.9) * zoomFactor;
     const planeH = visibleH * scale;
     const planeW = planeH * mediaAspect;
 
@@ -126,7 +161,7 @@ function MediaPlane({ framing, texture, mediaAspect, zoom, tint, light, blink }:
       x: (framing?.x ?? 0) * (visibleW / 2),
       y: (framing?.y ?? 0) * (visibleH / 2),
     };
-  }, [fov, framing, mediaAspect, viewportAspect, zoom]);
+  }, [chapterLayout, fov, framing, mediaAspect, viewportAspect, zoom]);
 
   const uniforms = useMemo(
     () => ({
@@ -138,9 +173,9 @@ function MediaPlane({ framing, texture, mediaAspect, zoom, tint, light, blink }:
   );
 
   return (
-    <group position={[layout.x, layout.y, 0]} rotation={[0, 0, framing?.rotate ?? 0]}>
+    <group position={[placement.x, placement.y, 0]} rotation={[0, 0, framing?.rotate ?? 0]}>
       <mesh frustumCulled={false}>
-        <planeGeometry args={[layout.planeW, layout.planeH]} />
+        <planeGeometry args={[placement.planeW, placement.planeH]} />
         <shaderMaterial
           uniforms={uniforms}
           vertexShader={subjectVertexShader}
@@ -153,9 +188,9 @@ function MediaPlane({ framing, texture, mediaAspect, zoom, tint, light, blink }:
 
       {blink ? (
         <BlinkGlow
-          x={layout.planeW * -0.08}
-          y={layout.planeH * 0.05}
-          radius={layout.planeH * 0.055}
+          x={placement.planeW * -0.08}
+          y={placement.planeH * 0.05}
+          radius={placement.planeH * 0.055}
           light={light}
         />
       ) : null}
@@ -166,12 +201,13 @@ function MediaPlane({ framing, texture, mediaAspect, zoom, tint, light, blink }:
 interface ImageSubjectProps {
   asset: Extract<MediaAsset, { kind: 'image' }>;
   framing?: Framing;
+  layout?: ChapterLayout;
   texture?: THREE.Texture;
   tint: string;
   light: boolean;
 }
 
-function ImageSubject({ asset, framing, texture, tint, light }: ImageSubjectProps) {
+function ImageSubject({ asset, framing, layout, texture, tint, light }: ImageSubjectProps) {
   if (!texture) return null;
 
   const image = texture.image as { width?: number; height?: number } | undefined;
@@ -180,6 +216,7 @@ function ImageSubject({ asset, framing, texture, tint, light }: ImageSubjectProp
   return (
     <MediaPlane
       framing={framing}
+      layout={layout}
       texture={texture}
       mediaAspect={mediaAspect}
       zoom={asset.zoom}
@@ -193,17 +230,19 @@ function ImageSubject({ asset, framing, texture, tint, light }: ImageSubjectProp
 interface VideoSubjectProps {
   asset: Extract<MediaAsset, { kind: 'video' }>;
   framing?: Framing;
+  layout?: ChapterLayout;
   tint: string;
   light: boolean;
 }
 
-function VideoSubject({ asset, framing, tint, light }: VideoSubjectProps) {
+function VideoSubject({ asset, framing, layout, tint, light }: VideoSubjectProps) {
   const video = useVideoTexture(asset.src);
   if (!video) return null;
 
   return (
     <MediaPlane
       framing={framing}
+      layout={layout}
       texture={video.texture}
       mediaAspect={video.aspect}
       zoom={asset.zoom}

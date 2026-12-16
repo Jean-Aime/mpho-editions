@@ -39,7 +39,7 @@ export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
   return (
     <section
       ref={sectionRef}
-      className="relative z-10 overflow-hidden bg-[linear-gradient(180deg,#0C1713_0%,#152A22_55%,#1B362D_100%)] px-6 pb-6 pt-28 sm:px-10"
+      className="relative z-10 overflow-hidden bg-[linear-gradient(180deg,#0C1713_0%,#152A22_55%,#1B362D_100%)] px-6 pb-16 pt-24 sm:px-10 sm:pb-10 sm:pt-28"
     >
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         {[
@@ -63,7 +63,7 @@ export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
         ))}
       </div>
 
-      <div className="relative mx-auto flex max-w-[900px] flex-col items-center pb-24 pt-10 text-center">
+      <div className="relative mx-auto flex max-w-[900px] flex-col items-center pb-6 pt-6 text-center sm:pb-24 sm:pt-10">
         <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-[#E5C99B]/70">
           <BrandMark size={14} />
           Reservations
@@ -77,11 +77,11 @@ export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
           </span>
         </h2>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-8 flex items-center justify-center gap-2 sm:mt-10">
           <button
             type="button"
             onClick={onInquiry}
-            className="glass-pill border-[#E5C99B]/50 bg-[#E5C99B]/10 px-7 text-[#F5F3EE] backdrop-blur-md transition-colors duration-300 hover:bg-[#E5C99B] hover:text-[#0C1713]"
+            className="glass-pill whitespace-nowrap border-[#E5C99B]/50 bg-[#E5C99B]/10 px-5 text-[10px] tracking-[0.12em] text-[#F5F3EE] backdrop-blur-md transition-colors duration-300 hover:bg-[#E5C99B] hover:text-[#0C1713] sm:px-7 sm:text-[11px] sm:tracking-[0.18em]"
           >
             {finalCta.button}
           </button>
@@ -96,7 +96,7 @@ export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
         </div>
       </div>
 
-      <footer className="relative mx-auto grid max-w-[1180px] gap-3 border-t border-[#E5C99B]/20 py-6 text-[10px] text-[#F5F3EE]/65 sm:text-[11px] md:grid-cols-3 md:items-center">
+      <footer className="relative mx-auto grid max-w-[1180px] gap-3 border-t border-[#E5C99B]/20 py-5 text-[10px] text-[#F5F3EE]/65 sm:py-6 sm:text-[11px] md:grid-cols-3 md:items-center">
         <span className="font-mono uppercase tracking-[0.12em]">{footer.left}</span>
 
         <button
@@ -110,7 +110,7 @@ export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
         <span className="font-mono uppercase tracking-[0.12em] md:text-right">{footer.right}</span>
       </footer>
 
-      <p className="relative pb-4 text-center font-mono text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE]/25">
+      <p className="relative pb-2 text-center font-mono text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE]/25 sm:pb-4">
         {fillCopy(footer.copyright)}
       </p>
     </section>

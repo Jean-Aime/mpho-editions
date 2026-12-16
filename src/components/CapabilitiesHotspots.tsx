@@ -55,10 +55,10 @@ export function CapabilitiesHotspots({ onSelect, active }: CapabilitiesHotspotsP
         </button>
       ))}
 
-      <p className="pointer-events-none absolute bottom-8 left-1/2 hidden -translate-x-1/2 font-mono text-[9px] uppercase tracking-[0.28em] text-white/50 md:block">
+      <p className="hint-hover pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 font-mono text-[9px] uppercase tracking-[0.28em] text-white/50">
         {capabilities.hint}
       </p>
-      <p className="pointer-events-none absolute bottom-[88px] left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.2em] text-[#F5F3EE]/65 md:hidden">
+      <p className="hint-touch pointer-events-none absolute bottom-[88px] left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.2em] text-[#F5F3EE]/65">
         {capabilities.hintTouch}
       </p>
     </div>

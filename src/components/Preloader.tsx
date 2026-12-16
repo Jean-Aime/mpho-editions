@@ -107,7 +107,12 @@ export function Preloader({ onEnter }: PreloaderProps) {
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C8A26A]/12 blur-[120px]" />
 
         <div className="relative flex flex-col items-center">
-          <OrbitMotif className="absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 text-[#C8A26A]/50 animate-spin-slow" />
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            aria-hidden="true"
+          >
+            <OrbitMotif className="h-[min(300px,72vw)] w-[min(300px,72vw)] text-[#C8A26A]/50 animate-spin-slow" />
+          </div>
 
           <BrandLogo
             tone="on-dark"
@@ -148,7 +153,7 @@ export function Preloader({ onEnter }: PreloaderProps) {
           </div>
         </div>
 
-        <p className="absolute bottom-8 left-1/2 -translate-x-1/2 text-center font-mono text-[9px] uppercase tracking-[0.24em] text-[#F5F3EE]/25">
+        <p className="preloader-foot absolute left-1/2 w-full -translate-x-1/2 px-4 text-center font-mono text-[9px] uppercase tracking-[0.24em] text-[#F5F3EE]/25">
           {brand.logo.division} · {brand.location.short} · {new Date().getFullYear()}
         </p>
       </div>

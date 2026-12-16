@@ -16,6 +16,7 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
   const [indexOpen, setIndexOpen] = useState(false);
 
   const light = scrollState.light;
+  const inFinal = scrollState.zone === 'final' && !scrollState.runActive;
   const active = chapters[scrollState.chapterIndex];
 
   const activeId = scrollState.runActive
@@ -66,20 +67,20 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
       {/* top center pill — MPHO EDITIONS | SANCTUARIES */}
       <div data-hud="pill" className="absolute hud-top-safe left-1/2 w-full max-w-[600px] -translate-x-1/2 px-3">
         <div
-          className={`pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border ${softBorder} ${glass} py-1.5 pl-3 pr-1.5 backdrop-blur-xl transition-colors duration-500 sm:gap-2.5 sm:pl-4`}
+          className={`hud-pill pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border ${softBorder} ${glass} py-1.5 pl-3 pr-1.5 backdrop-blur-xl transition-colors duration-500 sm:gap-2.5 sm:pl-4`}
         >
           <BrandLogo
             tone={light ? 'on-light' : 'on-dark'}
-            className="h-7 w-[82px] shrink-0 sm:h-8 sm:w-[96px]"
+            className="hud-brand h-7 w-[82px] shrink-0 sm:h-8 sm:w-[96px]"
           />
-          <span className="hidden h-3 w-px shrink-0 bg-current opacity-20 sm:block" />
-          <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.26em] opacity-70 lg:inline">
+          <span className="hud-divider h-3 w-px shrink-0 bg-current opacity-20" />
+          <span className="hud-division shrink-0 font-mono text-[10px] uppercase tracking-[0.26em] opacity-70">
             {brand.logo.division}
           </span>
           <button
             type="button"
             onClick={onOpenInquiry}
-            className={`ml-0.5 inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 font-mono text-[9px] uppercase tracking-[0.14em] transition-colors duration-300 sm:h-9 sm:px-4 sm:text-[9.5px] sm:tracking-[0.16em] ${
+            className={`hud-cta ml-0.5 inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 font-mono text-[9px] uppercase tracking-[0.14em] transition-colors duration-300 sm:h-9 sm:px-4 sm:text-[9.5px] sm:tracking-[0.16em] ${
               light
                 ? 'bg-[#1B362D] text-[#F5F3EE] hover:bg-[#0C1713]'
                 : 'bg-[#E5C99B] text-[#0C1713] hover:bg-[#C8A26A]'
@@ -132,8 +133,8 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
       {/* mobile chapter index — collapsed by default, tap to expand */}
       <div
         data-hud="index-mobile"
-        className={`absolute hud-bottom-safe hud-left-safe w-[156px] overflow-hidden rounded-2xl border ${softBorder} ${glass} backdrop-blur-xl transition-all duration-500 sm:hidden ${
-          scrollState.entered
+        className={`hud-index-compact absolute hud-bottom-safe hud-left-safe w-[156px] overflow-hidden rounded-2xl border ${softBorder} ${glass} backdrop-blur-xl transition-all duration-500 ${
+          scrollState.entered && !inFinal
             ? 'pointer-events-auto translate-y-0 opacity-100'
             : 'pointer-events-none translate-y-2 opacity-0'
         }`}
@@ -162,19 +163,30 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
             </svg>
           </span>
         </button>
-        {indexOpen
-          ? list(
+        {indexOpen ? (
+          <>
+            {list(
               'chapter-index-mobile',
               `space-y-[6px] border-t px-3 pb-3 pt-2 ${light ? 'border-[#0C1713]/10' : 'border-white/10'}`,
-            )
-          : null}
+            )}
+            <p
+              className={`border-t px-3 pb-2.5 pt-2 font-mono text-[8px] uppercase tracking-[0.14em] opacity-55 ${
+                light ? 'border-[#0C1713]/10' : 'border-white/10'
+              }`}
+            >
+              Sanctuary → {stay.enableCalculator ? stay.navLabel : 'Inquire'}
+            </p>
+          </>
+        ) : null}
       </div>
 
       {/* desktop chapter index */}
       <div
         data-hud="index-desktop"
-        className={`absolute hud-bottom-safe hud-left-safe hidden w-[188px] rounded-2xl border ${softBorder} ${glass} p-3.5 backdrop-blur-xl transition-all duration-500 sm:block ${
-          scrollState.entered ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0'
+        className={`hud-index-full absolute hud-bottom-safe hud-left-safe w-[188px] rounded-2xl border ${softBorder} ${glass} p-3.5 backdrop-blur-xl transition-all duration-500 ${
+          scrollState.entered && !inFinal
+            ? 'pointer-events-auto translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-2 opacity-0'
         }`}
       >
         <div className="flex items-baseline justify-between">

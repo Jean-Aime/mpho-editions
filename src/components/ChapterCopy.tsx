@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Chapter, DrawerContent } from '../config/experienceConfig';
 import { narrative } from '../config/experienceConfig';
 import { CapabilitiesHotspots } from './CapabilitiesHotspots';
@@ -14,6 +15,31 @@ const ArrowUpRight = () => (
     <path d="M3.2 10.8 10.8 3.2M10.8 3.2H4.6M10.8 3.2v6.2" stroke="currentColor" strokeWidth="1.4" />
   </svg>
 );
+
+/** Bottom-colour fade that keeps copy readable over media on portrait screens. */
+function scrimStyle(bottom: string): CSSProperties {
+  const clean = bottom.replace('#', '');
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((char) => char + char)
+          .join('')
+      : clean;
+  const value = Number.parseInt(full, 16);
+  const r = (value >> 16) & 255;
+  const g = (value >> 8) & 255;
+  const b = value & 255;
+  const rgba = (alpha: number) => `rgba(${r}, ${g}, ${b}, ${alpha})`;
+
+  return {
+    '--scrim-rgb': `${r}, ${g}, ${b}`,
+    '--scrim-color': bottom,
+    '--scrim-portrait': `linear-gradient(to bottom, ${rgba(0)} 0%, ${rgba(
+      0,
+    )} 26%, ${rgba(0.5)} 46%, ${rgba(0.9)} 63%, ${bottom} 82%, ${bottom} 100%)`,
+  } as CSSProperties;
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Shared pieces                                                             */
@@ -44,12 +70,10 @@ function Heading({
 }) {
   return (
     <h2
-      className={`text-balance font-semibold leading-[0.98] tracking-[-0.035em] ${
+      className={`chapter-heading ${
+        size === 'xl' ? 'chapter-heading--xl' : ''
+      } text-balance font-semibold leading-[0.98] tracking-[-0.035em] ${
         dark ? 'text-[#0C1713]' : 'text-[#F5F3EE]'
-      } ${
-        size === 'xl'
-          ? 'text-[clamp(2.5rem,5vw,5rem)]'
-          : 'text-[clamp(2.35rem,4.5vw,4.5rem)]'
       }`}
     >
       <ScrambleText text={chapter.title ?? ''} active={active} />
@@ -74,7 +98,9 @@ function DrawerCta({
 
   return (
     <div
-      className={`pointer-events-auto flex items-center gap-2 ${align === 'end' ? 'sm:justify-end' : ''}`}
+      className={`chapter-cta pointer-events-auto flex items-center gap-2 ${
+        align === 'end' ? 'sm:justify-end' : ''
+      }`}
     >
       <button
         type="button"
@@ -105,7 +131,7 @@ function Body({ chapter, dark }: { chapter: Chapter; dark: boolean }) {
   if (!chapter.body) return null;
   return (
     <p
-      className={`u-body max-w-[430px] text-[10px] leading-[1.8] sm:text-[10.5px] sm:leading-[1.9] ${
+      className={`chapter-body u-body max-w-[430px] text-[10px] leading-[1.8] sm:text-[10.5px] sm:leading-[1.9] ${
         dark ? 'text-[#0C1713]/70' : 'text-[#F5F3EE]/65'
       }`}
     >
@@ -147,7 +173,7 @@ function HeroLayout({ chapter, active }: { chapter: Chapter; active: boolean }) 
         </p>
       ) : null}
 
-      <div className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 sm:bottom-7">
+      <div className="pointer-events-none absolute bottom-[5rem] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 sm:bottom-7">
         <span className="font-mono text-[8.5px] uppercase tracking-[0.32em] text-[#F5F3EE]/40">
           Scroll
         </span>
@@ -169,16 +195,17 @@ function RightLayout({
   onOpenDrawer: (content: DrawerContent) => void;
 }) {
   return (
-    <div className="flex h-full items-center px-5 pb-24 pt-24 sm:px-10 sm:pb-0 sm:pt-0 lg:pr-[7vw]">
-      <div className="flex w-full max-w-[460px] flex-col items-start text-left sm:ml-auto sm:items-end sm:text-right">
+    <div className="chapter-layout chapter-layout--right">
+      <div className="chapter-scrim" style={scrimStyle(chapter.theme.bottom)} aria-hidden="true" />
+      <div className="chapter-copy chapter-copy--right">
         <Eyebrow chapter={chapter} dark={false} />
-        <div className="mt-4 sm:mt-5">
+        <div className="copy-title-wrap mt-4 sm:mt-5">
           <Heading chapter={chapter} active={active} dark={false} />
         </div>
-        <div className="mt-5 sm:mt-7">
+        <div className="copy-body-wrap mt-5 sm:mt-7">
           <Body chapter={chapter} dark={false} />
         </div>
-        <div className="mt-6 sm:mt-8">
+        <div className="copy-cta-wrap mt-6 sm:mt-8">
           <DrawerCta chapter={chapter} dark={false} onOpenDrawer={onOpenDrawer} align="end" />
         </div>
       </div>
@@ -196,16 +223,17 @@ function LeftLayout({
   onOpenDrawer: (content: DrawerContent) => void;
 }) {
   return (
-    <div className="flex h-full items-center px-5 pb-24 pt-24 sm:px-10 sm:py-0 lg:pl-[7vw]">
-      <div className="flex w-full max-w-[460px] flex-col items-start">
+    <div className="chapter-layout chapter-layout--left">
+      <div className="chapter-scrim" style={scrimStyle(chapter.theme.bottom)} aria-hidden="true" />
+      <div className="chapter-copy chapter-copy--left">
         <Eyebrow chapter={chapter} dark={false} />
-        <div className="mt-4 sm:mt-5">
+        <div className="copy-title-wrap mt-4 sm:mt-5">
           <Heading chapter={chapter} active={active} dark={false} />
         </div>
-        <div className="mt-5 sm:mt-7">
+        <div className="copy-body-wrap mt-5 sm:mt-7">
           <Body chapter={chapter} dark={false} />
         </div>
-        <div className="mt-6 sm:mt-8">
+        <div className="copy-cta-wrap mt-6 sm:mt-8">
           <DrawerCta chapter={chapter} dark={false} onOpenDrawer={onOpenDrawer} />
         </div>
       </div>
@@ -223,18 +251,21 @@ function MacroLayout({
   onOpenDrawer: (content: DrawerContent) => void;
 }) {
   return (
-    <div className="flex h-full items-center px-5 pb-24 pt-24 sm:px-10 sm:py-0">
-      <div className="w-full max-w-[440px] sm:ml-auto lg:ml-[56%] lg:mr-[4vw]">
+    <div className="chapter-layout chapter-layout--macro">
+      <div className="chapter-scrim" style={scrimStyle(chapter.theme.bottom)} aria-hidden="true" />
+      <div className="chapter-copy chapter-copy--macro">
         <Eyebrow chapter={chapter} dark={false} />
-        <div className="mt-4 sm:mt-5">
+        <div className="copy-title-wrap mt-4 sm:mt-5">
           <Heading chapter={chapter} active={active} dark={false} />
         </div>
         {chapter.body ? (
-          <p className="mt-5 max-w-[440px] font-mono text-[10px] uppercase leading-[1.8] tracking-[0.08em] text-[#DCE4DA]/90 sm:mt-7 sm:text-[10.5px] sm:leading-[1.9]">
-            {chapter.body}
-          </p>
+          <div className="copy-body-wrap mt-5 sm:mt-7">
+            <p className="chapter-body max-w-[440px] font-mono text-[10px] uppercase leading-[1.8] tracking-[0.08em] text-[#DCE4DA]/90 sm:text-[10.5px] sm:leading-[1.9]">
+              {chapter.body}
+            </p>
+          </div>
         ) : null}
-        <div className="mt-6 sm:mt-8">
+        <div className="copy-cta-wrap mt-6 sm:mt-8">
           <DrawerCta chapter={chapter} dark={false} onOpenDrawer={onOpenDrawer} />
         </div>
       </div>
@@ -252,13 +283,14 @@ function AdaptLayout({
   onOpenDrawer: (content: DrawerContent) => void;
 }) {
   return (
-    <div className="absolute inset-0 flex items-start px-5 pb-24 pt-[24vh] sm:px-10 sm:pb-0 sm:pt-0 sm:pl-[58vw] sm:pr-[5vw] lg:pt-[32vh] lg:pl-[58%]">
-      <div className="w-full max-w-[420px]">
+    <div className="chapter-layout chapter-layout--adapt">
+      <div className="chapter-scrim" style={scrimStyle(chapter.theme.bottom)} aria-hidden="true" />
+      <div className="chapter-copy chapter-copy--adapt">
         <Eyebrow chapter={chapter} dark />
-        <div className="mt-4 sm:mt-5">
+        <div className="copy-title-wrap mt-4 sm:mt-5">
           <Heading chapter={chapter} active={active} dark size="xl" />
         </div>
-        <div className="mt-7 sm:mt-9">
+        <div className="copy-cta-wrap mt-7 sm:mt-9">
           <DrawerCta chapter={chapter} dark onOpenDrawer={onOpenDrawer} />
         </div>
       </div>
@@ -299,11 +331,11 @@ function CapabilitiesLayout({
 }) {
   return (
     <div className="relative h-full w-full">
-      <div className="absolute left-[6%] right-[6%] top-[16%] z-10 sm:left-[5%] sm:right-auto sm:top-[12%]">
+      <div className="capabilities-heading-wrap absolute left-[6%] right-[6%] top-[16%] z-10 sm:left-[5%] sm:right-auto sm:top-[12%]">
         <span className="u-eyebrow text-[#E5C99B]/85">
           <ScrambleText text={chapter.eyebrow ?? ''} active={active} />
         </span>
-        <h2 className="mt-2 text-[clamp(2rem,3.5vw,3.5rem)] font-semibold leading-[1] tracking-[-0.035em] text-[#F5F3EE]">
+        <h2 className="capabilities-heading mt-2 font-semibold leading-[1] tracking-[-0.035em] text-[#F5F3EE]">
           <span className="block font-serif font-normal italic text-[#E5C99B]">
             <ScrambleText text={chapter.titleSerif ?? ''} active={active} delay={90} />
           </span>

@@ -11,7 +11,7 @@ interface InquiryModalProps {
 const PROPERTIES = ['Skojet Boutique Hotel', 'Mila Nest Waitlist'];
 
 const fieldClass =
-  'mt-2 min-h-[44px] w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-[15px] text-[#F5F3EE] outline-none transition-colors placeholder:text-white/30 focus:border-[#E5C99B]/60';
+  'mt-2 min-h-[44px] w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-[16px] text-[#F5F3EE] outline-none transition-colors placeholder:text-white/30 focus:border-[#E5C99B]/60 sm:text-[15px]';
 const labelClass = 'font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#E5C99B]/75';
 
 /** Private inquiry modal opened from the Section 8 CTA (and the HUD pill). */

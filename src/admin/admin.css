@@ -940,9 +940,29 @@ code {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .admin {
     display: block;
+  }
+
+  .auth-shell {
+    padding: 24px 16px;
+  }
+
+  .auth-card {
+    padding: 26px 20px;
+  }
+
+  input[type='text'],
+  input[type='number'],
+  textarea,
+  select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .btn {
+    min-height: 40px;
   }
 
   .sidebar {
@@ -975,9 +995,9 @@ code {
   .nav button {
     display: flex;
     min-width: max-content;
-    min-height: 34px;
+    min-height: 40px;
     gap: 7px;
-    padding: 6px 10px;
+    padding: 7px 12px;
   }
 
   .nav-index,
@@ -986,7 +1006,7 @@ code {
   }
 
   .side-title {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .topbar {
@@ -1073,13 +1093,26 @@ code {
   }
 
   .btn {
-    min-height: 34px;
-    padding: 7px 9px;
-    font-size: 9px;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 9.5px;
   }
 
   .section-count {
     font-size: 7px;
+  }
+
+  .field-label {
+    font-size: 9px;
+  }
+
+  .hint {
+    font-size: 10px;
+  }
+
+  .media-kind-toggle button {
+    min-height: 36px;
+    padding: 7px 14px;
   }
 
   .media-field {
