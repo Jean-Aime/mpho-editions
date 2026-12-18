@@ -60,7 +60,9 @@ Add the domain in Vercel's **Settings → Domains**, then copy the DNS records V
 
 ## How publishing works
 
-The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Saving content commits the JSON file to the configured GitHub branch. Uploads use Vercel Blob when a Blob store is connected; otherwise small uploads are committed under `public/images/` or `public/videos/`. Media fields can use images (PNG, JPG, WEBP, AVIF) or videos (MP4, WEBM), from an upload, a publicly accessible HTTPS link, or a site path beginning with `/images/` or `/videos/`. Vercel then builds and deploys that commit.
+The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Saving content commits the JSON file to the configured GitHub branch. Uploads use Vercel Blob when a Blob store is connected; otherwise small uploads are committed under `public/images/` or `public/videos/`. The background can be an image (PNG, JPG, WEBP, AVIF) or a video (MP4, WEBM), from an upload, a publicly accessible HTTPS link, or a site path beginning with `/images/` or `/videos/`. Vercel then builds and deploys that commit automatically.
+
+Each build writes a small `/version.json` fingerprint of the content. Open public pages check it when the tab regains focus and once a minute, then reload themselves as soon as a newer build is live, so saved changes appear without a manual refresh. In local development, saving from `/admin` updates open public pages immediately through the dev server.
 
 Uploaded videos keep their original file and native resolution. On the site they load only when their section is near, start muted automatically, loop inline, and use HTTP range requests so playback can start before the whole file arrives.
 

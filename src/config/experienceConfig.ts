@@ -4,13 +4,14 @@
  * ============================================================================
  *
  *  ALL CONTENT lives in `content.json` next to this file. The local panel at
- *  `/admin` edits that file, so text, images, colours, hotspots, estimator
- *  copy and brand strings can change without touching code.
+ *  `/admin` edits that file, so text, settings and brand strings can change
+ *  without touching code.
  *
- *  This file keeps the types, the motion / shader tuning and the derived
- *  helpers (chapter ranges, nav items, preload list).
+ *  This file keeps the types, the scroll tuning and the derived helpers
+ *  (chapter ranges, nav items, preload list).
  *
  *  STRUCTURE (fixed, set with the design):
+ *  - one shared background image or video behind all story sections
  *  - 7 chapter beats, each with its own scroll budget and layout
  *  - 7 experience hotspots for the final chapter
  *  - stay estimator labels, currencies and rates
@@ -25,56 +26,35 @@ import content from './content.json';
 
 export type Hex = string;
 
-export type MediaAsset =
-  | { kind: 'image'; src: string; /** optional crop/zoom of the plane */ zoom?: number }
-  | { kind: 'video'; src: string; /** optional crop/zoom of the plane */ zoom?: number }
-  | {
-      kind: 'model';
-      src: string;
-      /** GLTF animation clip name to loop as ambient idle (optional) */
-      idleClip?: string;
-      /** playback rate of the idle clip */
-      idleTimeScale?: number;
-    };
-
 export interface Theme {
   /** gradient top (vUv.y = 1) */
   top: Hex;
   /** gradient bottom (vUv.y = 0) */
   bottom: Hex;
-  /** accent used for glows / rims / image highlights */
+  /** accent used for glows and image highlights */
   accent: Hex;
-  /** light-mode chapter (flips HUD + copy ink) */
+  /** light-mode flag kept in the content file for future themes */
   light: boolean;
-  /** optional liquid horizon band colour (Slow Living) */
-  horizon?: Hex;
 }
 
-export interface Framing {
-  /** subject plane height as a multiple of viewport height (>1 = macro crop) */
-  scale: number;
-  /** normalised horizontal offset, -1 (left edge) … 1 (right edge) */
-  x: number;
-  /** normalised vertical offset, -1 (bottom) … 1 (top) */
-  y: number;
-  /** base z-rotation in radians */
-  rotate?: number;
-  /** periodic organic blink / glint (macro detail) */
-  blink?: boolean;
-}
-
-export type ChapterLayout =
-  | 'hero'
-  | 'right'
-  | 'left'
-  | 'macro-right'
-  | 'adapt'
-  | 'narrative'
-  | 'capabilities';
+export type ChapterLayout = 'hero' | 'right' | 'left' | 'narrative' | 'capabilities';
 
 export interface DrawerBlock {
   label: string;
   body: string;
+}
+
+/** One background image or video sits behind every story section. */
+export interface BackgroundContent {
+  kind: 'image' | 'video';
+  src: string;
+  /** optional crop/zoom of the plane */
+  zoom?: number;
+}
+
+export interface SocialLink {
+  label: string;
+  url: string;
 }
 
 export interface DrawerContent {
@@ -100,9 +80,6 @@ export interface Chapter {
   holdFraction?: number;
   theme: Theme;
   layout: ChapterLayout;
-  /** omit for interstitial chapters with no 3D subject */
-  asset?: MediaAsset;
-  framing?: Framing;
   eyebrow?: string;
   title?: string;
   titleSerif?: string;
@@ -182,71 +159,49 @@ export interface StayContent {
   disclaimer: string;
 }
 
+export interface FooterContent {
+  left: string;
+  center: string;
+  right: string;
+  copyright: string;
+  socials?: SocialLink[];
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Content                                                                   */
 /* -------------------------------------------------------------------------- */
 
 export const brand = content.brand;
+export const background = content.background as BackgroundContent;
 export const chapters = content.chapters as unknown as Chapter[];
 export const skills = content.skills as unknown as Skill[];
 export const stay = content.stay as unknown as StayContent;
 export const narrative = content.narrative;
 export const capabilities = content.capabilities;
 export const finalCta = content.finalCta;
-export const footer = content.footer;
+export const footer = content.footer as FooterContent;
 export const hudDrawers = content.hudDrawers as unknown as { sustainability: DrawerContent };
 
 /* -------------------------------------------------------------------------- */
-/*  Motion + shader tuning (not content)                                      */
+/*  Scroll tuning (not content)                                               */
 /* -------------------------------------------------------------------------- */
 
-export const motion = {
-  /** macro chapter blink interval range (seconds) */
-  blinkInterval: [4.5, 7.0] as [number, number],
-  /** idle playback rate for rigged GLTF clips */
-  idleTimeScale: 0.65,
-  scramble: {
-    minDuration: 450,
-    maxDuration: 650,
-    glyphs: '#$%@[]&*0-9A-Z',
-  },
-};
-
 export const liquid = {
-  /** waterline travel in UV space */
-  startY: -0.15,
-  endY: 1.15,
-  /** amplitude range, scaled by absolute scroll velocity */
-  amplitudeMin: 0.028,
-  amplitudeMax: 0.055,
-  /** how much scroll velocity counts as "fast" (normalised 0..1) */
-  velocityNorm: 42,
-  primaryFrequency: 4.5,
-  primarySpeed: 1.8,
-  primaryWeight: 0.022,
-  secondaryFrequency: 11.0,
-  secondarySpeed: 2.7,
-  secondaryWeight: 0.008,
-  feather: 0.012,
-  /** seconds of inertial catch-up on the transition progress */
-  inertia: 0.55,
-  /** chapter fraction before the wipe starts; lower shows the next section sooner */
+  /** chapter fraction before the next chapter's copy starts to appear */
   holdFraction: 0.38,
 };
 
 export const scrollSettings = {
   // lerp is the per-frame catch-up of the smoothed scroll; 0.22 keeps the
-  // scroll light and responsive so the first wheel gestures reach the wipe.
+  // scroll light and responsive between the stepped headings.
   lenis: { lerp: 0.22, smoothWheel: true, wheelMultiplier: 1.45 },
-  /** scrub duration (seconds) applied to scroll-linked tweens */
-  scrub: 1.15,
 };
 
 /* -------------------------------------------------------------------------- */
 /*  Derived helpers                                                           */
 /* -------------------------------------------------------------------------- */
 
-/** Total scroll height of the pinned 3D chapter run, in viewport heights. */
+/** Total scroll height of the pinned chapter run, in viewport heights. */
 export const totalScrollVh = chapters.reduce((sum, chapter) => sum + chapter.scrollVh, 0);
 
 /** Cumulative start/end progress for each chapter inside the pinned run. */
@@ -260,11 +215,10 @@ export const chapterRanges = (() => {
   });
 })();
 
-/** Replace `{brand}` / `{parent}` / `{year}` tokens in config copy. */
+/** Replace `{brand}` / `{year}` tokens in config copy. */
 export function fillCopy(template: string): string {
   return template
     .replace(/\{brand\}/g, brand.name)
-    .replace(/\{parent\}/g, brand.parent.name)
     .replace(/\{year\}/g, String(new Date().getFullYear()));
 }
 
@@ -277,7 +231,7 @@ export interface IndexItem {
   index: number;
 }
 
-/** The seven labels of the bottom-left index card. */
+/** The labels of the bottom-left index card. */
 export const indexItems: IndexItem[] = [
   ...navChapters.map((chapter) => ({
     id: chapter.id,
@@ -290,10 +244,5 @@ export const indexItems: IndexItem[] = [
 ];
 
 /** All image sources that must be preloaded before entry. */
-export const preloadAssets = Array.from(
-  new Set(
-    chapters
-      .map((chapter) => (chapter.asset?.kind === 'image' ? chapter.asset.src : null))
-      .filter((src): src is string => Boolean(src)),
-  ),
-);
+export const preloadAssets =
+  background.kind === 'image' && background.src ? [background.src] : [];

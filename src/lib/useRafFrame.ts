@@ -27,5 +27,3 @@ export function useRafFrame(callback: (dt: number, elapsed: number) => void, ena
   }, [enabled]);
 }
 
-/** Subscribes to discrete scroll-store changes (chapter, light mode, entry). */
-export { subscribeScroll, getScrollVersion, scrollState } from './scroll';

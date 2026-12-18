@@ -1,43 +1,18 @@
 import {
   Component,
   Suspense,
-  useMemo,
   useState,
-  useSyncExternalStore,
   type ErrorInfo,
   type ReactNode,
 } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useFBO, useTexture } from '@react-three/drei';
+import { Canvas } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
-import { chapters, preloadAssets, type Chapter } from '../config/experienceConfig';
-import { getScrollVersion, scrollState, subscribeScroll } from '../lib/scroll';
-import { LiquidTransition } from './LiquidTransition';
-import { ChapterScene } from './SceneLayers';
-import { usePreloadVideo } from './videoTexture';
-
-function VideoWarmup({ src }: { src: string }) {
-  usePreloadVideo(src);
-  return null;
-}
-
-/** Scene revealed after the final chapter (the calculator's backdrop). */
-export const blankChapter: Chapter = {
-  id: 'blank',
-  slot: '[SECTION_7_BACKGROUND]',
-  navLabel: '',
-  displayIndex: null,
-  scrollVh: 0,
-  layout: 'narrative',
-  theme: { top: '#2E5244', bottom: '#0C1713', accent: '#C8A26A', light: false },
-};
+import { background, chapters } from '../config/experienceConfig';
+import { BackgroundScene } from './SceneLayers';
 
 const FALLBACK_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-
-const heroAsset = chapters[0]?.asset;
-const fallbackAsset =
-  heroAsset && (heroAsset.kind === 'image' || heroAsset.kind === 'video') ? heroAsset : undefined;
 
 function supportsWebGL2() {
   const canvas = document.createElement('canvas');
@@ -54,18 +29,19 @@ function supportsWebGL2() {
   }
 }
 
+/** Fallback when WebGL is not available: the same shared background as a DOM layer. */
 function StaticBackdrop() {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#0C1713]">
-      {fallbackAsset?.kind === 'image' ? (
+      {background.kind === 'image' ? (
         <img
-          src={fallbackAsset.src}
+          src={background.src}
           alt=""
           className="absolute inset-0 h-full w-full object-cover opacity-65"
         />
-      ) : fallbackAsset?.kind === 'video' ? (
+      ) : (
         <video
-          src={fallbackAsset.src}
+          src={background.src}
           muted
           autoPlay
           loop
@@ -73,7 +49,7 @@ function StaticBackdrop() {
           preload="auto"
           className="absolute inset-0 h-full w-full object-cover opacity-65"
         />
-      ) : null}
+      )}
       <div className="absolute inset-0 bg-gradient-to-b from-[#0C1713]/20 via-[#0C1713]/25 to-[#0C1713]" />
     </div>
   );
@@ -139,84 +115,20 @@ export function ExperienceCanvas() {
   );
 }
 
+/**
+ * One scene for the whole story: the shared background stays still while the
+ * chapter copy scrolls over it.
+ */
 function Experience() {
-  const { gl, scene, camera, size } = useThree();
-
-  // Re-render only on discrete chapter / light-mode changes.
-  const version = useSyncExternalStore(subscribeScroll, getScrollVersion, getScrollVersion);
-  void version;
-
-  const index = Math.min(scrollState.chapterIndex, chapters.length - 1);
-  const outgoingChapter = chapters[index] ?? chapters[0];
-  const incomingChapter = chapters[index + 1] ?? blankChapter;
-  const warmupAsset = chapters[index + 2]?.asset;
-
-  const paths = preloadAssets.length ? preloadAssets : [FALLBACK_PIXEL];
-  const loadedTextures = useTexture(paths) as THREE.Texture[];
-
-  const textureMap = useMemo(() => {
-    const map = new Map<string, THREE.Texture>();
-    paths.forEach((src, i) => {
-      const texture = loadedTextures[i];
-      if (texture) map.set(src, texture);
-    });
-    return map;
-  }, [loadedTextures, paths]);
-
-  const outScene = useMemo(() => new THREE.Scene(), []);
-  const inScene = useMemo(() => new THREE.Scene(), []);
-
-  const outgoingRT = useFBO(2, 2, { depthBuffer: false, stencilBuffer: false });
-  const incomingRT = useFBO(2, 2, { depthBuffer: false, stencilBuffer: false });
-
-  const textureFor = (chapter: Chapter): THREE.Texture | undefined =>
-    chapter.asset?.kind === 'image' ? textureMap.get(chapter.asset.src) : undefined;
-
-  useFrame(() => {
-    const dpr = Math.min(gl.getPixelRatio(), 2);
-    const width = Math.max(2, Math.floor(size.width * dpr));
-    const height = Math.max(2, Math.floor(size.height * dpr));
-
-    if (outgoingRT.width !== width || outgoingRT.height !== height) {
-      outgoingRT.setSize(width, height);
-      incomingRT.setSize(width, height);
-    }
-
-    gl.setRenderTarget(outgoingRT);
-    gl.clear(true, true, true);
-    gl.render(outScene, camera);
-
-    gl.setRenderTarget(incomingRT);
-    gl.clear(true, true, true);
-    gl.render(inScene, camera);
-
-    gl.setRenderTarget(null);
-    gl.render(scene, camera);
-  }, 1);
+  const isImage = background.kind === 'image';
+  const paths = isImage && background.src ? [background.src] : [FALLBACK_PIXEL];
+  const loaded = useTexture(paths) as THREE.Texture[];
 
   return (
-    <>
-      <LiquidTransition
-        sceneKey={`${outgoingChapter.id}|${incomingChapter.id}`}
-        incoming={incomingRT.texture}
-        outgoing={outgoingRT.texture}
-      />
-
-      <ChapterScene
-        key={`out-${outgoingChapter.id}`}
-        chapter={outgoingChapter}
-        target={outScene}
-        texture={textureFor(outgoingChapter)}
-      />
-      <ChapterScene
-        key={`in-${incomingChapter.id}`}
-        chapter={incomingChapter}
-        target={inScene}
-        texture={textureFor(incomingChapter)}
-      />
-      {warmupAsset?.kind === 'video' ? (
-        <VideoWarmup key={`warmup-${warmupAsset.src}`} src={warmupAsset.src} />
-      ) : null}
-    </>
+    <BackgroundScene
+      asset={background}
+      theme={chapters[0].theme}
+      texture={isImage ? loaded[0] : undefined}
+    />
   );
 }

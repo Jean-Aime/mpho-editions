@@ -839,6 +839,45 @@ select {
   overflow: hidden;
 }
 
+.social-editor {
+  grid-column: 1 / -1;
+}
+
+.social-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.social-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.social-row .social-name {
+  flex: 0 1 34%;
+  min-width: 0;
+}
+
+.social-row .social-url {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.social-remove {
+  flex: 0 0 auto;
+}
+
+.social-add {
+  margin-top: 9px;
+}
+
+.social-empty {
+  margin-top: 0;
+  margin-bottom: 2px;
+}
+
 .upload input {
   position: absolute;
   inset: 0;
@@ -1072,7 +1111,8 @@ code {
   }
 
   .field:has(textarea),
-  .field:has(.media-field) {
+  .field:has(.media-field),
+  .field.social-editor {
     grid-column: auto;
   }
 
@@ -1118,6 +1158,19 @@ code {
   .media-field {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .social-row {
+    flex-wrap: wrap;
+  }
+
+  .social-row .social-name,
+  .social-row .social-url {
+    flex: 1 1 100%;
+  }
+
+  .social-remove {
+    width: 100%;
   }
 
   .media-preview img,

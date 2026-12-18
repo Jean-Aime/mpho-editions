@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { once } from 'node:events';
@@ -202,6 +203,25 @@ async function receiveUpload(req: IncomingMessage, res: ServerResponse): Promise
   }
 }
 
+/** Short fingerprint of the content file; changes whenever content is saved. */
+const contentVersion = () =>
+  crypto.createHash('sha256').update(fs.readFileSync(contentPath)).digest('hex').slice(0, 12);
+
+/** Emits /version.json in each build so open public pages detect new releases. */
+function siteVersion(): Plugin {
+  return {
+    name: 'mpho-site-version',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ version: contentVersion() }),
+      });
+    },
+  };
+}
+
 /** Dev-only endpoints so the /admin panel can read and write project files. */
 function contentPanel(): Plugin {
   return {
@@ -285,7 +305,10 @@ function contentPanel(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), contentPanel()],
+  plugins: [react(), contentPanel(), siteVersion()],
+  define: {
+    __SITE_VERSION__: JSON.stringify(contentVersion()),
+  },
   build: {
     rollupOptions: {
       input: {

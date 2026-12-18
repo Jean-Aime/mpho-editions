@@ -2,19 +2,11 @@
   "brand": {
     "name": "Mpho Editions",
     "logo": {
-      "wordmark": "Mpho Editions",
-      "wordmarkSmall": "MPHO EDITIONS",
       "division": "SANCTUARIES",
-      "mark": "leaf",
       "tagline": "Sanctuary in the Virunga mist"
     },
-    "parent": {
-      "name": "Mpho Editions",
-      "wordmark": "MPHO EDITIONS"
-    },
     "location": {
-      "short": "Kinigi, RW",
-      "line": "Kinigi, Musanze, Rwanda"
+      "short": "Kinigi, RW"
     },
     "expertCta": "Inquire for a stay",
     "regions": [
@@ -36,6 +28,10 @@
       "on": "Sound on",
       "off": "Sound off"
     }
+  },
+  "background": {
+    "kind": "image",
+    "src": "/images/766C23AA-6744-4A5D-8E8A-217A6AB228E5.jpg"
   },
   "chapters": [
     {
@@ -79,16 +75,6 @@
         "accent": "#E5C99B",
         "light": false
       },
-      "asset": {
-        "kind": "image",
-        "src": "/images/chapter-2-sanctuary.webp"
-      },
-      "framing": {
-        "scale": 0.8,
-        "x": -0.24,
-        "y": 0,
-        "rotate": -0.02
-      },
       "eyebrow": "02 — Mila Nest",
       "title": "Mila Nest",
       "body": "LOCATED MINUTES FROM THE MOUNTAIN GORILLA HABITAT IN KINIGI. MILA NEST IS OUR FLAGSHIP CONSERVATION-LED SANCTUARY — OPENING LATE 2026 / EARLY 2027 WITH LOW-IMPACT STONE AND RECLAIMED WOOD ARCHITECTURE.",
@@ -119,16 +105,6 @@
         "accent": "#C8A26A",
         "light": false
       },
-      "asset": {
-        "kind": "image",
-        "src": "/images/getlstd-property-photo.png"
-      },
-      "framing": {
-        "scale": 0.84,
-        "x": 0.26,
-        "y": -0.04,
-        "rotate": 0.02
-      },
       "eyebrow": "03 — Mpho-editions",
       "title": "Mpho-editions",
       "body": "SKOJET BY MPHO EDITION OFFERS JUST FOUR PRIVATE SUITES IN MUSANZE — HOSTING A MAXIMUM OF EIGHT GUESTS AT A TIME WITH VOLCANO VIEWS, OUTDOOR SHOWERS, AND BESPOKE FARM-TO-TABLE DINING.",
@@ -152,22 +128,12 @@
       "navLabel": "Conservation",
       "displayIndex": 4,
       "scrollVh": 170,
-      "layout": "macro-right",
+      "layout": "right",
       "theme": {
         "top": "#26463C",
         "bottom": "#0C1713",
         "accent": "#E5C99B",
         "light": false
-      },
-      "asset": {
-        "kind": "image",
-        "src": "/images/chapter-4-rituals.webp"
-      },
-      "framing": {
-        "scale": 1.2,
-        "x": -0.18,
-        "y": 0.02,
-        "blink": true
       },
       "eyebrow": "04 — Conservation",
       "title": "Conservation",
@@ -192,22 +158,12 @@
       "navLabel": "Slow Living",
       "displayIndex": 5,
       "scrollVh": 170,
-      "layout": "adapt",
+      "layout": "left",
       "theme": {
         "top": "#F5F3EE",
         "bottom": "#EDE9E0",
         "accent": "#C8A26A",
-        "light": true,
-        "horizon": "#1B362D"
-      },
-      "asset": {
-        "kind": "image",
-        "src": "/images/chapter-5-light.webp"
-      },
-      "framing": {
-        "scale": 0.96,
-        "x": -0.15,
-        "y": -0.03
+        "light": true
       },
       "eyebrow": "05 — Slow Living",
       "title": "Slow Living",
@@ -237,8 +193,7 @@
         "bottom": "#183028",
         "accent": "#E5C99B",
         "light": false
-      },
-      "body": "Mpho Editions connects quiet stillness with rare adventure, curated around the rhythms of the Virunga mountains."
+      }
     },
     {
       "id": "experiences",
@@ -252,15 +207,6 @@
         "bottom": "#0F1E19",
         "accent": "#C8A26A",
         "light": false
-      },
-      "asset": {
-        "kind": "video",
-        "src": "/videos/IMG_5047.mp4"
-      },
-      "framing": {
-        "scale": 1.04,
-        "x": 0.02,
-        "y": 0
       },
       "eyebrow": "Beyond the lodge",
       "titleSerif": "Curated",
@@ -517,13 +463,9 @@
   },
   "narrative": {
     "sans": "Mpho Editions connects quiet stillness with rare adventure, curated",
-    "serif": "around the rhythms of the Virunga mountains.",
-    "slot": "[SECTION_6A_COPY]"
+    "serif": "around the rhythms of the Virunga mountains."
   },
   "capabilities": {
-    "eyebrow": "Beyond the lodge",
-    "title": "Experiences",
-    "titleSerif": "Curated",
     "hint": "Hover a pin to explore",
     "hintTouch": "Tap a pin to explore"
   },
@@ -536,7 +478,21 @@
     "left": "Mpho Editions — Kinigi, Musanze, Rwanda",
     "center": "Sustainability & Transparency",
     "right": "16 Destinations • 6 Continents",
-    "copyright": "© {year} {brand}. All rights reserved."
+    "copyright": "© {year} {brand}. All rights reserved.",
+    "socials": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/"
+      },
+      {
+        "label": "X (Twitter)",
+        "url": "https://x.com/"
+      }
+    ]
   },
   "hudDrawers": {
     "sustainability": {

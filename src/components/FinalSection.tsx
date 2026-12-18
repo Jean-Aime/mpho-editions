@@ -8,7 +8,7 @@ import {
 } from '../config/experienceConfig';
 import { setZone } from '../lib/scroll';
 import { BrandMark } from './BrandMarks';
-import { ScrambleText } from './ScrambleText';
+import { RevealText } from './RevealText';
 
 interface FinalSectionProps {
   onOpenDrawer: (content: DrawerContent) => void;
@@ -24,6 +24,7 @@ const ArrowUpRight = () => (
 export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [inView, setInView] = useState(false);
+  const socials = footer.socials ?? [];
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -70,10 +71,10 @@ export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
         </span>
 
         <h2 className="mt-8 text-balance font-semibold leading-[1.08] tracking-[-0.035em] text-[#F5F3EE] text-[clamp(1.95rem,3.8vw,3.75rem)] sm:leading-[1.04]">
-          <ScrambleText text={fillCopy(finalCta.sans)} active={inView} />
+          <RevealText text={fillCopy(finalCta.sans)} active={inView} />
           <br />
           <span className="font-serif font-normal italic text-[#E5C99B]">
-            <ScrambleText text={fillCopy(finalCta.serif)} active={inView} delay={120} />
+            <RevealText text={fillCopy(finalCta.serif)} active={inView} delay={120} />
           </span>
         </h2>
 
@@ -96,23 +97,42 @@ export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
         </div>
       </div>
 
-      <footer className="relative mx-auto grid max-w-[1180px] gap-3 border-t border-[#E5C99B]/20 py-5 text-[10px] text-[#F5F3EE]/65 sm:py-6 sm:text-[11px] md:grid-cols-3 md:items-center">
-        <span className="font-mono uppercase tracking-[0.12em]">{footer.left}</span>
+      <footer className="relative mx-auto max-w-[1180px]">
+        <div className="grid gap-3 border-t border-[#E5C99B]/20 py-5 text-[10px] text-[#F5F3EE]/65 sm:py-6 sm:text-[11px] md:grid-cols-3 md:items-center">
+          <span className="font-mono uppercase tracking-[0.12em]">{footer.left}</span>
 
-        <button
-          type="button"
-          onClick={() => onOpenDrawer(hudDrawers.sustainability)}
-          className="text-left transition-colors hover:text-[#E5C99B] md:text-center"
-        >
-          {footer.center}
-        </button>
+          <button
+            type="button"
+            onClick={() => onOpenDrawer(hudDrawers.sustainability)}
+            className="text-left transition-colors hover:text-[#E5C99B] md:text-center"
+          >
+            {footer.center}
+          </button>
 
-        <span className="font-mono uppercase tracking-[0.12em] md:text-right">{footer.right}</span>
+          <span className="font-mono uppercase tracking-[0.12em] md:text-right">{footer.right}</span>
+        </div>
+
+        {socials.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-center gap-2 border-t border-[#E5C99B]/10 py-5 sm:py-6">
+            {socials.map((social, index) => (
+              <a
+                key={`${social.label}-${index}`}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E5C99B]/25 px-4 font-mono text-[9px] uppercase tracking-[0.16em] text-[#F5F3EE]/70 transition-colors duration-300 hover:border-[#E5C99B]/60 hover:text-[#E5C99B]"
+              >
+                {social.label}
+                <ArrowUpRight />
+              </a>
+            ))}
+          </div>
+        ) : null}
+
+        <p className="relative pb-2 text-center font-mono text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE]/25 sm:pb-4">
+          {fillCopy(footer.copyright)}
+        </p>
       </footer>
-
-      <p className="relative pb-2 text-center font-mono text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE]/25 sm:pb-4">
-        {fillCopy(footer.copyright)}
-      </p>
     </section>
   );
 }

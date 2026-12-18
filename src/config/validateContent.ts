@@ -5,31 +5,29 @@ export class ContentValidationError extends Error {
   }
 }
 
-const MEDIA_KINDS = new Set(['image', 'video', 'model']);
+const BACKGROUND_KINDS = new Set(['image', 'video']);
 
-function validateChapterAsset(asset: unknown, index: number): void {
-  if (asset === undefined) return;
-
-  if (!asset || typeof asset !== 'object' || Array.isArray(asset)) {
-    throw new ContentValidationError(`Section ${index + 1} has an invalid media entry.`);
+function validateBackground(value: unknown): void {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new ContentValidationError('"background" is not valid.');
   }
 
-  const { kind, src } = asset as { kind?: unknown; src?: unknown };
-  if (typeof kind !== 'string' || !MEDIA_KINDS.has(kind)) {
-    throw new ContentValidationError(`Section ${index + 1} has an unsupported visual type.`);
+  const { kind, src } = value as { kind?: unknown; src?: unknown };
+  if (typeof kind !== 'string' || !BACKGROUND_KINDS.has(kind)) {
+    throw new ContentValidationError('The site background must be an image or a video.');
   }
+
+  const directory = kind === 'video' ? '/videos/' : '/images/';
+  const label = kind === 'video' ? 'video' : 'image';
 
   if (typeof src !== 'string' || !src.trim()) {
-    throw new ContentValidationError(
-      `Section ${index + 1} needs a ${kind === 'video' ? 'video' : kind === 'image' ? 'image' : 'model'} file or URL.`,
-    );
+    throw new ContentValidationError(`The site background needs a ${label} file or URL.`);
   }
 
-  const directory = kind === 'video' ? '/videos/' : kind === 'image' ? '/images/' : '/models/';
   if (src.startsWith('/')) {
     if (!src.startsWith(directory) || src.includes('..') || /\s/.test(src)) {
       throw new ContentValidationError(
-        `Section ${index + 1} must use a file under ${directory} or a public HTTPS link.`,
+        `The site background must use a file under ${directory} or a public HTTPS link.`,
       );
     }
     return;
@@ -42,9 +40,48 @@ function validateChapterAsset(asset: unknown, index: number): void {
     }
   } catch {
     throw new ContentValidationError(
-      `Section ${index + 1} must use a file under ${directory} or a public HTTPS link.`,
+      `The site background must use a file under ${directory} or a public HTTPS link.`,
     );
   }
+}
+
+function validateSocials(footer: unknown): void {
+  if (!footer || typeof footer !== 'object' || Array.isArray(footer)) return;
+  const record = footer as Record<string, unknown>;
+  if (!('socials' in record) || record.socials === undefined) return;
+
+  if (!Array.isArray(record.socials)) {
+    throw new ContentValidationError('"footer.socials" must be a list of links.');
+  }
+
+  record.socials.forEach((entry, index) => {
+    const label = `Social link ${index + 1}`;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      throw new ContentValidationError(`${label} is not valid.`);
+    }
+    const { label: name, url } = entry as { label?: unknown; url?: unknown };
+    if (typeof name !== 'string' || !name.trim()) {
+      throw new ContentValidationError(`${label} needs a name, for example Instagram.`);
+    }
+    if (typeof url !== 'string' || !url.trim()) {
+      throw new ContentValidationError(`${label} needs a link.`);
+    }
+    try {
+      const parsed = new URL(url.trim());
+      if (
+        (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') ||
+        !parsed.hostname ||
+        parsed.username ||
+        parsed.password
+      ) {
+        throw new Error('Invalid link');
+      }
+    } catch {
+      throw new ContentValidationError(
+        `${label} needs a full link that starts with https:// or http://.`,
+      );
+    }
+  });
 }
 
 export function validateContent(data: unknown): asserts data is Record<string, unknown> {
@@ -55,6 +92,7 @@ export function validateContent(data: unknown): asserts data is Record<string, u
   const record = data as Record<string, unknown>;
   const keys = [
     'brand',
+    'background',
     'chapters',
     'skills',
     'stay',
@@ -69,6 +107,8 @@ export function validateContent(data: unknown): asserts data is Record<string, u
     if (!(key in record)) throw new ContentValidationError(`The file is missing "${key}"`);
   }
 
+  validateBackground(record.background);
+
   if (!Array.isArray(record.chapters) || record.chapters.length !== 7) {
     throw new ContentValidationError('"chapters" must hold exactly 7 sections');
   }
@@ -77,6 +117,7 @@ export function validateContent(data: unknown): asserts data is Record<string, u
     if (!chapter || typeof chapter !== 'object' || Array.isArray(chapter)) {
       throw new ContentValidationError(`Section ${index + 1} is not valid.`);
     }
-    validateChapterAsset((chapter as Record<string, unknown>).asset, index);
   });
+
+  validateSocials(record.footer);
 }

@@ -13,7 +13,7 @@ export function BrandLogo({
       preserveAspectRatio="xMidYMid meet"
       className={className}
       role="img"
-      aria-label={brand.logo.wordmark}
+      aria-label={brand.name}
       style={
         tone === 'on-dark'
           ? { filter: 'invert(1)', mixBlendMode: 'screen' }
@@ -53,27 +53,6 @@ export function BrandMark({ size = 20, className }: { size?: number; className?:
   );
 }
 
-export function BrandWordmark({ className }: { className?: string }) {
-  return (
-    <span className={`inline-flex items-baseline gap-2 ${className ?? ''}`}>
-      <BrandMark size={18} />
-      <span className="font-serif text-[22px] italic leading-none tracking-[-0.01em]">
-        {brand.logo.wordmark}
-      </span>
-    </span>
-  );
-}
-
-export function ParentWordmark({ className }: { className?: string }) {
-  return (
-    <span
-      className={`font-mono text-[10px] uppercase tracking-[0.28em] ${className ?? ''}`}
-    >
-      {brand.parent.wordmark}
-    </span>
-  );
-}
-
 /** Topographic contour motif that rotates behind the preloader wordmark. */
 export function OrbitMotif({ className }: { className?: string }) {
   return (
@@ -94,16 +73,5 @@ export function OrbitMotif({ className }: { className?: string }) {
       <ellipse cx="160" cy="160" rx="20" ry="7" stroke="currentColor" strokeWidth="0.6" opacity="0.25" />
       <circle cx="160" cy="52" r="2.4" fill="currentColor" opacity="0.7" />
     </svg>
-  );
-}
-
-export function AgencyWordmark({ className, name }: { className?: string; name?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-2 ${className ?? ''}`}>
-      <BrandMark size={14} />
-      <span className="font-mono text-[10px] uppercase tracking-[0.22em]">
-        {name ?? brand.logo.wordmark}
-      </span>
-    </span>
   );
 }

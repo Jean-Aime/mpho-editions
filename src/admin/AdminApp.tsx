@@ -6,8 +6,13 @@ import { BrandLogo } from '../components/BrandMarks';
 /*  Types                                                                     */
 /* -------------------------------------------------------------------------- */
 
-type Kind = 'text' | 'area' | 'color' | 'number' | 'check' | 'select' | 'media';
+type Kind = 'text' | 'area' | 'color' | 'number' | 'check' | 'select' | 'media' | 'socials';
 type MediaKind = 'image' | 'video';
+
+interface SocialLink {
+  label: string;
+  url: string;
+}
 
 interface Field {
   path: string;
@@ -447,10 +452,78 @@ function MediaFieldEditor({
   );
 }
 
+interface SocialsEditorProps {
+  label: string;
+  hint?: string;
+  socials: SocialLink[];
+  onChange: (socials: SocialLink[]) => void;
+}
+
+function SocialsEditor({ label, hint, socials, onChange }: SocialsEditorProps) {
+  const updateItem = (index: number, patch: Partial<SocialLink>) => {
+    onChange(socials.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  };
+
+  const normalizeUrl = (value: string) => {
+    const trimmed = value.trim();
+    if (!trimmed || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+  };
+
+  return (
+    <div className="field social-editor">
+      <span className="field-label">{label}</span>
+      {socials.length === 0 ? (
+        <p className="hint social-empty">No social links yet. The footer shows no social row.</p>
+      ) : (
+        <div className="social-list">
+          {socials.map((social, index) => (
+            <div className="social-row" key={index}>
+              <input
+                type="text"
+                className="social-name"
+                value={social.label}
+                placeholder="Name (for example Instagram)"
+                aria-label={`Social link ${index + 1} name`}
+                onChange={(event) => updateItem(index, { label: event.target.value })}
+              />
+              <input
+                type="text"
+                className="social-url"
+                value={social.url}
+                placeholder="https://…"
+                aria-label={`Social link ${index + 1} link`}
+                onChange={(event) => updateItem(index, { url: event.target.value })}
+                onBlur={(event) => {
+                  const next = normalizeUrl(event.target.value);
+                  if (next !== social.url) updateItem(index, { url: next });
+                }}
+              />
+              <button
+                type="button"
+                className="btn ghost social-remove"
+                onClick={() => onChange(socials.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        className="btn ghost social-add"
+        onClick={() => onChange([...socials, { label: '', url: '' }])}
+      >
+        + Add social link
+      </button>
+      {hint ? <span className="hint">{hint}</span> : null}
+    </div>
+  );
+}
+
 const text = (path: string, label: string, hint?: string): Field => ({ path, label, kind: 'text', hint });
 const area = (path: string, label: string, hint?: string): Field => ({ path, label, kind: 'area', hint });
-const color = (path: string, label: string): Field => ({ path, label, kind: 'color' });
-const check = (path: string, label: string, hint?: string): Field => ({ path, label, kind: 'check', hint });
 const media = (path: string, kindPath: string, label: string, hint?: string): Field => ({
   path,
   kindPath,
@@ -478,15 +551,10 @@ function buildGroups(content: Content): Group[] {
     kicker: 'Always visible',
     title: 'Brand & navigation',
     fields: [
-      text('brand.name', 'Brand name'),
-      text('brand.logo.wordmark', 'Wordmark — large'),
-      text('brand.logo.wordmarkSmall', 'Wordmark — small (top pill, drawer)'),
+      text('brand.name', 'Brand name', 'Used in the footer copyright and as the logo label for screen readers.'),
       text('brand.logo.division', 'Division label'),
       text('brand.logo.tagline', 'Entry tagline'),
-      text('brand.parent.name', 'Parent brand'),
-      text('brand.parent.wordmark', 'Parent wordmark'),
       text('brand.location.short', 'Short location'),
-      text('brand.location.line', 'Full location'),
       text('brand.expertCta', 'Top pill button'),
       text('brand.sound.on', 'Sound on label'),
       text('brand.sound.off', 'Sound off label'),
@@ -497,25 +565,29 @@ function buildGroups(content: Content): Group[] {
     ],
   });
 
+  groups.push({
+    id: 'background',
+    kicker: 'All story sections',
+    title: 'Background image or video',
+    note: 'This one image or video stays behind every story section. The stay estimator and footer keep their own backgrounds.',
+    fields: [
+      media(
+        'background.src',
+        'background.kind',
+        'Background image or video',
+        'It stays fixed behind the story text.',
+      ),
+    ],
+  });
+
   (content.chapters as Array<Record<string, any>>).forEach((chapter, index) => {
+    // The interlude text is edited in the "Interlude copy" group below.
+    if (chapter.layout === 'narrative') return;
+
     const slot = String(chapter.slot ?? '');
     const sectionMatch = /SECTION_(\w+?)_/.exec(slot);
     const sectionLabel = sectionMatch ? `Section ${sectionMatch[1]}` : `Section ${index + 1}`;
     const fields: Field[] = [];
-    const assetKind = chapter.asset?.kind;
-    const hasMedia =
-      (assetKind === 'image' || assetKind === 'video') && typeof chapter.asset.src === 'string';
-
-    if (hasMedia) {
-      fields.push(
-        media(
-          `chapters.${index}.asset.src`,
-          `chapters.${index}.asset.kind`,
-          'Section image or video',
-          'Its size and position stay as they are.',
-        ),
-      );
-    }
 
     fields.push(text(`chapters.${index}.navLabel`, 'Index label'));
 
@@ -524,16 +596,6 @@ function buildGroups(content: Content): Group[] {
     if (hasValue(chapter, 'titleSerif')) fields.push(text(`chapters.${index}.titleSerif`, 'Serif line'));
     if (hasValue(chapter, 'body')) fields.push(area(`chapters.${index}.body`, 'Body text'));
     if (hasValue(chapter, 'cta')) fields.push(text(`chapters.${index}.cta`, 'Button label'));
-
-    fields.push(
-      color(`chapters.${index}.theme.top`, 'Background — top'),
-      color(`chapters.${index}.theme.bottom`, 'Background — bottom'),
-      color(`chapters.${index}.theme.accent`, 'Accent'),
-      check(`chapters.${index}.theme.light`, 'Light section', 'Turns the text and HUD dark.'),
-    );
-    if (hasValue(chapter, 'theme.horizon')) {
-      fields.push(color(`chapters.${index}.theme.horizon`, 'Horizon colour'));
-    }
 
     if (chapter.drawer) {
       fields.push(
@@ -549,8 +611,7 @@ function buildGroups(content: Content): Group[] {
     groups.push({
       id: `chapter-${index}`,
       kicker: sectionLabel,
-      title: chapter.layout === 'narrative' ? 'Interlude' : String(chapter.navLabel ?? chapter.id ?? 'Section'),
-      note: hasMedia ? undefined : 'This section has no image or video.',
+      title: String(chapter.navLabel ?? chapter.id ?? 'Section'),
       fields,
     });
   });
@@ -643,11 +704,8 @@ function buildGroups(content: Content): Group[] {
   groups.push({
     id: 'capabilities',
     kicker: 'Section 6',
-    title: 'Experiences title',
+    title: 'Experiences hints',
     fields: [
-      text('capabilities.eyebrow', 'Eyebrow'),
-      text('capabilities.title', 'Title'),
-      text('capabilities.titleSerif', 'Serif line'),
       text('capabilities.hint', 'Desktop hint'),
       text('capabilities.hintTouch', 'Touch hint'),
     ],
@@ -667,12 +725,18 @@ function buildGroups(content: Content): Group[] {
   groups.push({
     id: 'footer',
     kicker: 'Footer',
-    title: 'Footer text',
+    title: 'Footer text & social links',
     fields: [
       text('footer.left', 'Left'),
       text('footer.center', 'Centre'),
       text('footer.right', 'Right'),
       text('footer.copyright', 'Copyright', 'Use {year} and {brand} as placeholders.'),
+      {
+        path: 'footer.socials',
+        label: 'Social media links',
+        kind: 'socials',
+        hint: 'Add, edit or remove social links. An empty list hides the social row in the footer.',
+      },
     ],
   });
 
@@ -791,7 +855,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
         tone: 'ok',
         text: import.meta.env.DEV
           ? `Saved at ${new Date().toLocaleTimeString()}.`
-          : 'Saved to GitHub. The live site will update after Vercel finishes deploying.',
+          : 'Saved to GitHub. Vercel publishes the change automatically, and open pages refresh by themselves.',
       });
     } catch (error) {
       setStatus({
@@ -913,11 +977,8 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
 
   const groups = useMemo(() => (content ? buildGroups(content) : []), [content]);
   const group = groups.find((entry) => entry.id === activeId) ?? groups[0];
-  const visualCount = content
-    ? (content.chapters as Array<Record<string, any>>).filter(
-        (chapter) => chapter.asset?.kind === 'image' || chapter.asset?.kind === 'video',
-      ).length
-    : 0;
+  const backgroundReady =
+    content?.background?.kind === 'image' || content?.background?.kind === 'video';
 
   if (!content || !group) {
     return (
@@ -942,6 +1003,27 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
 
   const renderField = (field: Field) => {
     const value = getValue(content, field.path);
+
+    if (field.kind === 'socials') {
+      const rawSocials = getValue(content, field.path);
+      const socials: SocialLink[] = Array.isArray(rawSocials)
+        ? rawSocials
+            .filter(
+              (entry): entry is Record<string, unknown> =>
+                Boolean(entry) && typeof entry === 'object',
+            )
+            .map((entry) => ({ label: String(entry.label ?? ''), url: String(entry.url ?? '') }))
+        : [];
+      return (
+        <SocialsEditor
+          key={field.path}
+          label={field.label}
+          hint={field.hint}
+          socials={socials}
+          onChange={(next) => update(field.path, next)}
+        />
+      );
+    }
 
     if (field.kind === 'media' && field.kindPath) {
       const kindPath = field.kindPath;
@@ -1149,8 +1231,8 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
               </article>
               <article className="overview-card">
                 <span className="card-icon" aria-hidden="true">▧</span>
-                <span className="card-value">{visualCount}</span>
-                <span className="card-label">Visual assets</span>
+                <span className="card-value">{backgroundReady ? 1 : 0}</span>
+                <span className="card-label">Background asset</span>
               </article>
               <article className={`overview-card save-card ${dirty ? 'is-dirty' : ''}`}>
                 <span className="card-icon" aria-hidden="true">{dirty ? '◷' : '✓'}</span>

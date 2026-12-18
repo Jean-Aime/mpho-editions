@@ -8,18 +8,14 @@ export type Zone = 'chapters' | 'estimator' | 'final';
  * React only re-renders on discrete changes (chapter, light mode, entry, zone).
  */
 export const scrollState = {
-  /** 0..1 across the whole pinned 3D chapter run */
+  /** 0..1 across the whole pinned chapter run */
   runProgress: 0,
   /** index into `chapters` */
   chapterIndex: 0,
   /** 0..1 progress inside the active chapter */
   local: 0,
-  /** 0..1 inside the liquid-wipe window at the end of the chapter */
+  /** 0..1 inside the copy hand-over window at the end of the chapter */
   transition: 0,
-  /** normalised absolute scroll velocity, 0..1 */
-  velocity: 0,
-  /** raw scroll velocity from Lenis, px/frame */
-  rawVelocity: 0,
   direction: 1 as 1 | -1,
   /** entry flow completed */
   entered: false,
@@ -78,12 +74,11 @@ export function chapterAt(progress: number): { index: number; local: number } {
  * Called by the ScrollTrigger on every scroll frame.
  * Returns true when a discrete (React-visible) value changed.
  */
-export function setRunProgress(progress: number, direction: number, rawVelocity: number): void {
+export function setRunProgress(progress: number, direction: number): void {
   const { index, local } = chapterAt(progress);
   const prevIndex = scrollState.chapterIndex;
-  const prevLight = scrollState.light;
 
-  // a chapter may override the global hold (the hero starts its wipe at once)
+  // a chapter may override the global hold (the hero starts its hand-over at once)
   const hold = chapters[index]?.holdFraction ?? liquid.holdFraction;
   const wipeWindow = Math.max(0.0001, 1 - hold);
   const transition = clamp01((local - hold) / wipeWindow);
@@ -93,16 +88,11 @@ export function setRunProgress(progress: number, direction: number, rawVelocity:
   scrollState.local = local;
   scrollState.transition = transition;
   scrollState.direction = direction >= 0 ? 1 : -1;
-  scrollState.rawVelocity = rawVelocity;
-  scrollState.velocity = clamp01(Math.abs(rawVelocity) / liquid.velocityNorm);
-  // forward: the palette follows the rising wave; backward: it changes at the cut
-  const nextLight = chapters[index + 1]?.theme.light ?? false;
-  scrollState.light =
-    direction >= 0 && transition > 0.5 ? nextLight : (chapters[index]?.theme.light ?? false);
+  // every chapter shares one background, so copy and HUD stay in the
+  // light-ink palette for the whole story run
+  scrollState.light = false;
 
-  if (prevIndex !== index || prevLight !== scrollState.light) {
-    emitScroll();
-  }
+  if (prevIndex !== index) emitScroll();
 }
 
 export function setRunActive(active: boolean): void {
@@ -129,11 +119,3 @@ export function setZone(zone: Zone): void {
   scrollState.zone = zone;
   emitScroll();
 }
-
-/** progress of the outgoing chapter, 0..1, used by DOM layers */
-export function chapterOpacity(index: number): number {
-  return index === scrollState.chapterIndex ? 1 : 0;
-}
-
-export const chapterCount = chapters.length;
-export const lastChapterIndex = chapters.length - 1;

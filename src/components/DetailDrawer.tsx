@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { DrawerContent } from '../config/experienceConfig';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import { BrandLogo } from './BrandMarks';
-import { ScrambleText } from './ScrambleText';
+import { RevealText } from './RevealText';
 
 interface DetailDrawerProps {
   content: DrawerContent | null;
@@ -105,7 +105,7 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
               {rendered.kicker ?? 'Sanctuary detail'}
             </p>
             <h3 className="mt-3 text-[clamp(1.5rem,7vw,1.875rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-[#0C1713]">
-              <ScrambleText key={rendered.title} text={rendered.title} active={!closing} />
+              <RevealText key={rendered.title} text={rendered.title} active={!closing} />
             </h3>
             <span className="mt-4 block h-px w-12 bg-[#C8A26A]" />
           </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { brand, chapters, indexItems, stay } from '../config/experienceConfig';
 import { getScrollVersion, scrollState, subscribeScroll } from '../lib/scroll';
+import { scrollToTop } from '../scroll/ScrollManager';
 import { BrandLogo } from './BrandMarks';
 
 interface HudProps {
@@ -9,11 +10,20 @@ interface HudProps {
   onOpenInquiry: () => void;
 }
 
-/** Persistent fixed HUD — inverts to dark ink on the Slow Living chapter. */
+/** Persistent fixed HUD over the shared background. */
 export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
   useSyncExternalStore(subscribeScroll, getScrollVersion, getScrollVersion);
   const [region, setRegion] = useState(brand.defaultRegion);
-  const [indexOpen, setIndexOpen] = useState(false);
+  // The index always starts fully visible on load. Tablets in portrait get the
+  // expanded compact index; phones and short screens still start folded.
+  const [indexOpen, setIndexOpen] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window
+        .matchMedia('(min-width: 640px) and (min-height: 621px) and (max-aspect-ratio: 19/20)')
+        .matches,
+  );
+  const [desktopOpen, setDesktopOpen] = useState(true);
 
   const light = scrollState.light;
   const inFinal = scrollState.zone === 'final' && !scrollState.runActive;
@@ -28,9 +38,14 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
   const currentIndex = activeItem?.index ?? 1;
   const total = indexItems.length;
 
-  // close the phone index when the chapter changes
+  // Phones and short screens fold the compact index when the chapter changes;
+  // tablets keep it open until the visitor folds it.
   useEffect(() => {
-    setIndexOpen(false);
+    if (
+      window.matchMedia('(max-width: 639px), (max-height: 620px)').matches
+    ) {
+      setIndexOpen(false);
+    }
   }, [activeId]);
 
   const ink = light ? 'text-[#0C1713]' : 'text-white';
@@ -69,10 +84,18 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
         <div
           className={`hud-pill pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border ${softBorder} ${glass} py-1.5 pl-3 pr-1.5 backdrop-blur-xl transition-colors duration-500 sm:gap-2.5 sm:pl-4`}
         >
-          <BrandLogo
-            tone={light ? 'on-light' : 'on-dark'}
-            className="hud-brand h-7 w-[82px] shrink-0 sm:h-8 sm:w-[96px]"
-          />
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label={`${brand.name} — back to top`}
+            title="Back to top"
+            className="hud-brand-btn shrink-0 cursor-pointer rounded-full transition-opacity duration-300 hover:opacity-75"
+          >
+            <BrandLogo
+              tone={light ? 'on-light' : 'on-dark'}
+              className="hud-brand h-7 w-[82px] sm:h-8 sm:w-[96px]"
+            />
+          </button>
           <span className="hud-divider h-3 w-px shrink-0 bg-current opacity-20" />
           <span className="hud-division shrink-0 font-mono text-[10px] uppercase tracking-[0.26em] opacity-70">
             {brand.logo.division}
@@ -180,28 +203,70 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
         ) : null}
       </div>
 
-      {/* desktop chapter index */}
+      {/* desktop / tablet chapter index — open on load, the visitor can minimise it */}
       <div
         data-hud="index-desktop"
-        className={`hud-index-full absolute hud-bottom-safe hud-left-safe w-[188px] rounded-2xl border ${softBorder} ${glass} p-3.5 backdrop-blur-xl transition-all duration-500 ${
+        className={`hud-index-full absolute hud-bottom-safe hud-left-safe overflow-hidden rounded-2xl border ${softBorder} ${glass} backdrop-blur-xl transition-all duration-500 ${
+          desktopOpen ? 'w-[188px] p-3.5' : 'p-0'
+        } ${
           scrollState.entered && !inFinal
             ? 'pointer-events-auto translate-y-0 opacity-100'
             : 'pointer-events-none translate-y-2 opacity-0'
         }`}
       >
-        <div className="flex items-baseline justify-between">
-          <span className="font-mono text-[9px] uppercase tracking-[0.24em] opacity-60">Index</span>
-          <span className="font-mono text-[9px] tabular-nums opacity-60">
-            {String(currentIndex).padStart(2, '0')}/{String(total).padStart(2, '0')}
-          </span>
-        </div>
+        {desktopOpen ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setDesktopOpen(false)}
+              aria-expanded={true}
+              aria-controls="chapter-index-desktop"
+              aria-label="Minimise index"
+              className="flex w-full items-center justify-between gap-2 text-left"
+            >
+              <span className="font-mono text-[9px] uppercase tracking-[0.24em] opacity-60">Index</span>
+              <span className="flex items-center gap-1.5 font-mono text-[9px] tabular-nums opacity-60">
+                {String(currentIndex).padStart(2, '0')}/{String(total).padStart(2, '0')}
+                <svg
+                  width="9"
+                  height="9"
+                  viewBox="0 0 10 10"
+                  fill="none"
+                  aria-hidden="true"
+                  className="rotate-180"
+                >
+                  <path d="M2 4l3 3 3-3" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+              </span>
+            </button>
 
-        {list(undefined, 'mt-3 space-y-[5px]')}
+            {list('chapter-index-desktop', 'mt-3 space-y-[5px]')}
 
-        <div className={`mt-3 h-px w-full ${light ? 'bg-[#0C1713]/12' : 'bg-white/12'}`} />
-        <p className="mt-2 font-mono text-[8.5px] uppercase tracking-[0.16em] opacity-55">
-          Sanctuary → {stay.enableCalculator ? stay.navLabel : 'Inquire'}
-        </p>
+            <div className={`mt-3 h-px w-full ${light ? 'bg-[#0C1713]/12' : 'bg-white/12'}`} />
+            <p className="mt-2 font-mono text-[8.5px] uppercase tracking-[0.16em] opacity-55">
+              Sanctuary → {stay.enableCalculator ? stay.navLabel : 'Inquire'}
+            </p>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setDesktopOpen(true)}
+            aria-expanded={false}
+            aria-controls="chapter-index-desktop"
+            aria-label="Show index"
+            className="flex w-[156px] items-center justify-between gap-2 px-3 py-2.5 text-left"
+          >
+            <span className="font-mono text-[8.5px] uppercase tracking-[0.22em] opacity-60">
+              Index
+            </span>
+            <span className="flex items-center gap-1.5 font-mono text-[9px] tabular-nums opacity-70">
+              {String(currentIndex).padStart(2, '0')}/{String(total).padStart(2, '0')}
+              <svg width="9" height="9" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path d="M2 4l3 3 3-3" stroke="currentColor" strokeWidth="1.2" />
+              </svg>
+            </span>
+          </button>
+        )}
       </div>
 
       {/* sound */}
