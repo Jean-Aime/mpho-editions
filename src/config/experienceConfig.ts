@@ -57,10 +57,18 @@ export interface SocialLink {
   url: string;
 }
 
+/** Optional image or video shown at the top of the left sidebar. */
+export interface DrawerMedia {
+  kind: 'image' | 'video';
+  src: string;
+}
+
 export interface DrawerContent {
   title: string;
   /** small kicker above the title, e.g. "Sanctuary detail" */
   kicker?: string;
+  /** image or video shown above the text blocks */
+  media?: DrawerMedia;
   fact: DrawerBlock;
   practice: DrawerBlock;
 }
@@ -101,6 +109,8 @@ export interface Skill {
   position: { x: number; y: number };
   /** phase offset for the idle sway, keeps pins out of sync */
   swayPhase: number;
+  /** image or video shown above the sidebar text */
+  media?: DrawerMedia;
   fact: DrawerBlock;
   practice: DrawerBlock;
 }
@@ -167,6 +177,15 @@ export interface FooterContent {
   socials?: SocialLink[];
 }
 
+export interface FilmContent {
+  enabled: boolean;
+  eyebrow: string;
+  title: string;
+  titleSerif?: string;
+  body: string;
+  video: { kind: 'video'; src: string };
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Content                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -181,6 +200,16 @@ export const capabilities = content.capabilities;
 export const finalCta = content.finalCta;
 export const footer = content.footer as FooterContent;
 export const hudDrawers = content.hudDrawers as unknown as { sustainability: DrawerContent };
+
+const rawFilm = (content as unknown as { film?: Partial<FilmContent> }).film;
+export const film: FilmContent = {
+  enabled: Boolean(rawFilm?.enabled),
+  eyebrow: rawFilm?.eyebrow ?? '',
+  title: rawFilm?.title ?? '',
+  titleSerif: rawFilm?.titleSerif ?? '',
+  body: rawFilm?.body ?? '',
+  video: { kind: 'video', src: rawFilm?.video?.src ?? '' },
+};
 
 /* -------------------------------------------------------------------------- */
 /*  Scroll tuning (not content)                                               */

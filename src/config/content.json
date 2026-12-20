@@ -82,6 +82,10 @@
       "drawer": {
         "title": "Mila Nest",
         "kicker": "Sanctuary detail",
+        "media": {
+          "kind": "image",
+          "src": ""
+        },
         "fact": {
           "label": "The design",
           "body": "Six low-impact suites are cut into a forested slope minutes from the mountain gorilla habitat  locally quarried volcanic stone, reclaimed eucalyptus, hand-thrown clay and lime plaster. Solar arrays, rainwater harvesting and a closed-loop water garden carry the property entirely off the grid.\n\nSix low-impact suites are cut into a forested slope minutes from the mountain gorilla habitat  locally quarried volcanic stone, reclaimed eucalyptus, hand-thrown clay and lime plaster. Solar arrays, rainwater harvesting and a closed-loop water garden carry the property entirely off the grid."
@@ -110,15 +114,19 @@
       "body": "SKOJET BY MPHO EDITION OFFERS JUST FOUR PRIVATE SUITES IN MUSANZE — HOSTING A MAXIMUM OF EIGHT GUESTS AT A TIME WITH VOLCANO VIEWS, OUTDOOR SHOWERS, AND BESPOKE FARM-TO-TABLE DINING.",
       "cta": "View suites",
       "drawer": {
-        "title": "Skojet",
+        "title": " Mpho-editions",
         "kicker": "Suite detail",
+        "media": {
+          "kind": "video",
+          "src": "/videos/IMG_5047.mp4"
+        },
         "fact": {
           "label": "The suites",
-          "body": "Four private suites, each with a wood-burning hearth, a sunken stone bath and an open-air shower beneath the eucalyptus canopy. Every room faces the volcanoes; two connect for families travelling with children over twelve.\n\nA maximum of eight guests keeps the house quiet and the guiding personal. Stays are booked directly with our reservations team, who arrange permits, transfers from Kigali and a private guide for the length of your visit."
+          "body": "Four private suites, each with a wood-burning hearth, a sunken stone bath and an open-air shower beneath the eucalyptus canopy. Every room faces the volcanoes; two connect for families travelling with children over twelve.\n"
         },
         "practice": {
           "label": "Booking",
-          "body": "A maximum of eight guests keeps the house quiet and the guiding personal. Stays are booked directly with our reservations team, who arrange permits, transfers from Kigali and a private guide for the length of your visit.\n\nA maximum of eight guests keeps the house quiet and the guiding personal. Stays are booked directly with our reservations team, who arrange permits, transfers from Kigali and a private guide for the length of your visit."
+          "body": "A maximum of eight guests keeps the house quiet and the guiding personal. Stays are booked directly with our reservations team, who arrange permits, transfers from Kigali and a private guide for the length of your visit."
         }
       }
     },
@@ -142,6 +150,10 @@
       "drawer": {
         "title": "Conservation",
         "kicker": "Impact",
+        "media": {
+          "kind": "image",
+          "src": ""
+        },
         "fact": {
           "label": "The build",
           "body": "Every structure is assembled by hand from stone quarried within the district, with reclaimed timber and lime-based finishes that breathe with the mountain climate. Solar generation, rainwater capture and a greywater reed bed mean no suite is connected to a municipal supply."
@@ -171,6 +183,10 @@
       "drawer": {
         "title": "Slow Living",
         "kicker": "Daily rituals",
+        "media": {
+          "kind": "image",
+          "src": ""
+        },
         "fact": {
           "label": "The morning",
           "body": "Tea is picked on the ridge above the lodge and steeped at your table as the mist lifts. There is no schedule before nine; breakfast arrives whenever you wake, and the only sound is the bamboo and the kettle."
@@ -224,6 +240,10 @@
         "y": 0.72
       },
       "swayPhase": 0,
+      "media": {
+        "kind": "image",
+        "src": ""
+      },
       "fact": {
         "label": "The experience",
         "body": "A private guided trek into the bamboo to spend an hour with one habituated mountain gorilla family — led by trackers who have walked these slopes their whole lives."
@@ -243,6 +263,10 @@
         "y": 0.55
       },
       "swayPhase": 1.4,
+      "media": {
+        "kind": "image",
+        "src": ""
+      },
       "fact": {
         "label": "The experience",
         "body": "A quieter, faster trek after the endemic golden monkey — a flash of amber through the canopy, moving in troops of thirty or more across the bamboo zone."
@@ -262,6 +286,10 @@
         "y": 0.64
       },
       "swayPhase": 2.9,
+      "media": {
+        "kind": "image",
+        "src": ""
+      },
       "fact": {
         "label": "The experience",
         "body": "A single nightly menu written by the garden: heirloom beans, tree tomato, wild honey, lake fish and beef from the highlands — cooked over fire and served at one long table or on your terrace."
@@ -281,6 +309,10 @@
         "y": 0.45
       },
       "swayPhase": 4.1,
+      "media": {
+        "kind": "image",
+        "src": ""
+      },
       "fact": {
         "label": "The experience",
         "body": "Treatments built from what grows here — eucalyptus steam, volcanic-stone massage, avocado and honey wraps, and a cold plunge fed by runoff from the Virunga slopes."
@@ -300,6 +332,10 @@
         "y": 0.6
       },
       "swayPhase": 5.3,
+      "media": {
+        "kind": "image",
+        "src": ""
+      },
       "fact": {
         "label": "The experience",
         "body": "Rwandan tea and single-origin coffee, brewed slowly at your table by the people who grow them — a ceremony of pouring, tasting and quiet conversation as the mist moves across the ridge."
@@ -319,6 +355,10 @@
         "y": 0.38
       },
       "swayPhase": 0.8,
+      "media": {
+        "kind": "image",
+        "src": ""
+      },
       "fact": {
         "label": "The experience",
         "body": "Guided climbs to the rim of Bisoke and the saddle beneath Karisimbi — crater lakes, giant lobelia and views across the whole chain of Virunga volcanoes."
@@ -338,6 +378,10 @@
         "y": 0.68
       },
       "swayPhase": 2.2,
+      "media": {
+        "kind": "image",
+        "src": ""
+      },
       "fact": {
         "label": "The experience",
         "body": "An afternoon with the Intore dancers of Kinigi, a lesson in basket weaving, and a visit to the households whose land borders the park — the longer story behind the forest."
@@ -498,6 +542,10 @@
     "sustainability": {
       "title": "Sustainability & Transparency",
       "kicker": "Our commitment",
+      "media": {
+        "kind": "image",
+        "src": ""
+      },
       "fact": {
         "label": "What every stay funds",
         "body": "A fixed 12% of every Mpho Editions reservation is directed to ranger patrols, indigenous tree nurseries and scholarships in Kinigi. A written impact statement accompanies each invoice, so the contribution is never an abstraction."
@@ -506,6 +554,17 @@
         "label": "How we build",
         "body": "Locally quarried volcanic stone, reclaimed timber, lime-based finishes, solar generation and closed-loop water systems. We publish annual water, energy and waste figures for every sanctuary in the collection."
       }
+    }
+  },
+  "film": {
+    "enabled": true,
+    "eyebrow": "The film",
+    "title": "A quiet look at",
+    "titleSerif": "Mila Nest",
+    "body": "Step inside the forest minutes from the mountain gorilla habitat: stone, timber and mist. Watch it full screen, or minimise it and keep watching while you explore the rest of the site.",
+    "video": {
+      "kind": "video",
+      "src": "/videos/IMG_9381.mp4"
     }
   }
 }

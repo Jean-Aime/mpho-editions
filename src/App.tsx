@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { stay, type DrawerContent } from './config/experienceConfig';
 import { setEntered as setEnteredState, setSoundOn } from './lib/scroll';
 import { DetailDrawer } from './components/DetailDrawer';
+import { FilmSection } from './components/FilmSection';
 import { FinalSection } from './components/FinalSection';
 import { Hud } from './components/Hud';
 import { InquiryModal } from './components/InquiryModal';
@@ -66,6 +67,7 @@ export default function App() {
       <main id="main" className="relative z-10">
         <PinnedChapters onOpenDrawer={setDrawer} />
         {stay.enableCalculator ? <StayEstimator /> : null}
+        <FilmSection />
         <FinalSection onOpenDrawer={setDrawer} onInquiry={() => setInquiryOpen(true)} />
       </main>
 

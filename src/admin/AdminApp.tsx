@@ -20,6 +20,8 @@ interface Field {
   kindPath?: string;
   label: string;
   kind: Kind;
+  /** media field that only accepts a video (no image/video switch) */
+  videoOnly?: boolean;
   hint?: string;
   step?: string;
   options?: { value: string; label: string }[];
@@ -50,7 +52,10 @@ type AdminAppProps = {
 };
 
 const paragraphHint =
-  'Separate paragraphs with a blank line; they display as separate paragraphs in the drawer.';
+  'Separate paragraphs with a blank line; they display as separate paragraphs in the sidebar.';
+
+const drawerMediaHint =
+  'Shown at the top of the left sidebar, above the text. Upload an image or a video, or use a public link.';
 
 interface UploadFileFormat {
   mime: string;
@@ -155,9 +160,13 @@ function setValue(source: unknown, path: string, value: unknown): void {
   const keys = path.split('.');
   let cursor = source as Record<string, unknown>;
   for (let i = 0; i < keys.length - 1; i += 1) {
-    const next = cursor[keys[i]];
-    if (next === null || typeof next !== 'object') return;
-    cursor = next as Record<string, unknown>;
+    const key = keys[i];
+    const next = cursor[key];
+    if (next === null || typeof next !== 'object') {
+      if (next !== undefined && next !== null) return;
+      cursor[key] = {};
+    }
+    cursor = cursor[key] as Record<string, unknown>;
   }
   cursor[keys[keys.length - 1]] = value;
 }
@@ -193,6 +202,7 @@ interface MediaFieldEditorProps {
   kind: MediaKind;
   src: string;
   directUpload: boolean;
+  videoOnly?: boolean;
   onKindChange: (kind: MediaKind) => void;
   onUpload: (file: File) => Promise<UploadedMedia | null>;
   onUseUrl: (src: string) => void;
@@ -209,6 +219,7 @@ function MediaFieldEditor({
   kind,
   src,
   directUpload,
+  videoOnly = false,
   onKindChange,
   onUpload,
   onUseUrl,
@@ -220,7 +231,7 @@ function MediaFieldEditor({
   const [uploading, setUploading] = useState(false);
   const [localPreview, setLocalPreview] = useState<LocalMediaPreview | null>(null);
   const previewVideoRef = useRef<HTMLVideoElement | null>(null);
-  const isVideo = kind === 'video';
+  const isVideo = videoOnly || kind === 'video';
   const kindLabel = isVideo ? 'video' : 'image';
   const localPrefix = isVideo ? '/videos/' : '/images/';
   const accept = isVideo
@@ -352,26 +363,28 @@ function MediaFieldEditor({
           ) : null}
         </div>
         <div className="media-meta">
-          <div className="media-kind-toggle" role="group" aria-label={`${field.label} type`}>
-            <button
-              type="button"
-              className={kind === 'image' ? 'active' : ''}
-              aria-pressed={kind === 'image'}
-              disabled={uploading}
-              onClick={() => chooseKind('image')}
-            >
-              Image
-            </button>
-            <button
-              type="button"
-              className={kind === 'video' ? 'active' : ''}
-              aria-pressed={kind === 'video'}
-              disabled={uploading}
-              onClick={() => chooseKind('video')}
-            >
-              Video
-            </button>
-          </div>
+          {videoOnly ? null : (
+            <div className="media-kind-toggle" role="group" aria-label={`${field.label} type`}>
+              <button
+                type="button"
+                className={kind === 'image' ? 'active' : ''}
+                aria-pressed={kind === 'image'}
+                disabled={uploading}
+                onClick={() => chooseKind('image')}
+              >
+                Image
+              </button>
+              <button
+                type="button"
+                className={kind === 'video' ? 'active' : ''}
+                aria-pressed={kind === 'video'}
+                disabled={uploading}
+                onClick={() => chooseKind('video')}
+              >
+                Video
+              </button>
+            </div>
+          )}
           <p className="file">{src || `No ${kindLabel} selected yet`}</p>
           {isVideo && previewSrc && resolution ? (
             <p className="file">Original resolution: {resolution}</p>
@@ -538,6 +551,20 @@ const numberField = (path: string, label: string, step = '1', hint?: string): Fi
   step,
   hint,
 });
+const check = (path: string, label: string, hint?: string): Field => ({
+  path,
+  label,
+  kind: 'check',
+  hint,
+});
+const video = (path: string, kindPath: string, label: string, hint?: string): Field => ({
+  path,
+  kindPath,
+  label,
+  kind: 'media',
+  videoOnly: true,
+  hint,
+});
 
 /* -------------------------------------------------------------------------- */
 /*  Panel schema                                                              */
@@ -599,12 +626,18 @@ function buildGroups(content: Content): Group[] {
 
     if (chapter.drawer) {
       fields.push(
-        text(`chapters.${index}.drawer.title`, 'Drawer — title'),
-        text(`chapters.${index}.drawer.kicker`, 'Drawer — kicker'),
-        text(`chapters.${index}.drawer.fact.label`, 'Drawer — first label'),
-        area(`chapters.${index}.drawer.fact.body`, 'Drawer — first text', paragraphHint),
-        text(`chapters.${index}.drawer.practice.label`, 'Drawer — second label'),
-        area(`chapters.${index}.drawer.practice.body`, 'Drawer — second text', paragraphHint),
+        text(`chapters.${index}.drawer.title`, 'Sidebar — title'),
+        text(`chapters.${index}.drawer.kicker`, 'Sidebar — kicker'),
+        media(
+          `chapters.${index}.drawer.media.src`,
+          `chapters.${index}.drawer.media.kind`,
+          'Sidebar — image or video',
+          drawerMediaHint,
+        ),
+        text(`chapters.${index}.drawer.fact.label`, 'Sidebar — first heading'),
+        area(`chapters.${index}.drawer.fact.body`, 'Sidebar — first text', paragraphHint),
+        text(`chapters.${index}.drawer.practice.label`, 'Sidebar — second heading'),
+        area(`chapters.${index}.drawer.practice.body`, 'Sidebar — second text', paragraphHint),
       );
     }
 
@@ -623,13 +656,19 @@ function buildGroups(content: Content): Group[] {
       title: String(skill.name ?? 'Hotspot'),
       fields: [
         text(`skills.${index}.name`, 'Pin label'),
-        text(`skills.${index}.title`, 'Drawer title'),
+        text(`skills.${index}.title`, 'Sidebar title'),
+        media(
+          `skills.${index}.media.src`,
+          `skills.${index}.media.kind`,
+          'Sidebar — image or video',
+          drawerMediaHint,
+        ),
         numberField(`skills.${index}.position.x`, 'Pin x (0–1)', '0.01'),
         numberField(`skills.${index}.position.y`, 'Pin y (0–1)', '0.01'),
-        text(`skills.${index}.fact.label`, 'Drawer — first label'),
-        area(`skills.${index}.fact.body`, 'Drawer — first text', paragraphHint),
-        text(`skills.${index}.practice.label`, 'Drawer — second label'),
-        area(`skills.${index}.practice.body`, 'Drawer — second text', paragraphHint),
+        text(`skills.${index}.fact.label`, 'Sidebar — first heading'),
+        area(`skills.${index}.fact.body`, 'Sidebar — first text', paragraphHint),
+        text(`skills.${index}.practice.label`, 'Sidebar — second heading'),
+        area(`skills.${index}.practice.body`, 'Sidebar — second text', paragraphHint),
       ],
     });
   });
@@ -712,6 +751,26 @@ function buildGroups(content: Content): Group[] {
   });
 
   groups.push({
+    id: 'film',
+    kicker: 'Video section',
+    title: 'Film — video section',
+    note: 'Sits between "Design your stay" and the reservations block. The video sits at the top of the section, plays muted on a loop, and visitors can watch it full screen or minimise it to a corner player that keeps playing.',
+    fields: [
+      check('film.enabled', 'Show the video section', 'On — the section is visible on the site'),
+      text('film.eyebrow', 'Eyebrow'),
+      text('film.title', 'Title'),
+      text('film.titleSerif', 'Serif line'),
+      area('film.body', 'Text'),
+      video(
+        'film.video.src',
+        'film.video.kind',
+        'Section video',
+        'Shown at the top of the film section. Visitors can watch it full screen or minimise it and keep it playing while they browse.',
+      ),
+    ],
+  });
+
+  groups.push({
     id: 'final',
     kicker: 'Section 8',
     title: 'Final call to action',
@@ -742,11 +801,17 @@ function buildGroups(content: Content): Group[] {
 
   groups.push({
     id: 'sustainability',
-    kicker: 'Drawer',
+    kicker: 'Sidebar',
     title: 'Sustainability & transparency',
     fields: [
       text('hudDrawers.sustainability.title', 'Title'),
       text('hudDrawers.sustainability.kicker', 'Kicker'),
+      media(
+        'hudDrawers.sustainability.media.src',
+        'hudDrawers.sustainability.media.kind',
+        'Sidebar — image or video',
+        drawerMediaHint,
+      ),
       text('hudDrawers.sustainability.fact.label', 'First label'),
       area('hudDrawers.sustainability.fact.body', 'First text', paragraphHint),
       text('hudDrawers.sustainability.practice.label', 'Second label'),
@@ -1027,7 +1092,8 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
 
     if (field.kind === 'media' && field.kindPath) {
       const kindPath = field.kindPath;
-      const mediaKind: MediaKind = getValue(content, kindPath) === 'video' ? 'video' : 'image';
+      const mediaKind: MediaKind =
+        field.videoOnly || getValue(content, kindPath) === 'video' ? 'video' : 'image';
       const mediaLabel = mediaKind === 'video' ? 'Video' : 'Image';
       return (
         <MediaFieldEditor
@@ -1036,6 +1102,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
           kind={mediaKind}
           src={String(value ?? '')}
           directUpload={directUpload}
+          videoOnly={field.videoOnly}
           onKindChange={(nextKind) => {
             updatePaths([
               [kindPath, nextKind],

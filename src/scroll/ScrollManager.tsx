@@ -58,20 +58,22 @@ function stepGeometry(): StepGeometry | null {
   const travel = Math.max(0, runHeight - vh);
   const anchors = chapterRanges.map((range) => runTop + range.start * travel);
   const zoneEnd = Math.min(runTop + runHeight, maxScroll);
-  anchors.push(zoneEnd);
   return { anchors, zoneEnd, maxScroll };
 }
 
 /** Which heading to land on for a scroll direction. */
 function findAnchor(geometry: StepGeometry, y: number, direction: 1 | -1): number | null {
   const eps = 6;
+  // Going down, the section after the story (the stay estimator) is the last
+  // stop. Going up, skip that boundary and land on the chapter headings.
+  const candidates = direction > 0 ? [...geometry.anchors, geometry.zoneEnd] : geometry.anchors;
   if (direction > 0) {
-    const next = geometry.anchors.find((anchor) => anchor > y + eps);
+    const next = candidates.find((anchor) => anchor > y + eps);
     return next === undefined ? null : Math.min(Math.round(next), geometry.maxScroll);
   }
-  for (let i = geometry.anchors.length - 1; i >= 0; i -= 1) {
-    if (geometry.anchors[i] <= y - eps) {
-      return Math.min(Math.round(geometry.anchors[i]), geometry.maxScroll);
+  for (let i = candidates.length - 1; i >= 0; i -= 1) {
+    if (candidates[i] <= y - eps) {
+      return Math.min(Math.round(candidates[i]), geometry.maxScroll);
     }
   }
   return null;
@@ -138,7 +140,8 @@ export function ScrollManager({ running, paused = false }: ScrollManagerProps) {
     let touchStart: { x: number; y: number } | null = null;
     let touchStepped = false;
 
-    const canStep = () => stateRef.current.running && !stateRef.current.paused;
+    const canStep = () =>
+      stateRef.current.running && !stateRef.current.paused && !document.fullscreenElement;
 
     const inStepZone = (geometry: StepGeometry, y: number, direction: 1 | -1): boolean =>
       direction > 0

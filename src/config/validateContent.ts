@@ -5,7 +5,36 @@ export class ContentValidationError extends Error {
   }
 }
 
-const BACKGROUND_KINDS = new Set(['image', 'video']);
+const MEDIA_KINDS = new Set(['image', 'video']);
+
+function validateMediaSource(value: unknown, kind: 'image' | 'video', what: string): void {
+  const directory = kind === 'video' ? '/videos/' : '/images/';
+  const label = kind === 'video' ? 'video' : 'image';
+
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new ContentValidationError(`${what} needs a ${label} file or URL.`);
+  }
+
+  if (value.startsWith('/')) {
+    if (!value.startsWith(directory) || value.includes('..') || /\s/.test(value)) {
+      throw new ContentValidationError(
+        `${what} must use a file under ${directory} or a public HTTPS link.`,
+      );
+    }
+    return;
+  }
+
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
+      throw new Error('Invalid URL');
+    }
+  } catch {
+    throw new ContentValidationError(
+      `${what} must use a file under ${directory} or a public HTTPS link.`,
+    );
+  }
+}
 
 function validateBackground(value: unknown): void {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -13,36 +42,44 @@ function validateBackground(value: unknown): void {
   }
 
   const { kind, src } = value as { kind?: unknown; src?: unknown };
-  if (typeof kind !== 'string' || !BACKGROUND_KINDS.has(kind)) {
+  if (typeof kind !== 'string' || !MEDIA_KINDS.has(kind)) {
     throw new ContentValidationError('The site background must be an image or a video.');
   }
 
-  const directory = kind === 'video' ? '/videos/' : '/images/';
-  const label = kind === 'video' ? 'video' : 'image';
+  validateMediaSource(src, kind as 'image' | 'video', 'The site background');
+}
 
-  if (typeof src !== 'string' || !src.trim()) {
-    throw new ContentValidationError(`The site background needs a ${label} file or URL.`);
+function validateFilm(value: unknown): void {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new ContentValidationError('"film" is not valid.');
   }
 
-  if (src.startsWith('/')) {
-    if (!src.startsWith(directory) || src.includes('..') || /\s/.test(src)) {
-      throw new ContentValidationError(
-        `The site background must use a file under ${directory} or a public HTTPS link.`,
-      );
-    }
-    return;
+  const { enabled, video } = value as { enabled?: unknown; video?: unknown };
+  if (enabled === false) return;
+
+  if (!video || typeof video !== 'object' || Array.isArray(video)) {
+    throw new ContentValidationError('The film section needs a video.');
   }
 
-  try {
-    const url = new URL(src);
-    if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
-      throw new Error('Invalid URL');
-    }
-  } catch {
-    throw new ContentValidationError(
-      `The site background must use a file under ${directory} or a public HTTPS link.`,
-    );
+  validateMediaSource((video as { src?: unknown }).src, 'video', 'The film section video');
+}
+
+function validateDrawerMedia(value: unknown, what: string): void {
+  if (value === undefined || value === null) return;
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw new ContentValidationError(`${what} is not valid.`);
   }
+
+  const { kind, src } = value as { kind?: unknown; src?: unknown };
+  // An empty source means "no media in this sidebar yet".
+  if (typeof src !== 'string' || !src.trim()) return;
+
+  if (typeof kind !== 'string' || !MEDIA_KINDS.has(kind)) {
+    throw new ContentValidationError(`${what} must be an image or a video.`);
+  }
+
+  validateMediaSource(src, kind as 'image' | 'video', what);
 }
 
 function validateSocials(footer: unknown): void {
@@ -108,6 +145,7 @@ export function validateContent(data: unknown): asserts data is Record<string, u
   }
 
   validateBackground(record.background);
+  validateFilm(record.film);
 
   if (!Array.isArray(record.chapters) || record.chapters.length !== 7) {
     throw new ContentValidationError('"chapters" must hold exactly 7 sections');
@@ -117,7 +155,35 @@ export function validateContent(data: unknown): asserts data is Record<string, u
     if (!chapter || typeof chapter !== 'object' || Array.isArray(chapter)) {
       throw new ContentValidationError(`Section ${index + 1} is not valid.`);
     }
+    const drawer = (chapter as { drawer?: unknown }).drawer;
+    if (drawer && typeof drawer === 'object' && !Array.isArray(drawer)) {
+      validateDrawerMedia(
+        (drawer as { media?: unknown }).media,
+        `Sidebar media for section ${index + 1}`,
+      );
+    }
   });
+
+  if (Array.isArray(record.skills)) {
+    record.skills.forEach((skill, index) => {
+      if (!skill || typeof skill !== 'object' || Array.isArray(skill)) return;
+      validateDrawerMedia(
+        (skill as { media?: unknown }).media,
+        `Sidebar media for experience ${index + 1}`,
+      );
+    });
+  }
+
+  const hudDrawers = record.hudDrawers;
+  if (hudDrawers && typeof hudDrawers === 'object' && !Array.isArray(hudDrawers)) {
+    const sustainability = (hudDrawers as { sustainability?: unknown }).sustainability;
+    if (sustainability && typeof sustainability === 'object' && !Array.isArray(sustainability)) {
+      validateDrawerMedia(
+        (sustainability as { media?: unknown }).media,
+        'Sustainability sidebar media',
+      );
+    }
+  }
 
   validateSocials(record.footer);
 }

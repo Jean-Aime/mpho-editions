@@ -245,6 +245,7 @@ function CapabilitiesLayout({
             onOpenDrawer({
               title: skill.title,
               kicker: 'Experience',
+              media: skill.media,
               fact: skill.fact,
               practice: skill.practice,
             })
