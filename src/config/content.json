@@ -65,7 +65,7 @@
     {
       "id": "mila-nest",
       "slot": "[SECTION_2_ASSET]",
-      "navLabel": "Mila Nest",
+      "navLabel": "MPHO EDITIONS",
       "displayIndex": 2,
       "scrollVh": 170,
       "layout": "right",
@@ -75,16 +75,16 @@
         "accent": "#E5C99B",
         "light": false
       },
-      "eyebrow": "02 — Mila Nest",
-      "title": "Mila Nest",
+      "eyebrow": "02 — Mpho Editions",
+      "title": "Mpho Editions",
       "body": "LOCATED MINUTES FROM THE MOUNTAIN GORILLA HABITAT IN KINIGI. MILA NEST IS OUR FLAGSHIP CONSERVATION-LED SANCTUARY — OPENING LATE 2026 / EARLY 2027 WITH LOW-IMPACT STONE AND RECLAIMED WOOD ARCHITECTURE.",
       "cta": "Explore sanctuary",
       "drawer": {
-        "title": "Mila Nest",
-        "kicker": "Sanctuary detail",
+        "title": "Mpho Editions",
+        "kicker": "About Us",
         "media": {
           "kind": "image",
-          "src": ""
+          "src": "/images/1769694765994.jpg"
         },
         "fact": {
           "label": "The design",
