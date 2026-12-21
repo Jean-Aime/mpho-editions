@@ -147,8 +147,8 @@ export function validateContent(data: unknown): asserts data is Record<string, u
   validateBackground(record.background);
   validateFilm(record.film);
 
-  if (!Array.isArray(record.chapters) || record.chapters.length !== 7) {
-    throw new ContentValidationError('"chapters" must hold exactly 7 sections');
+  if (!Array.isArray(record.chapters) || record.chapters.length < 1) {
+    throw new ContentValidationError('"chapters" must hold at least one section');
   }
 
   record.chapters.forEach((chapter, index) => {

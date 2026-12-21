@@ -29,6 +29,7 @@ In the Vercel project settings, add these values for **Production**:
 
 | Variable | Value |
 | --- | --- |
+| `VITE_SITE_URL` | Public site address, for example `https://mphoeditions.com` (no trailing slash). Used for canonical links, social cards, sitemap, robots.txt and security.txt |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Clerk publishable key (`pk_live_...` for production) |
 | `VITE_ADMIN_EMAILS` | Approved administrator email address(es), comma-separated |
 | `CLERK_SECRET_KEY` | Clerk secret key; server-side only |
@@ -56,11 +57,29 @@ With a Blob store connected, the hosted panel uploads any image or video (up to 
 
 ## 6. Connect a Namecheap domain (optional)
 
-Add the domain in Vercel's **Settings → Domains**, then copy the DNS records Vercel displays into Namecheap's **Advanced DNS** settings. Keep any existing email-related DNS records. Vercel provisions HTTPS after the records resolve.
+Add the domain in Vercel's **Settings → Domains**, then copy the DNS records Vercel displays into Namecheap's **Advanced DNS** settings. Keep any existing email-related DNS records. Vercel provisions HTTPS after the records resolve. Set `VITE_SITE_URL` to the final live address and redeploy so every SEO link uses it.
+
+## 7. SEO, cookies and security
+
+`VITE_SITE_URL` is the single source for absolute links. If it is not set, the build uses `https://mphoeditions.com`. Each build writes the title, description, canonical link, Open Graph and Twitter tags, JSON-LD structured data, site icons and manifest into the HTML. It also generates `/robots.txt`, `/sitemap.xml`, `/.well-known/security.txt` and `/version.json`, and keeps `admin.html` and `/api/*` out of search indexes.
+
+Social preview image: `public/images/og-image.jpg` (1200 × 630). App icons and the manifest live in `public/`. Replace the preview image and icons in place if the brand changes.
+
+The public pages get a strict Content Security Policy (CSP) in a meta tag during the production build. The admin panel gets a separate policy that allows Clerk sign-in and Vercel Blob uploads. The policy allows Clerk's hosted domains and `clerk.<site host>` (for example `clerk.mphoeditions.com`). If your Clerk Frontend API uses a different custom hostname, add it to `buildAdminCsp` in `server/seo.ts`, then rebuild and redeploy. The panel sign-in will fail if Clerk is blocked by the policy.
+
+`vercel.json` adds HTTP security headers to every response: HTTPS enforcement (HSTS), clickjacking protection (`frame-ancestors 'none'` and `X-Frame-Options: DENY`), MIME sniffing protection, a strict referrer policy, locked browser permissions and `Cross-Origin-Resource-Policy: same-origin`. The last header stops other websites from hotlinking or embedding files served from this domain in a browser. Files uploaded to Vercel Blob use the Blob domain and its own headers.
+
+The public site sets one essential first-party cookie, `mpho_cookie_consent`, for 180 days after the visitor chooses in the cookie notice. It stores only the analytics choice. No analytics tool is connected. If you add one later, check `hasAnalyticsConsent()` from `src/lib/consent.ts` before loading it, and update `legal.html` with the tool and cookie details.
+
+The legal page (`/legal.html`) covers privacy, cookies, terms of use and security reports. Review it with your legal adviser before launch, and replace the generic contact route if you add a dedicated email address. The custom 404 page is `404.html`.
+
+No public website can be made impossible to clone: visitors can always view and download files that their browser receives. The headers, CSP, admin sign-in controls and legal terms raise the cost of copying and block common abuse such as framing the site or hotlinking its media. They do not replace copyright law or, for stronger protection, a membership wall or server-side watermarking.
+
+After the first production deploy, check the headers and CSP in a normal browser (including the admin sign-in and a Blob upload). `vite preview` applies the meta CSP but not the HTTP headers from `vercel.json`.
 
 ## How publishing works
 
-The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Saving content commits the JSON file to the configured GitHub branch. Uploads use Vercel Blob when a Blob store is connected; otherwise small uploads are committed under `public/images/` or `public/videos/`. The background can be an image (PNG, JPG, WEBP, AVIF) or a video (MP4, WEBM), from an upload, a publicly accessible HTTPS link, or a site path beginning with `/images/` or `/videos/`. Vercel then builds and deploys that commit automatically.
+The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Invalid or expired tokens get a `401` response. API responses also carry `Cache-Control: no-store` and restrictive security headers. Saving content commits the JSON file to the configured GitHub branch. Uploads use Vercel Blob when a Blob store is connected; otherwise small uploads are committed under `public/images/` or `public/videos/`. The background can be an image (PNG, JPG, WEBP, AVIF) or a video (MP4, WEBM), from an upload, a publicly accessible HTTPS link, or a site path beginning with `/images/` or `/videos/`. Vercel then builds and deploys that commit automatically.
 
 Each build writes a small `/version.json` fingerprint of the content. Open public pages check it when the tab regains focus and once a minute, then reload themselves as soon as a newer build is live, so saved changes appear without a manual refresh. In local development, saving from `/admin` updates open public pages immediately through the dev server.
 

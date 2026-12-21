@@ -12,8 +12,9 @@
  *
  *  STRUCTURE (fixed, set with the design):
  *  - one shared background image or video behind all story sections
- *  - 7 chapter beats, each with its own scroll budget and layout
- *  - 7 experience hotspots for the final chapter
+ *  - story chapters, each with its own scroll budget and layout (the admin
+ *    panel can add and remove chapters)
+ *  - experience hotspots for the Experiences chapter (also managed in admin)
  *  - stay estimator labels, currencies and rates
  * ============================================================================
  */

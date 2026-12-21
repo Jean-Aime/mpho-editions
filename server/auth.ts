@@ -9,6 +9,10 @@ export function sendJson(res: ServerResponse, status: number, data: unknown): vo
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   res.end(JSON.stringify(data));
 }
 
@@ -58,15 +62,22 @@ export async function requireAdmin(
     return false;
   }
 
-  const claims = await verifyToken(match[1], { secretKey });
-  const userId = claims.sub;
-  if (!userId) {
-    sendJson(res, 401, { error: 'Your sign-in has expired. Please sign in again.' });
-    return false;
-  }
+  try {
+    const claims = await verifyToken(match[1], { secretKey });
+    const userId = claims.sub;
+    if (!userId) {
+      sendJson(res, 401, { error: 'Your sign-in has expired. Please sign in again.' });
+      return false;
+    }
 
-  if (!adminIds.includes(userId)) {
-    sendJson(res, 403, { error: 'This account is not authorized to edit the site.' });
+    if (!adminIds.includes(userId)) {
+      sendJson(res, 403, { error: 'This account is not authorized to edit the site.' });
+      return false;
+    }
+  } catch {
+    // Expired, malformed or wrongly signed tokens are an authentication failure,
+    // not a server fault. Never log the token value.
+    sendJson(res, 401, { error: 'Your sign-in has expired. Please sign in again.' });
     return false;
   }
 

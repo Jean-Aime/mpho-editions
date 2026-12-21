@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { upload as uploadToBlob } from '@vercel/blob/client';
 import { BrandLogo } from '../components/BrandMarks';
 
@@ -6,7 +6,17 @@ import { BrandLogo } from '../components/BrandMarks';
 /*  Types                                                                     */
 /* -------------------------------------------------------------------------- */
 
-type Kind = 'text' | 'area' | 'color' | 'number' | 'check' | 'select' | 'media' | 'socials';
+type Kind =
+  | 'text'
+  | 'area'
+  | 'color'
+  | 'number'
+  | 'check'
+  | 'select'
+  | 'media'
+  | 'socials'
+  | 'chapters'
+  | 'skills';
 type MediaKind = 'image' | 'video';
 
 interface SocialLink {
@@ -570,6 +580,126 @@ const video = (path: string, kindPath: string, label: string, hint?: string): Fi
 /*  Panel schema                                                              */
 /* -------------------------------------------------------------------------- */
 
+type ModalEntry = { kind: 'chapter'; index: number } | { kind: 'skill'; index: number };
+
+function chapterSectionLabel(chapter: Record<string, any>, index: number): string {
+  const slot = String(chapter.slot ?? '');
+  const match = /SECTION_(\w+?)_/.exec(slot);
+  const fallback = typeof chapter.displayIndex === 'number' ? chapter.displayIndex : index + 1;
+  return match ? `Section ${match[1]}` : `Section ${fallback}`;
+}
+
+const CHAPTER_LAYOUT_LABELS: Record<string, string> = {
+  hero: 'Opening',
+  right: 'Text on the right',
+  left: 'Text on the left',
+  capabilities: 'Experiences with pins',
+  narrative: 'Interlude',
+};
+
+function renumberDisplayIndex(chapters: Array<Record<string, any>>): void {
+  let next = 1;
+  chapters.forEach((chapter) => {
+    if (typeof chapter.displayIndex === 'number') {
+      chapter.displayIndex = next;
+      next += 1;
+    }
+  });
+}
+
+function chapterFields(content: Content, index: number): Field[] {
+  const chapters = (content.chapters as Array<Record<string, any>>) ?? [];
+  const chapter = chapters[index];
+  if (!chapter) return [];
+
+  const fields: Field[] = [
+    text(`chapters.${index}.navLabel`, 'Index label', 'Shown in the bottom-left index on the site.'),
+  ];
+
+  if (hasValue(chapter, 'eyebrow')) fields.push(text(`chapters.${index}.eyebrow`, 'Eyebrow'));
+  if (hasValue(chapter, 'title')) fields.push(text(`chapters.${index}.title`, 'Title'));
+  if (hasValue(chapter, 'titleSerif')) fields.push(text(`chapters.${index}.titleSerif`, 'Serif line'));
+  if (hasValue(chapter, 'body')) fields.push(area(`chapters.${index}.body`, 'Body text'));
+  if (hasValue(chapter, 'cta')) fields.push(text(`chapters.${index}.cta`, 'Button label'));
+
+  if (chapter.drawer) {
+    fields.push(
+      text(`chapters.${index}.drawer.title`, 'Sidebar — title'),
+      text(`chapters.${index}.drawer.kicker`, 'Sidebar — kicker'),
+      media(
+        `chapters.${index}.drawer.media.src`,
+        `chapters.${index}.drawer.media.kind`,
+        'Sidebar — image or video',
+        drawerMediaHint,
+      ),
+      text(`chapters.${index}.drawer.fact.label`, 'Sidebar — first heading'),
+      area(`chapters.${index}.drawer.fact.body`, 'Sidebar — first text', paragraphHint),
+      text(`chapters.${index}.drawer.practice.label`, 'Sidebar — second heading'),
+      area(`chapters.${index}.drawer.practice.body`, 'Sidebar — second text', paragraphHint),
+    );
+  }
+
+  if (chapter.layout === 'capabilities') {
+    fields.push(
+      text('capabilities.hint', 'Desktop hint', 'Shown under the pins on the Experiences section.'),
+      text('capabilities.hintTouch', 'Touch hint', 'Shown under the pins on phones and tablets.'),
+      {
+        path: 'skills',
+        label: 'Experiences',
+        kind: 'skills',
+        hint: 'Each experience is a numbered pin on the Experiences section. A visitor taps a pin to open its left sidebar. Add, edit or remove experiences here.',
+      },
+    );
+  }
+
+  return fields;
+}
+
+function AdminModal({
+  kicker,
+  title,
+  note,
+  onClose,
+  children,
+}: {
+  kicker: string;
+  title: string;
+  note?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className="admin-modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className="admin-modal" role="dialog" aria-modal="true" aria-label={title}>
+        <header className="admin-modal-head">
+          <div>
+            <p className="kicker">{kicker}</p>
+            <h2>{title}</h2>
+            {note ? <p className="note">{note}</p> : null}
+          </div>
+          <button type="button" className="btn ghost admin-modal-close" onClick={onClose}>
+            Close
+          </button>
+        </header>
+        <div className="admin-modal-body">{children}</div>
+        <footer className="admin-modal-foot">
+          <span className="hint">
+            Your edits stay in this draft. Press Save changes to publish them.
+          </span>
+          <button type="button" className="btn primary" onClick={onClose}>
+            Done
+          </button>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
 function buildGroups(content: Content): Group[] {
   const groups: Group[] = [];
 
@@ -607,70 +737,19 @@ function buildGroups(content: Content): Group[] {
     ],
   });
 
-  (content.chapters as Array<Record<string, any>>).forEach((chapter, index) => {
-    // The interlude text is edited in the "Interlude copy" group below.
-    if (chapter.layout === 'narrative') return;
-
-    const slot = String(chapter.slot ?? '');
-    const sectionMatch = /SECTION_(\w+?)_/.exec(slot);
-    const sectionLabel = sectionMatch ? `Section ${sectionMatch[1]}` : `Section ${index + 1}`;
-    const fields: Field[] = [];
-
-    fields.push(text(`chapters.${index}.navLabel`, 'Index label'));
-
-    if (hasValue(chapter, 'eyebrow')) fields.push(text(`chapters.${index}.eyebrow`, 'Eyebrow'));
-    if (hasValue(chapter, 'title')) fields.push(text(`chapters.${index}.title`, 'Title'));
-    if (hasValue(chapter, 'titleSerif')) fields.push(text(`chapters.${index}.titleSerif`, 'Serif line'));
-    if (hasValue(chapter, 'body')) fields.push(area(`chapters.${index}.body`, 'Body text'));
-    if (hasValue(chapter, 'cta')) fields.push(text(`chapters.${index}.cta`, 'Button label'));
-
-    if (chapter.drawer) {
-      fields.push(
-        text(`chapters.${index}.drawer.title`, 'Sidebar — title'),
-        text(`chapters.${index}.drawer.kicker`, 'Sidebar — kicker'),
-        media(
-          `chapters.${index}.drawer.media.src`,
-          `chapters.${index}.drawer.media.kind`,
-          'Sidebar — image or video',
-          drawerMediaHint,
-        ),
-        text(`chapters.${index}.drawer.fact.label`, 'Sidebar — first heading'),
-        area(`chapters.${index}.drawer.fact.body`, 'Sidebar — first text', paragraphHint),
-        text(`chapters.${index}.drawer.practice.label`, 'Sidebar — second heading'),
-        area(`chapters.${index}.drawer.practice.body`, 'Sidebar — second text', paragraphHint),
-      );
-    }
-
-    groups.push({
-      id: `chapter-${index}`,
-      kicker: sectionLabel,
-      title: String(chapter.navLabel ?? chapter.id ?? 'Section'),
-      fields,
-    });
-  });
-
-  (content.skills as Array<Record<string, any>>).forEach((skill, index) => {
-    groups.push({
-      id: `skill-${index}`,
-      kicker: `Hotspot ${index + 1}`,
-      title: String(skill.name ?? 'Hotspot'),
-      fields: [
-        text(`skills.${index}.name`, 'Pin label'),
-        text(`skills.${index}.title`, 'Sidebar title'),
-        media(
-          `skills.${index}.media.src`,
-          `skills.${index}.media.kind`,
-          'Sidebar — image or video',
-          drawerMediaHint,
-        ),
-        numberField(`skills.${index}.position.x`, 'Pin x (0–1)', '0.01'),
-        numberField(`skills.${index}.position.y`, 'Pin y (0–1)', '0.01'),
-        text(`skills.${index}.fact.label`, 'Sidebar — first heading'),
-        area(`skills.${index}.fact.body`, 'Sidebar — first text', paragraphHint),
-        text(`skills.${index}.practice.label`, 'Sidebar — second heading'),
-        area(`skills.${index}.practice.body`, 'Sidebar — second text', paragraphHint),
-      ],
-    });
+  groups.push({
+    id: 'chapters',
+    kicker: 'Story sections',
+    title: 'Story chapters',
+    note: 'Each chapter is one scroll stop on the site: Mila Nest, MPHO-EDITIONS, Conservation, Slow Living and Experiences live here. Press Edit to open a chapter in a pop-up window. Add a new chapter or remove one at any time. The Experiences chapter also holds the 7 experience pins (Gorilla Trekking, Golden Monkey Tracking and the rest).',
+    fields: [
+      {
+        path: 'chapters',
+        label: 'Chapters',
+        kind: 'chapters',
+        hint: 'A new chapter is added at the end of the story, after Experiences. Index numbers update by themselves.',
+      },
+    ],
   });
 
   const currencies = (content.stay?.currencies ?? []) as Array<{ code: string; symbol: string }>;
@@ -737,16 +816,6 @@ function buildGroups(content: Content): Group[] {
     fields: [
       text('narrative.sans', 'First line'),
       text('narrative.serif', 'Serif line'),
-    ],
-  });
-
-  groups.push({
-    id: 'capabilities',
-    kicker: 'Section 6',
-    title: 'Experiences hints',
-    fields: [
-      text('capabilities.hint', 'Desktop hint'),
-      text('capabilities.hintTouch', 'Touch hint'),
     ],
   });
 
@@ -832,6 +901,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
   const [status, setStatus] = useState<Status>({ tone: 'busy', text: 'Loading content…' });
   const [activeId, setActiveId] = useState('brand');
   const [dirty, setDirty] = useState(false);
+  const [modals, setModals] = useState<ModalEntry[]>([]);
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
 
@@ -890,6 +960,23 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  useEffect(() => {
+    if (modals.length === 0) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setModals((current) => current.slice(0, -1));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [modals.length]);
+
   const updatePaths = (entries: Array<[string, unknown]>) => {
     setContent((current) => {
       if (!current) return current;
@@ -902,6 +989,114 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
 
   const update = (path: string, value: unknown) => {
     updatePaths([[path, value]]);
+  };
+
+  const closeModalAt = (depth: number) => {
+    setModals((current) => current.slice(0, depth));
+  };
+
+  const addChapter = () => {
+    if (!content) return;
+    const chapters = (content.chapters as Array<Record<string, any>>) ?? [];
+    const usedIds = new Set(chapters.map((chapter) => String(chapter.id)));
+    let suffix = 1;
+    while (usedIds.has(`chapter-${suffix}`)) suffix += 1;
+    const next = chapters.map((chapter) => ({ ...chapter }));
+    next.push({
+      id: `chapter-${suffix}`,
+      slot: `[CHAPTER_${suffix}]`,
+      navLabel: 'New chapter',
+      displayIndex: 0,
+      scrollVh: 150,
+      layout: 'right',
+      theme: { top: '#2E5244', bottom: '#13251F', accent: '#E5C99B', light: false },
+      eyebrow: 'New chapter',
+      title: 'New chapter',
+      body: 'Add the text for this chapter.',
+      cta: 'Discover more',
+      drawer: {
+        title: 'New chapter',
+        kicker: 'Chapter detail',
+        media: { kind: 'image', src: '' },
+        fact: { label: 'First heading', body: 'Add the first text for the sidebar.' },
+        practice: { label: 'Second heading', body: 'Add the second text for the sidebar.' },
+      },
+    });
+    renumberDisplayIndex(next);
+    update('chapters', next);
+    setModals((current) => [...current, { kind: 'chapter', index: next.length - 1 }]);
+  };
+
+  const removeChapter = (index: number) => {
+    if (!content) return;
+    const chapters = (content.chapters as Array<Record<string, any>>) ?? [];
+    const chapter = chapters[index];
+    if (!chapter) return;
+    if (chapters.filter((entry) => entry.layout !== 'narrative').length <= 1) return;
+    const name = String(chapter.navLabel ?? chapter.title ?? 'this chapter');
+    if (
+      !window.confirm(
+        `Remove the chapter "${name}"? It disappears from the story after you press Save changes.`,
+      )
+    ) {
+      return;
+    }
+    const next = chapters.filter((_, i) => i !== index).map((entry) => ({ ...entry }));
+    renumberDisplayIndex(next);
+    update('chapters', next);
+  };
+
+  const addSkill = () => {
+    if (!content) return;
+    const skills = Array.isArray(content.skills)
+      ? (content.skills as Array<Record<string, any>>)
+      : [];
+    const usedIds = new Set(skills.map((skill) => String(skill.id)));
+    let suffix = 1;
+    while (usedIds.has(`experience-${suffix}`)) suffix += 1;
+    const count = skills.length;
+    const column = count % 5;
+    const row = Math.floor(count / 5) % 3;
+    const next = skills.map((skill) => ({ ...skill }));
+    next.push({
+      id: `experience-${suffix}`,
+      index: count + 1,
+      name: 'New experience',
+      title: 'New experience',
+      position: {
+        x: Number((0.2 + column * 0.15).toFixed(2)),
+        y: Number((0.35 + row * 0.15).toFixed(2)),
+      },
+      swayPhase: Number(((count * 1.3) % 6.3).toFixed(1)),
+      media: { kind: 'image', src: '' },
+      fact: { label: 'The experience', body: 'Add the first text for this experience.' },
+      practice: { label: 'Plan it', body: 'Add the second text for this experience.' },
+    });
+    update('skills', next);
+    setModals((current) => [...current, { kind: 'skill', index: next.length - 1 }]);
+  };
+
+  const removeSkill = (index: number) => {
+    if (!content) return;
+    const skills = Array.isArray(content.skills)
+      ? (content.skills as Array<Record<string, any>>)
+      : [];
+    const skill = skills[index];
+    if (!skill) return;
+    const name = String(skill.name ?? skill.title ?? 'this experience');
+    if (
+      !window.confirm(
+        `Remove the experience "${name}"? It disappears from the Experiences section after you press Save changes.`,
+      )
+    ) {
+      return;
+    }
+    const next = skills.filter((_, i) => i !== index).map((entry) => ({ ...entry }));
+    next.forEach((entry, i) => {
+      entry.index = i + 1;
+    });
+    update('skills', next);
+    setModals((current) => current.filter((entry) => entry.kind !== 'skill'));
   };
 
   const save = async () => {
@@ -1069,6 +1264,110 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
   const renderField = (field: Field) => {
     const value = getValue(content, field.path);
 
+    if (field.kind === 'chapters') {
+      const chapters = (content.chapters as Array<Record<string, any>>) ?? [];
+      const editable = chapters.filter((chapter) => chapter.layout !== 'narrative').length;
+      return (
+        <div className="field item-editor" key={field.path}>
+          <span className="field-label">{field.label}</span>
+          <div className="item-list">
+            {chapters.map((chapter, index) =>
+              chapter.layout === 'narrative' ? null : (
+                <div className="item-row" key={`${String(chapter.id)}-${index}`}>
+                  <span className="item-num">
+                    {String(chapter.displayIndex ?? index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="item-main">
+                    <strong>{String(chapter.navLabel ?? chapter.title ?? 'Chapter')}</strong>
+                    <span>
+                      {chapterSectionLabel(chapter, index)} ·{' '}
+                      {CHAPTER_LAYOUT_LABELS[String(chapter.layout)] ?? String(chapter.layout ?? '')}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() =>
+                      setModals((current) => [...current, { kind: 'chapter', index }])
+                    }
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn ghost item-remove"
+                    disabled={editable <= 1}
+                    title={editable <= 1 ? 'Keep at least one chapter' : undefined}
+                    onClick={() => removeChapter(index)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ),
+            )}
+          </div>
+          <button type="button" className="btn ghost social-add" onClick={addChapter}>
+            + Add chapter
+          </button>
+          {field.hint ? <p className="hint">{field.hint}</p> : null}
+        </div>
+      );
+    }
+
+    if (field.kind === 'skills') {
+      const skills = Array.isArray(content.skills)
+        ? (content.skills as Array<Record<string, any>>)
+        : [];
+      return (
+        <div className="field item-editor" key={field.path}>
+          <span className="field-label">{field.label}</span>
+          {skills.length === 0 ? (
+            <p className="hint social-empty">
+              No experiences yet. Add one to show a pin on the Experiences section.
+            </p>
+          ) : (
+            <div className="item-list">
+              {skills.map((skill, index) => (
+                <div className="item-row" key={`${String(skill.id)}-${index}`}>
+                  <span className="item-num">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="item-main">
+                    <strong>{String(skill.name ?? 'Experience')}</strong>
+                    <span>
+                      {String(skill.title ?? '') !== String(skill.name ?? '')
+                        ? `${String(skill.title ?? '')} · `
+                        : ''}
+                      Pin at {Math.round(Number(skill.position?.x ?? 0) * 100)}% /{' '}
+                      {Math.round(Number(skill.position?.y ?? 0) * 100)}%
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() =>
+                      setModals((current) => [...current, { kind: 'skill', index }])
+                    }
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn ghost item-remove"
+                    onClick={() => removeSkill(index)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <button type="button" className="btn ghost social-add" onClick={addSkill}>
+            + Add experience
+          </button>
+          {field.hint ? <p className="hint">{field.hint}</p> : null}
+        </div>
+      );
+    }
+
     if (field.kind === 'socials') {
       const rawSocials = getValue(content, field.path);
       const socials: SocialLink[] = Array.isArray(rawSocials)
@@ -1189,6 +1488,67 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
       </label>
     );
   };
+
+  const renderModals = () =>
+    modals.map((entry, depth) => {
+      const onClose = () => closeModalAt(depth);
+
+      if (entry.kind === 'chapter') {
+        const chapters = (content.chapters as Array<Record<string, any>>) ?? [];
+        const chapter = chapters[entry.index];
+        if (!chapter) return null;
+        const name = String(chapter.navLabel ?? chapter.title ?? 'Chapter');
+        return (
+          <AdminModal
+            key={`chapter-${depth}-${String(chapter.id)}`}
+            kicker={chapterSectionLabel(chapter, entry.index)}
+            title={`Edit chapter — ${name}`}
+            note={
+              chapter.layout === 'capabilities'
+                ? 'This chapter holds the experience pins. Press Edit on an experience to change it, or add a new one at the bottom.'
+                : 'Change the text for this chapter and the left sidebar that opens from its button.'
+            }
+            onClose={onClose}
+          >
+            <div className="fields modal-fields">{chapterFields(content, entry.index).map(renderField)}</div>
+          </AdminModal>
+        );
+      }
+
+      const skills = Array.isArray(content.skills)
+        ? (content.skills as Array<Record<string, any>>)
+        : [];
+      const index = entry.index;
+      const skill = skills[index];
+      if (!skill) return null;
+      const fields: Field[] = [
+        text(`skills.${index}.name`, 'Pin label', 'Shown next to the pin when a visitor hovers it.'),
+        text(`skills.${index}.title`, 'Sidebar — title'),
+        media(
+          `skills.${index}.media.src`,
+          `skills.${index}.media.kind`,
+          'Sidebar — image or video',
+          drawerMediaHint,
+        ),
+        numberField(`skills.${index}.position.x`, 'Pin x (0–1)', '0.01', '0 is the left edge, 1 is the right edge.'),
+        numberField(`skills.${index}.position.y`, 'Pin y (0–1)', '0.01', '0 is the top edge, 1 is the bottom edge.'),
+        text(`skills.${index}.fact.label`, 'Sidebar — first heading'),
+        area(`skills.${index}.fact.body`, 'Sidebar — first text', paragraphHint),
+        text(`skills.${index}.practice.label`, 'Sidebar — second heading'),
+        area(`skills.${index}.practice.body`, 'Sidebar — second text', paragraphHint),
+      ];
+      return (
+        <AdminModal
+          key={`skill-${depth}-${String(skill.id)}`}
+          kicker={`Experience ${index + 1}`}
+          title={`Edit experience — ${String(skill.name ?? 'Experience')}`}
+          note="This pin sits on the Experiences section and opens a left sidebar."
+          onClose={onClose}
+        >
+          <div className="fields modal-fields">{fields.map(renderField)}</div>
+        </AdminModal>
+      );
+    });
 
   return (
     <div className="admin">
@@ -1324,7 +1684,9 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
                   {group.note ?? 'Thoughtfully update the details shown across your experience.'}
                 </p>
               </div>
-              <span className="section-count">{group.fields.length} FIELDS</span>
+              <span className="section-count">
+                {group.fields.length} {group.fields.some((field) => field.kind === 'chapters') ? 'LIST' : 'FIELDS'}
+              </span>
             </div>
             <div className="fields">{group.fields.map(renderField)}</div>
             <div className="form-footer">
@@ -1349,6 +1711,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
           </footer>
         </main>
       </div>
+      {renderModals()}
     </div>
   );
 }

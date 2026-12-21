@@ -13,6 +13,7 @@ import { RevealText } from './RevealText';
 interface FinalSectionProps {
   onOpenDrawer: (content: DrawerContent) => void;
   onInquiry: () => void;
+  onOpenCookieSettings: () => void;
 }
 
 const ArrowUpRight = () => (
@@ -21,7 +22,11 @@ const ArrowUpRight = () => (
   </svg>
 );
 
-export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
+export function FinalSection({
+  onOpenDrawer,
+  onInquiry,
+  onOpenCookieSettings,
+}: FinalSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [inView, setInView] = useState(false);
   const socials = footer.socials ?? [];
@@ -128,6 +133,28 @@ export function FinalSection({ onOpenDrawer, onInquiry }: FinalSectionProps) {
             ))}
           </div>
         ) : null}
+
+        <nav
+          aria-label="Legal and cookie settings"
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-[#E5C99B]/10 py-4 font-mono text-[9px] uppercase tracking-[0.16em] text-[#F5F3EE]/45 sm:gap-x-5"
+        >
+          <a href="/legal.html#privacy" className="transition-colors hover:text-[#E5C99B]">
+            Privacy
+          </a>
+          <a href="/legal.html#cookies" className="transition-colors hover:text-[#E5C99B]">
+            Cookies
+          </a>
+          <button
+            type="button"
+            onClick={onOpenCookieSettings}
+            className="uppercase tracking-[0.16em] transition-colors hover:text-[#E5C99B]"
+          >
+            Cookie settings
+          </button>
+          <a href="/legal.html#terms" className="transition-colors hover:text-[#E5C99B]">
+            Terms
+          </a>
+        </nav>
 
         <p className="relative pb-2 text-center font-mono text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE]/25 sm:pb-4">
           {fillCopy(footer.copyright)}

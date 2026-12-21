@@ -1,0 +1,445 @@
+:root {
+  color-scheme: dark;
+  --ink: #0c1713;
+  --moss: #1b362d;
+  --panel: #10201a;
+  --brass: #c8a26a;
+  --champagne: #e5c99b;
+  --mist: #f5f3ee;
+  --line: rgba(229, 201, 155, 0.18);
+  --muted: rgba(245, 243, 238, 0.68);
+  --faint: rgba(245, 243, 238, 0.45);
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  background: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(60rem 30rem at 88% -8%, rgba(200, 162, 106, 0.12), transparent 65%),
+    radial-gradient(45rem 30rem at 0% 30%, rgba(46, 82, 68, 0.28), transparent 70%),
+    var(--ink);
+  color: var(--mist);
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(200, 162, 106, 0.35);
+  color: #fff;
+}
+
+a {
+  color: var(--champagne);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 10;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  background: var(--champagne);
+  color: var(--ink);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.site-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1.25rem, 5vw, 2.5rem);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--champagne);
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-size: 1.55rem;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: #fff;
+}
+
+.back-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--mist);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.back-link:hover {
+  border-color: var(--brass);
+  background: rgba(229, 201, 155, 0.08);
+  color: var(--champagne);
+}
+
+.legal-main {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: clamp(2.25rem, 7vw, 5rem) clamp(1.25rem, 5vw, 2.5rem) 4rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--brass);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 1rem 0 0;
+  max-width: 16ch;
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.5rem, 7vw, 4.6rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 58ch;
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.1rem);
+  line-height: 1.7;
+}
+
+.updated {
+  margin: 1rem 0 0;
+  color: var(--faint);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 2rem 0 0;
+  padding: 0 0 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--mist);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.toc a:hover {
+  border-color: var(--brass);
+  color: var(--champagne);
+}
+
+.legal-main section {
+  padding: 2.75rem 0 0.5rem;
+  scroll-margin-top: 4rem;
+}
+
+.legal-main section + section {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+h2 {
+  margin: 0 0 1.1rem;
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+h3 {
+  margin: 1.75rem 0 0.4rem;
+  color: var(--champagne);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+p {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+}
+
+strong {
+  color: var(--mist);
+  font-weight: 600;
+}
+
+ul {
+  margin: 0.8rem 0 0;
+  padding-left: 1.15rem;
+  color: var(--muted);
+}
+
+li {
+  margin-top: 0.45rem;
+  padding-left: 0.2rem;
+}
+
+li::marker {
+  color: var(--brass);
+}
+
+code {
+  padding: 0.12rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(229, 201, 155, 0.08);
+  color: var(--champagne);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.82em;
+  overflow-wrap: anywhere;
+}
+
+.table-wrap {
+  margin-top: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(16, 32, 26, 0.72);
+}
+
+table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+td code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+th,
+td {
+  padding: 0.85rem 1rem;
+  vertical-align: top;
+}
+
+th {
+  color: var(--brass);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+td {
+  color: var(--muted);
+}
+
+tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1.25rem, 5vw, 2.5rem) 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.site-foot p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.site-foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+
+.site-foot a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-foot a:hover {
+  color: var(--champagne);
+}
+
+/* 404 page */
+.not-found-body {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 2rem 1.25rem;
+  background:
+    radial-gradient(50rem 30rem at 50% 0%, rgba(46, 82, 68, 0.45), transparent 70%),
+    var(--ink);
+}
+
+.not-found {
+  width: min(100%, 640px);
+  text-align: center;
+}
+
+.not-found-mark {
+  color: var(--brass);
+  opacity: 0.8;
+}
+
+.not-found h1 {
+  max-width: 15ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.not-found .lede {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 1.5rem;
+  margin-top: 2rem;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.6rem;
+  border-radius: 999px;
+  background: var(--champagne);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 180ms ease;
+}
+
+.button:hover {
+  background: var(--brass);
+  color: var(--ink);
+}
+
+.text-link {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 560px) {
+  .site-head {
+    padding-top: 1.15rem;
+    padding-bottom: 1.15rem;
+  }
+
+  .back-link {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .site-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

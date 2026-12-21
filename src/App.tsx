@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { stay, type DrawerContent } from './config/experienceConfig';
 import { setEntered as setEnteredState, setSoundOn } from './lib/scroll';
+import { CookieConsent } from './components/CookieConsent';
 import { DetailDrawer } from './components/DetailDrawer';
 import { FilmSection } from './components/FilmSection';
 import { FinalSection } from './components/FinalSection';
@@ -22,6 +23,7 @@ export default function App() {
   const [sound, setSound] = useState(false);
   const [drawer, setDrawer] = useState<DrawerContent | null>(null);
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -62,13 +64,20 @@ export default function App() {
 
       <ExperienceCanvas />
 
-      <ScrollManager running={entered} paused={Boolean(drawer) || inquiryOpen} />
+      <ScrollManager
+        running={entered}
+        paused={Boolean(drawer) || inquiryOpen || cookieSettingsOpen}
+      />
 
       <main id="main" className="relative z-10">
         <PinnedChapters onOpenDrawer={setDrawer} />
         {stay.enableCalculator ? <StayEstimator /> : null}
         <FilmSection />
-        <FinalSection onOpenDrawer={setDrawer} onInquiry={() => setInquiryOpen(true)} />
+        <FinalSection
+          onOpenDrawer={setDrawer}
+          onInquiry={() => setInquiryOpen(true)}
+          onOpenCookieSettings={() => setCookieSettingsOpen(true)}
+        />
       </main>
 
       <Hud
@@ -80,6 +89,12 @@ export default function App() {
       <DetailDrawer content={drawer} onClose={() => setDrawer(null)} />
 
       <InquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
+
+      <CookieConsent
+        active={entered}
+        settingsOpen={cookieSettingsOpen}
+        onCloseSettings={() => setCookieSettingsOpen(false)}
+      />
 
       <Preloader onEnter={handleEnter} />
     </div>

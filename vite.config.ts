@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -14,6 +14,17 @@ import {
   mediaFormatFromExtension,
   sanitizeUploadName,
 } from './server/media';
+import {
+  buildAdminHead,
+  buildIndexHead,
+  buildLegalHead,
+  buildNotFoundHead,
+  buildRobotsTxt,
+  buildSecurityTxt,
+  buildSitemapXml,
+  normalizeSiteUrl,
+  type SeoContent,
+} from './server/seo';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const contentPath = path.join(projectRoot, 'src', 'config', 'content.json');
@@ -56,9 +67,13 @@ function readBody(req: IncomingMessage, limit: number): Promise<string> {
 
 function sendJson(res: ServerResponse, status: number, data: unknown): void {
   res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   res.end(JSON.stringify(data));
 }
 
@@ -222,6 +237,72 @@ function siteVersion(): Plugin {
   };
 }
 
+function readSeoContent(): SeoContent {
+  try {
+    return JSON.parse(fs.readFileSync(contentPath, 'utf8')) as SeoContent;
+  } catch {
+    return {};
+  }
+}
+
+/** Latest content or legal page edit date, used as the sitemap lastmod value. */
+function sitemapLastmod(): string {
+  try {
+    const contentTime = fs.statSync(contentPath).mtimeMs;
+    const legalTime = fs.statSync(path.join(projectRoot, 'legal.html')).mtimeMs;
+    return new Date(Math.max(contentTime, legalTime)).toISOString().slice(0, 10);
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+/**
+ * Builds the SEO head for each HTML entry and emits crawler/security files at
+ * build time. The site URL comes from VITE_SITE_URL so canonical links, social
+ * cards, sitemap and security.txt always share one origin.
+ */
+function siteSeo(siteUrl: string): Plugin {
+  let isBuild = false;
+
+  return {
+    name: 'mpho-site-seo',
+    configResolved(config) {
+      isBuild = config.command === 'build';
+    },
+    transformIndexHtml(html, ctx) {
+      if (!html.includes('<!-- seo-head -->')) return html;
+      const file = path.basename(ctx.filename || ctx.path || '');
+      let head: string;
+      if (file === 'index.html') {
+        head = buildIndexHead(readSeoContent(), siteUrl, isBuild);
+      } else if (file === 'legal.html') {
+        head = buildLegalHead(siteUrl, isBuild);
+      } else if (file === '404.html') {
+        head = buildNotFoundHead(isBuild);
+      } else if (file === 'admin.html') {
+        head = buildAdminHead(siteUrl, isBuild);
+      } else {
+        return html;
+      }
+      return html.replace('<!-- seo-head -->', head);
+    },
+    generateBundle() {
+      const lastmod = sitemapLastmod();
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: buildRobotsTxt(siteUrl) });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: buildSitemapXml(siteUrl, lastmod),
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: '.well-known/security.txt',
+        source: buildSecurityTxt(siteUrl),
+      });
+    },
+  };
+}
+
 /** Dev-only endpoints so the /admin panel can read and write project files. */
 function contentPanel(): Plugin {
   return {
@@ -304,21 +385,29 @@ function contentPanel(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), contentPanel(), siteVersion()],
-  define: {
-    __SITE_VERSION__: JSON.stringify(contentVersion()),
-  },
-  build: {
-    rollupOptions: {
-      input: {
-        main: path.resolve(projectRoot, 'index.html'),
-        admin: path.resolve(projectRoot, 'admin.html'),
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, projectRoot, '');
+  const siteUrl = normalizeSiteUrl(env.VITE_SITE_URL || process.env.VITE_SITE_URL);
+
+  return {
+    plugins: [react(), contentPanel(), siteVersion(), siteSeo(siteUrl)],
+    define: {
+      __SITE_VERSION__: JSON.stringify(contentVersion()),
+    },
+    build: {
+      sourcemap: false,
+      rollupOptions: {
+        input: {
+          main: path.resolve(projectRoot, 'index.html'),
+          admin: path.resolve(projectRoot, 'admin.html'),
+          legal: path.resolve(projectRoot, 'legal.html'),
+          notFound: path.resolve(projectRoot, '404.html'),
+        },
       },
     },
-  },
-  server: {
-    host: '127.0.0.1',
-    port: 5173,
-  },
+    server: {
+      host: '127.0.0.1',
+      port: 5173,
+    },
+  };
 });
