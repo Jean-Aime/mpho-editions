@@ -5,7 +5,7 @@ import {
   type CookieConsentChoice,
 } from '../lib/consent';
 import { useFocusTrap } from '../lib/useFocusTrap';
-import { BrandMark } from './BrandMarks';
+import { BrandLogo } from './BrandMarks';
 
 interface CookieConsentProps {
   /** The notice waits until the visitor has entered the experience. */
@@ -68,8 +68,8 @@ export function CookieConsent({
           className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)_+_0.75rem))] left-1/2 z-[75] w-[min(440px,calc(100vw_-_2rem))] -translate-x-1/2 animate-[modalIn_420ms_cubic-bezier(0.22,1,0.36,1)_both] rounded-2xl border border-[#E5C99B]/20 bg-[#0F1E19]/95 p-5 text-[#F5F3EE] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-6"
         >
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 shrink-0 text-[#E5C99B]/80" aria-hidden="true">
-              <BrandMark size={20} />
+            <span className="mt-1 shrink-0">
+              <BrandLogo tone="on-dark" className="h-7 w-[96px]" />
             </span>
             <div className="min-w-0">
               <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-[#E5C99B]/75">
@@ -79,7 +79,7 @@ export function CookieConsent({
                 We use one essential cookie to remember your choice. Optional analytics stay off
                 unless you accept.{' '}
                 <a
-                  href="/legal.html#cookies"
+                  href="/legal#cookies"
                   className="text-[#E5C99B] underline underline-offset-2 transition-colors hover:text-white"
                 >
                   Cookie policy
@@ -117,6 +117,7 @@ export function CookieConsent({
             >
               <header className="flex items-start justify-between gap-4">
                 <div>
+                  <BrandLogo tone="on-dark" className="mb-3 h-7 w-[104px]" />
                   <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-[#C8A26A]">
                     Cookies &amp; privacy
                   </p>
@@ -183,7 +184,7 @@ export function CookieConsent({
 
               <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <a
-                  href="/legal.html#cookies"
+                  href="/legal#cookies"
                   className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#E5C99B]/80 underline underline-offset-2 transition-colors hover:text-[#E5C99B]"
                 >
                   Cookie policy

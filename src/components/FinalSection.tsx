@@ -7,7 +7,7 @@ import {
   type DrawerContent,
 } from '../config/experienceConfig';
 import { setZone } from '../lib/scroll';
-import { BrandMark } from './BrandMarks';
+import { BrandLogo } from './BrandMarks';
 import { RevealText } from './RevealText';
 
 interface FinalSectionProps {
@@ -70,8 +70,9 @@ export function FinalSection({
       </div>
 
       <div className="relative mx-auto flex max-w-[900px] flex-col items-center pb-6 pt-6 text-center sm:pb-24 sm:pt-10">
-        <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-[#E5C99B]/70">
-          <BrandMark size={14} />
+        <span className="inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.3em] text-[#E5C99B]/70">
+          <BrandLogo tone="on-dark" className="h-5 w-[72px]" />
+          <span className="h-3 w-px bg-[#E5C99B]/30" aria-hidden="true" />
           Reservations
         </span>
 
@@ -138,10 +139,10 @@ export function FinalSection({
           aria-label="Legal and cookie settings"
           className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-[#E5C99B]/10 py-4 font-mono text-[9px] uppercase tracking-[0.16em] text-[#F5F3EE]/45 sm:gap-x-5"
         >
-          <a href="/legal.html#privacy" className="transition-colors hover:text-[#E5C99B]">
+          <a href="/legal#privacy" className="transition-colors hover:text-[#E5C99B]">
             Privacy
           </a>
-          <a href="/legal.html#cookies" className="transition-colors hover:text-[#E5C99B]">
+          <a href="/legal#cookies" className="transition-colors hover:text-[#E5C99B]">
             Cookies
           </a>
           <button
@@ -151,8 +152,11 @@ export function FinalSection({
           >
             Cookie settings
           </button>
-          <a href="/legal.html#terms" className="transition-colors hover:text-[#E5C99B]">
+          <a href="/legal#terms" className="transition-colors hover:text-[#E5C99B]">
             Terms
+          </a>
+          <a href="/legal#security" className="transition-colors hover:text-[#E5C99B]">
+            Security
           </a>
         </nav>
 

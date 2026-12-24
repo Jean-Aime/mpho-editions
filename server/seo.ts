@@ -262,26 +262,6 @@ export function buildIndexHead(
   return tags.join('\n    ');
 }
 
-/** Head for the legal page. Uses the public CSP without extra inline scripts. */
-export function buildLegalHead(siteUrl: string, includeCsp: boolean): string {
-  const title = 'Privacy, cookies and terms — Mpho Editions';
-  const description =
-    'How Mpho Editions handles privacy, cookies and website terms, and how to report a security concern.';
-  const canonical = `${siteUrl}/legal.html`;
-  const imageUrl = `${siteUrl}${OG_IMAGE_PATH}`;
-  const tags = [
-    `<title>${escapeHtml(title)}</title>`,
-    `<meta name="description" content="${escapeHtml(description)}" />`,
-    '<meta name="robots" content="index, follow" />',
-    `<meta name="theme-color" content="${THEME_COLOR}" />`,
-    `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
-    iconTags(),
-    socialTags({ title, description, url: canonical, imageUrl, imageAlt: OG_IMAGE_ALT }),
-  ];
-  if (includeCsp) tags.unshift(cspMetaTag(buildPublicCsp()));
-  return tags.join('\n    ');
-}
-
 export function buildAdminCsp(siteUrl: string): string {
   let host = '';
   try {
@@ -337,18 +317,6 @@ export function buildAdminHead(siteUrl: string, includeCsp: boolean): string {
   return includeCsp ? cspMetaTag(buildAdminCsp(siteUrl)) : '';
 }
 
-/** Head for the custom 404 page. It must not be indexed. */
-export function buildNotFoundHead(includeCsp: boolean): string {
-  const tags = [
-    '<title>Page not found — Mpho Editions</title>',
-    '<meta name="robots" content="noindex, follow" />',
-    `<meta name="theme-color" content="${THEME_COLOR}" />`,
-    iconTags(),
-  ];
-  if (includeCsp) tags.unshift(cspMetaTag(buildPublicCsp()));
-  return tags.join('\n    ');
-}
-
 export function buildRobotsTxt(siteUrl: string): string {
   const aiCrawlers = [
     'GPTBot',
@@ -381,7 +349,7 @@ export function buildSitemapXml(siteUrl: string, lastmod: string): string {
     '    <priority>1.0</priority>',
     '  </url>',
     '  <url>',
-    `    <loc>${escapeXml(`${siteUrl}/legal.html`)}</loc>`,
+    `    <loc>${escapeXml(`${siteUrl}/legal`)}</loc>`,
     `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
     '    <changefreq>yearly</changefreq>',
     '    <priority>0.3</priority>',
@@ -394,11 +362,11 @@ export function buildSitemapXml(siteUrl: string, lastmod: string): string {
 export function buildSecurityTxt(siteUrl: string, now = new Date()): string {
   const expires = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000).toISOString();
   return [
-    `Contact: ${siteUrl}/legal.html#security`,
+    `Contact: ${siteUrl}/legal#security`,
     `Expires: ${expires}`,
     'Preferred-Languages: en',
     `Canonical: ${siteUrl}/.well-known/security.txt`,
-    `Policy: ${siteUrl}/legal.html#security`,
+    `Policy: ${siteUrl}/legal#security`,
     '',
   ].join('\n');
 }

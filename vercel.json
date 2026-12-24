@@ -86,10 +86,25 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/legal.html",
+      "destination": "/legal",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/admin",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/legal",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

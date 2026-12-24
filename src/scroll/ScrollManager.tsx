@@ -21,6 +21,41 @@ export function scrollToTop(): void {
   window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 }
 
+function clampScroll(top: number): number {
+  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  return Math.min(max, Math.max(0, top));
+}
+
+/** Move to a page scroll position. Drag updates pass immediate = true. */
+export function scrollToY(top: number, immediate = false): void {
+  const target = Math.round(clampScroll(top));
+  const lenis = activeLenis;
+  const reduce = immediate || prefersReducedMotion();
+  if (lenis && !lenis.isStopped) {
+    lenis.scrollTo(target, reduce ? { immediate: true } : { duration: 0.7, easing: easeInOutCubic });
+    return;
+  }
+  window.scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
+}
+
+/** Move one chapter heading, or one screen outside the story. */
+export function scrollByStep(direction: 1 | -1): void {
+  if (document.fullscreenElement) return;
+  const geometry = stepGeometry();
+  const y = window.scrollY;
+  const anchor = geometry ? findAnchor(geometry, y, direction) : null;
+  const target = anchor ?? Math.round(clampScroll(y + direction * window.innerHeight * 0.85));
+  if (Math.abs(target - y) < 2) return;
+
+  const lenis = activeLenis;
+  if (lenis && !lenis.isStopped) {
+    if (prefersReducedMotion()) lenis.scrollTo(target, { immediate: true });
+    else lenis.scrollTo(target, { duration: 0.85, easing: easeInOutCubic });
+    return;
+  }
+  window.scrollTo({ top: target, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
+
 interface ScrollManagerProps {
   /** entry flow completed — Lenis starts */
   running: boolean;

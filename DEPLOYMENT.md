@@ -69,9 +69,9 @@ The public pages get a strict Content Security Policy (CSP) in a meta tag during
 
 `vercel.json` adds HTTP security headers to every response: HTTPS enforcement (HSTS), clickjacking protection (`frame-ancestors 'none'` and `X-Frame-Options: DENY`), MIME sniffing protection, a strict referrer policy, locked browser permissions and `Cross-Origin-Resource-Policy: same-origin`. The last header stops other websites from hotlinking or embedding files served from this domain in a browser. Files uploaded to Vercel Blob use the Blob domain and its own headers.
 
-The public site sets one essential first-party cookie, `mpho_cookie_consent`, for 180 days after the visitor chooses in the cookie notice. It stores only the analytics choice. No analytics tool is connected. If you add one later, check `hasAnalyticsConsent()` from `src/lib/consent.ts` before loading it, and update `legal.html` with the tool and cookie details.
+The public site sets one essential first-party cookie, `mpho_cookie_consent`, for 180 days after the visitor chooses in the cookie notice. It stores only the analytics choice. No analytics tool is connected. If you add one later, check `hasAnalyticsConsent()` from `src/lib/consent.ts` before loading it, and update `src/legal/LegalPage.tsx` with the tool and cookie details.
 
-The legal page (`/legal.html`) covers privacy, cookies, terms of use and security reports. Review it with your legal adviser before launch, and replace the generic contact route if you add a dedicated email address. The custom 404 page is `404.html`.
+The legal page (`/legal`) and custom 404 page are React pages from `src/legal/LegalPage.tsx` and `src/legal/NotFoundPage.tsx`, routed through the main app in `src/main.tsx`. Only the main Vite app shell is used; there are no separate legal or 404 HTML entry pages. Review the legal text with your legal adviser before launch, and replace the generic contact route if you add a dedicated email address.
 
 No public website can be made impossible to clone: visitors can always view and download files that their browser receives. The headers, CSP, admin sign-in controls and legal terms raise the cost of copying and block common abuse such as framing the site or hotlinking its media. They do not replace copyright law or, for stronger protection, a membership wall or server-side watermarking.
 

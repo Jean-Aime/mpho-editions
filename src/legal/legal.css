@@ -89,17 +89,18 @@ a:hover {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  color: var(--champagne);
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  font-size: 1.55rem;
-  letter-spacing: 0.01em;
-  line-height: 1;
+  line-height: 0;
   text-decoration: none;
 }
 
-.brand:hover {
-  color: #fff;
+.brand-logo {
+  display: block;
+  width: 132px;
+  height: 40px;
+}
+
+.brand:hover .brand-logo {
+  opacity: 0.8;
 }
 
 .back-link {
@@ -360,9 +361,23 @@ tbody tr {
   text-align: center;
 }
 
-.not-found-mark {
-  color: var(--brass);
-  opacity: 0.8;
+.not-found-brand {
+  display: inline-flex;
+  justify-content: center;
+  margin-bottom: 1.75rem;
+  text-decoration: none;
+}
+
+.not-found-logo {
+  display: block;
+  width: 168px;
+  height: 51px;
+  opacity: 0.9;
+  transition: opacity 180ms ease;
+}
+
+.not-found-brand:hover .not-found-logo {
+  opacity: 1;
 }
 
 .not-found h1 {
@@ -416,6 +431,16 @@ tbody tr {
 }
 
 @media (max-width: 560px) {
+  .brand-logo {
+    width: 116px;
+    height: 35px;
+  }
+
+  .not-found-logo {
+    width: 148px;
+    height: 45px;
+  }
+
   .site-head {
     padding-top: 1.15rem;
     padding-bottom: 1.15rem;

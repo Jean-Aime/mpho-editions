@@ -1,11 +1,22 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
+const LegalRoute = lazy(() => import('./legal/LegalRoute'));
+const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+const isLegalPage = pathname === '/legal';
+const isHomePage = pathname === '/';
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    {isHomePage ? (
+      <App />
+    ) : (
+      <Suspense fallback={null}>
+        <LegalRoute notFound={!isLegalPage} />
+      </Suspense>
+    )}
   </React.StrictMode>,
 );
 

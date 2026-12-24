@@ -9,6 +9,7 @@ import { Hud } from './components/Hud';
 import { InquiryModal } from './components/InquiryModal';
 import { PinnedChapters } from './components/PinnedChapters';
 import { Preloader } from './components/Preloader';
+import { ScrollRail } from './components/ScrollRail';
 import { StayEstimator } from './components/StayEstimator';
 import { ScrollManager } from './scroll/ScrollManager';
 import { ExperienceCanvas } from './three/ExperienceCanvas';
@@ -66,6 +67,11 @@ export default function App() {
 
       <ScrollManager
         running={entered}
+        paused={Boolean(drawer) || inquiryOpen || cookieSettingsOpen}
+      />
+
+      <ScrollRail
+        visible={entered}
         paused={Boolean(drawer) || inquiryOpen || cookieSettingsOpen}
       />
 

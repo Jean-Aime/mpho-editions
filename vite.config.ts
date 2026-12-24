@@ -17,8 +17,6 @@ import {
 import {
   buildAdminHead,
   buildIndexHead,
-  buildLegalHead,
-  buildNotFoundHead,
   buildRobotsTxt,
   buildSecurityTxt,
   buildSitemapXml,
@@ -249,7 +247,10 @@ function readSeoContent(): SeoContent {
 function sitemapLastmod(): string {
   try {
     const contentTime = fs.statSync(contentPath).mtimeMs;
-    const legalTime = fs.statSync(path.join(projectRoot, 'legal.html')).mtimeMs;
+    const legalFiles = ['LegalPage.tsx', 'legal.css'].map((file) =>
+      path.join(projectRoot, 'src', 'legal', file),
+    );
+    const legalTime = Math.max(...legalFiles.map((file) => fs.statSync(file).mtimeMs));
     return new Date(Math.max(contentTime, legalTime)).toISOString().slice(0, 10);
   } catch {
     return new Date().toISOString().slice(0, 10);
@@ -269,16 +270,23 @@ function siteSeo(siteUrl: string): Plugin {
     configResolved(config) {
       isBuild = config.command === 'build';
     },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url === '/admin' || req.url === '/admin/') {
+          res.statusCode = 302;
+          res.setHeader('Location', '/admin.html');
+          res.end();
+          return;
+        }
+        next();
+      });
+    },
     transformIndexHtml(html, ctx) {
       if (!html.includes('<!-- seo-head -->')) return html;
       const file = path.basename(ctx.filename || ctx.path || '');
       let head: string;
       if (file === 'index.html') {
         head = buildIndexHead(readSeoContent(), siteUrl, isBuild);
-      } else if (file === 'legal.html') {
-        head = buildLegalHead(siteUrl, isBuild);
-      } else if (file === '404.html') {
-        head = buildNotFoundHead(isBuild);
       } else if (file === 'admin.html') {
         head = buildAdminHead(siteUrl, isBuild);
       } else {
@@ -400,8 +408,6 @@ export default defineConfig(({ mode }) => {
         input: {
           main: path.resolve(projectRoot, 'index.html'),
           admin: path.resolve(projectRoot, 'admin.html'),
-          legal: path.resolve(projectRoot, 'legal.html'),
-          notFound: path.resolve(projectRoot, '404.html'),
         },
       },
     },
