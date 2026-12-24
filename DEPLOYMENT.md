@@ -29,7 +29,7 @@ In the Vercel project settings, add these values for **Production**:
 
 | Variable | Value |
 | --- | --- |
-| `VITE_SITE_URL` | Public site address, for example `https://mphoeditions.com` (no trailing slash). Used for canonical links, social cards, sitemap, robots.txt and security.txt |
+| `VITE_SITE_URL` | Public site address, for example `https://www.mpho-editions.com` (no trailing slash). Use the exact address visitors open. Used for canonical links, social cards, sitemap, robots.txt and security.txt |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Clerk publishable key (`pk_live_...` for production) |
 | `VITE_ADMIN_EMAILS` | Approved administrator email address(es), comma-separated |
 | `CLERK_SECRET_KEY` | Clerk secret key; server-side only |
@@ -65,7 +65,7 @@ Add the domain in Vercel's **Settings → Domains**, then copy the DNS records V
 
 Social preview image: `public/images/og-image.jpg` (1200 × 630). App icons and the manifest live in `public/`. Replace the preview image and icons in place if the brand changes.
 
-The public pages get a strict Content Security Policy (CSP) in a meta tag during the production build. The admin panel gets a separate policy that allows Clerk sign-in and Vercel Blob uploads. The policy allows Clerk's hosted domains and `clerk.<site host>` (for example `clerk.mphoeditions.com`). If your Clerk Frontend API uses a different custom hostname, add it to `buildAdminCsp` in `server/seo.ts`, then rebuild and redeploy. The panel sign-in will fail if Clerk is blocked by the policy.
+The public pages get a strict Content Security Policy (CSP) in a meta tag during the production build. The admin panel gets a separate policy that allows Clerk sign-in and Vercel Blob uploads. The policy allows Clerk's hosted domains, the Clerk Frontend API host read from `VITE_CLERK_PUBLISHABLE_KEY` (for example `clerk.mpho-editions.com`), and `clerk.<site host>`. If your Clerk Frontend API uses a different custom hostname, set the publishable key for the build or add the host to `buildAdminCsp` in `server/seo.ts`, then rebuild and redeploy. The panel sign-in will fail if Clerk is blocked by the policy.
 
 `vercel.json` adds HTTP security headers to every response: HTTPS enforcement (HSTS), clickjacking protection (`frame-ancestors 'none'` and `X-Frame-Options: DENY`), MIME sniffing protection, a strict referrer policy, locked browser permissions and `Cross-Origin-Resource-Policy: same-origin`. The last header stops other websites from hotlinking or embedding files served from this domain in a browser. Files uploaded to Vercel Blob use the Blob domain and its own headers.
 

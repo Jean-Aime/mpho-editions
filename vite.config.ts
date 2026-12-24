@@ -262,7 +262,7 @@ function sitemapLastmod(): string {
  * build time. The site URL comes from VITE_SITE_URL so canonical links, social
  * cards, sitemap and security.txt always share one origin.
  */
-function siteSeo(siteUrl: string): Plugin {
+function siteSeo(siteUrl: string, clerkPublishableKey?: string): Plugin {
   let isBuild = false;
 
   return {
@@ -288,7 +288,7 @@ function siteSeo(siteUrl: string): Plugin {
       if (file === 'index.html') {
         head = buildIndexHead(readSeoContent(), siteUrl, isBuild);
       } else if (file === 'admin.html') {
-        head = buildAdminHead(siteUrl, isBuild);
+        head = buildAdminHead(siteUrl, isBuild, clerkPublishableKey);
       } else {
         return html;
       }
@@ -396,9 +396,11 @@ function contentPanel(): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, projectRoot, '');
   const siteUrl = normalizeSiteUrl(env.VITE_SITE_URL || process.env.VITE_SITE_URL);
+  const clerkPublishableKey =
+    env.VITE_CLERK_PUBLISHABLE_KEY || process.env.VITE_CLERK_PUBLISHABLE_KEY;
 
   return {
-    plugins: [react(), contentPanel(), siteVersion(), siteSeo(siteUrl)],
+    plugins: [react(), contentPanel(), siteVersion(), siteSeo(siteUrl, clerkPublishableKey)],
     define: {
       __SITE_VERSION__: JSON.stringify(contentVersion()),
     },

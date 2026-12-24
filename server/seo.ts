@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 
-export const FALLBACK_SITE_URL = 'https://mphoeditions.com';
+export const FALLBACK_SITE_URL = 'https://www.mpho-editions.com';
 
 const SITE_NAME = 'Mpho Editions';
 const SITE_TITLE = 'Mpho Editions — Sanctuaries in Kinigi, Rwanda';
@@ -262,7 +262,36 @@ export function buildIndexHead(
   return tags.join('\n    ');
 }
 
-export function buildAdminCsp(siteUrl: string): string {
+/**
+ * Reads the Clerk Frontend API host from a publishable key.
+ * Publishable keys look like pk_live_<base64("clerk.example.com$")>.
+ */
+export function clerkFapiHostFromKey(publishableKey: string | undefined): string {
+  const raw = publishableKey?.trim();
+  if (!raw) return '';
+  const match = /^pk_(?:live|test)_([A-Za-z0-9+/=_-]+)$/.exec(raw);
+  const payload = match?.[1];
+  if (!payload) return '';
+  try {
+    const decoded = Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64')
+      .toString('utf8')
+      .replace(/\$$/, '')
+      .trim()
+      .toLowerCase();
+    if (/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(decoded)) {
+      return decoded;
+    }
+  } catch {
+    // fall through to the site-based hosts
+  }
+  return '';
+}
+
+function clerkHostsFor(domain: string): string[] {
+  return [`https://clerk.${domain}`, `https://*.clerk.${domain}`];
+}
+
+export function buildAdminCsp(siteUrl: string, publishableKey?: string): string {
   let host = '';
   try {
     host = new URL(siteUrl).hostname;
@@ -270,12 +299,21 @@ export function buildAdminCsp(siteUrl: string): string {
     host = '';
   }
   const bareHost = host.replace(/^www\./, '');
+  const siteDomain = bareHost || host;
+  const fapiHost = clerkFapiHostFromKey(publishableKey);
+  const fapiHosts = fapiHost
+    ? [
+        `https://${fapiHost}`,
+        ...(fapiHost.startsWith('clerk.')
+          ? clerkHostsFor(fapiHost.slice('clerk.'.length))
+          : [`https://*.${fapiHost}`]),
+      ]
+    : [];
   const clerkHosts = Array.from(
-    new Set(
-      [host, bareHost]
-        .filter(Boolean)
-        .flatMap((name) => [`https://clerk.${name}`, `https://*.clerk.${name}`]),
-    ),
+    new Set([
+      ...(siteDomain ? clerkHostsFor(siteDomain) : []),
+      ...fapiHosts,
+    ]),
   );
   const clerkScriptSources = [
     ...clerkHosts,
@@ -313,8 +351,12 @@ export function buildAdminCsp(siteUrl: string): string {
 }
 
 /** CSP for the staff panel. Only emitted in production builds. */
-export function buildAdminHead(siteUrl: string, includeCsp: boolean): string {
-  return includeCsp ? cspMetaTag(buildAdminCsp(siteUrl)) : '';
+export function buildAdminHead(
+  siteUrl: string,
+  includeCsp: boolean,
+  publishableKey?: string,
+): string {
+  return includeCsp ? cspMetaTag(buildAdminCsp(siteUrl, publishableKey)) : '';
 }
 
 export function buildRobotsTxt(siteUrl: string): string {
