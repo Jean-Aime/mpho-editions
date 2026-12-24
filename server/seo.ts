@@ -155,8 +155,8 @@ export function buildPublicCsp(scriptHashes: string[] = []): string {
   return [
     "default-src 'self'",
     `script-src ${scriptSources}`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
     "connect-src 'self'",
@@ -335,8 +335,8 @@ export function buildAdminCsp(siteUrl: string, publishableKey?: string): string 
     // Clerk's React components inject runtime scripts/styles; the admin panel is
     // protected by Clerk sign-in and an approved-user allowlist on the API.
     `script-src 'self' 'unsafe-inline' ${clerkScriptSources}`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    `font-src 'self' data: https://fonts.gstatic.com ${clerkHosts.join(' ')} https://*.clerk.accounts.dev https://*.clerk.com`.trim(),
+    "style-src 'self' 'unsafe-inline'",
+    `font-src 'self' data: ${clerkHosts.join(' ')} https://*.clerk.accounts.dev https://*.clerk.com`.trim(),
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
     `connect-src 'self' ${clerkBase} https://clerk-telemetry.com https://*.clerk-telemetry.com https://img.clerk.com https://vercel.com https://*.vercel-storage.com`,

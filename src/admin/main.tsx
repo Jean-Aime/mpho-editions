@@ -3,6 +3,11 @@ import ReactDOM from 'react-dom/client';
 import { ClerkProvider, SignIn, useAuth, useClerk, useUser } from '@clerk/react';
 import { BrandLogo } from '../components/BrandMarks';
 import { AdminApp } from './AdminApp';
+import '@fontsource/inter/300.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import './admin.css';
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
