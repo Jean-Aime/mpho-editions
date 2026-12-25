@@ -47,7 +47,10 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
         className="absolute inset-0 animate-[backdropIn_320ms_ease-out_both] bg-[#06100C]/70 backdrop-blur-[6px]"
       />
 
-      <div className="absolute inset-0 flex items-start justify-center overflow-y-auto p-4 py-6 sm:items-center sm:p-6">
+      <div
+        data-lenis-prevent
+        className="absolute inset-0 flex touch-pan-y items-start justify-center overflow-y-auto overscroll-contain p-4 py-6 sm:items-center sm:p-6"
+      >
         <div
           ref={panelRef}
           role="dialog"

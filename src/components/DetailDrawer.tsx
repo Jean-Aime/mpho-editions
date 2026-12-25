@@ -65,7 +65,7 @@ function MediaIconButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-black/50 px-2 font-mono text-[8px] uppercase tracking-[0.12em] text-[#F5F3EE] backdrop-blur-md transition-colors hover:border-[#E5C99B]/60 hover:bg-[#E5C99B] hover:text-[#0C1713]"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-black/50 px-2.5 font-mono text-[8px] uppercase tracking-[0.12em] text-[#F5F3EE] backdrop-blur-md transition-colors hover:border-[#E5C99B]/60 hover:bg-[#E5C99B] hover:text-[#0C1713] sm:h-8 sm:px-2"
     >
       {children}
       {text ? <span className="whitespace-nowrap">{text}</span> : null}
@@ -273,7 +273,7 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
 
       <aside
         ref={panelRef}
-        className={`absolute left-0 top-0 h-full w-[min(420px,92vw)] p-4 ${
+        className={`absolute left-0 top-0 h-full w-[min(420px,94vw)] p-2 sm:w-[min(420px,92vw)] sm:p-4 ${
           closing
             ? '-translate-x-[110%] transition-transform duration-[520ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]'
             : 'animate-[drawerIn_560ms_cubic-bezier(0.22,1,0.36,1)_both]'
@@ -282,7 +282,10 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
         aria-modal="true"
         aria-label={rendered.title}
       >
-        <div className="relative flex h-[calc(100svh-32px)] flex-col overflow-y-auto overscroll-contain rounded-[20px] bg-[#F5F3EE] px-6 py-6 text-[#0C1713] shadow-[0_30px_80px_-20px_rgba(6,16,12,0.6)] no-scrollbar sm:px-7">
+        <div
+          data-lenis-prevent
+          className="drawer-panel relative flex flex-col overflow-y-auto overscroll-contain rounded-[18px] bg-[#F5F3EE] px-5 py-5 text-[#0C1713] shadow-[0_30px_80px_-20px_rgba(6,16,12,0.6)] sm:rounded-[20px] sm:px-7 sm:py-6"
+        >
           {/* topographic watermark */}
           <svg
             className="pointer-events-none absolute -right-16 top-24 h-72 w-72 text-[#1B362D]/[0.09]"
@@ -298,7 +301,7 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
           </svg>
 
           <header className="flex shrink-0 items-center justify-between">
-            <BrandLogo tone="on-light" className="h-7 w-[112px]" />
+            <BrandLogo tone="on-light" className="h-6 w-[96px] sm:h-7 sm:w-[112px]" />
             <button
               type="button"
               onClick={onClose}
@@ -311,7 +314,7 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
             </button>
           </header>
 
-          <div className="mt-10 shrink-0">
+          <div className="mt-7 shrink-0 sm:mt-10">
             <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-[#1B362D]/60">
               {rendered.kicker ?? 'Sanctuary detail'}
             </p>
@@ -323,7 +326,7 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
 
           <DrawerMediaBlock key={rendered.media?.src} media={rendered.media} alt={rendered.title} />
 
-          <div className="mt-8 shrink-0 space-y-7">
+          <div className="mt-7 shrink-0 space-y-6 pb-2 sm:mt-8 sm:space-y-7">
             <DrawerBlock label={rendered.fact.label} body={rendered.fact.body} />
             <DrawerBlock label={rendered.practice.label} body={rendered.practice.body} separated />
           </div>

@@ -663,6 +663,118 @@ input[type='range'].stay-slider:focus-visible {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Sidebar (DetailDrawer): always scrollable and easy to read         */
+/* ------------------------------------------------------------------ */
+.drawer-panel {
+  height: calc(100vh - 16px);
+  height: calc(100svh - 16px);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #c8a26a rgba(12, 23, 19, 0.08);
+}
+
+.drawer-panel::-webkit-scrollbar {
+  width: 9px;
+}
+
+.drawer-panel::-webkit-scrollbar-track {
+  background: rgba(12, 23, 19, 0.06);
+  border-radius: 999px;
+}
+
+.drawer-panel::-webkit-scrollbar-thumb {
+  background: #c8a26a;
+  border-radius: 999px;
+  border: 2px solid #f5f3ee;
+}
+
+@media (min-width: 640px) {
+  .drawer-panel {
+    height: calc(100vh - 32px);
+    height: calc(100svh - 32px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll rail: slim on phones so copy and hotspots stay clear        */
+/* ------------------------------------------------------------------ */
+.scroll-rail {
+  right: max(0.75rem, calc(env(safe-area-inset-right, 0px) + 0.5rem));
+}
+
+@media (max-width: 639px) {
+  .scroll-rail {
+    right: max(0.35rem, calc(env(safe-area-inset-right, 0px) + 0.25rem));
+  }
+
+  .scroll-rail-frame {
+    height: clamp(150px, 30vh, 240px);
+    width: 32px;
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .scroll-rail-btn {
+    height: 26px;
+    width: 26px;
+  }
+
+  .scroll-rail-track {
+    width: 12px;
+    margin-top: 2px;
+    margin-bottom: 2px;
+  }
+}
+
+/* Keep portrait copy clear of the rail on phones */
+@media (max-aspect-ratio: 19/20) and (max-width: 639px) {
+  .chapter-layout--right,
+  .chapter-layout--left {
+    padding-right: calc(clamp(1.25rem, 4vw, 2.5rem) + 1.5rem);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Very narrow phones (Galaxy Fold cover, small Androids)             */
+/* ------------------------------------------------------------------ */
+@media (max-width: 359px) {
+  .hud-pill {
+    gap: 0.4rem;
+    padding-left: 0.6rem;
+    padding-right: 0.35rem;
+  }
+
+  .hud-brand {
+    width: 68px;
+  }
+
+  .hud-cta {
+    gap: 0.3rem;
+    padding-left: 0.55rem;
+    padding-right: 0.6rem;
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .hud-cta svg {
+    display: none;
+  }
+
+  .hud-sound {
+    gap: 0.4rem;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+
+  .hud-sound span:last-child {
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+  }
+}
+
 @keyframes drawerIn {
   from {
     transform: translateX(-110%);

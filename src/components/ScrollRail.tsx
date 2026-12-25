@@ -142,17 +142,16 @@ export function ScrollRail({ visible, paused = false }: ScrollRailProps) {
   const thumbPercent = metrics.thumb * 100;
   const topPercent = metrics.progress * (100 - thumbPercent);
   const buttonClass =
-    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#F5F3EE]/70 transition-colors hover:bg-[#E5C99B] hover:text-[#0C1713] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#F5F3EE]/70';
+    'scroll-rail-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#F5F3EE]/70 transition-colors hover:bg-[#E5C99B] hover:text-[#0C1713] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#F5F3EE]/70';
 
   return (
     <div
-      className={`fixed top-1/2 z-40 -translate-y-1/2 transition-all duration-300 ${
+      className={`scroll-rail fixed top-1/2 z-40 -translate-y-1/2 transition-all duration-300 ${
         shown ? 'pointer-events-auto translate-x-0 opacity-100' : 'pointer-events-none translate-x-2 opacity-0'
       }`}
-      style={{ right: 'max(0.75rem, calc(env(safe-area-inset-right) + 0.5rem))' }}
       aria-hidden={!shown}
     >
-      <div className="flex h-[clamp(190px,38vh,320px)] w-10 touch-none select-none flex-col items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] p-1.5 text-white backdrop-blur-xl">
+      <div className="scroll-rail-frame flex h-[clamp(190px,38vh,320px)] w-10 touch-none select-none flex-col items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] p-1.5 text-white backdrop-blur-xl">
         <button
           type="button"
           onClick={() => scrollByStep(-1)}
@@ -180,7 +179,7 @@ export function ScrollRail({ visible, paused = false }: ScrollRailProps) {
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
           onKeyDown={handleKeyDown}
-          className={`relative my-1 w-4 flex-1 touch-none rounded-full bg-white/15 before:absolute before:inset-x-[-8px] before:inset-y-0 before:content-[''] ${
+          className={`scroll-rail-track relative my-1 w-4 flex-1 touch-none rounded-full bg-white/15 before:absolute before:inset-x-[-8px] before:inset-y-0 before:content-[''] ${
             dragging ? 'cursor-grabbing' : 'cursor-pointer'
           }`}
         >

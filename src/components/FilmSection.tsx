@@ -5,7 +5,7 @@ import { RevealText } from './RevealText';
 
 const INLINE_CLASSES = 'film-player absolute inset-0 overflow-hidden bg-black';
 const MINI_CLASSES =
-  'film-player fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[70] w-[min(320px,92vw)] overflow-hidden rounded-2xl border border-[#E5C99B]/35 bg-black shadow-[0_24px_70px_-12px_rgba(0,0,0,0.75)]';
+  'film-player fixed bottom-[max(4.75rem,calc(env(safe-area-inset-bottom)_+_4.25rem))] right-[max(0.75rem,env(safe-area-inset-right))] z-[70] w-[min(320px,calc(100vw_-_3.5rem))] overflow-hidden rounded-2xl border border-[#E5C99B]/35 bg-black shadow-[0_24px_70px_-12px_rgba(0,0,0,0.75)] sm:bottom-[max(1rem,env(safe-area-inset-bottom))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:w-[min(320px,92vw)]';
 
 type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 type WebkitElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };

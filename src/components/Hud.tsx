@@ -274,7 +274,7 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
         type="button"
         data-hud="sound"
         onClick={onToggleSound}
-        className={`pointer-events-auto absolute hud-bottom-safe hud-right-safe flex items-center gap-2 rounded-full border ${softBorder} ${glass} px-3 py-2.5 backdrop-blur-xl transition-colors duration-300 hover:opacity-90 sm:gap-2.5 sm:px-4`}
+        className={`hud-sound pointer-events-auto absolute hud-bottom-safe hud-right-safe flex items-center gap-2 rounded-full border ${softBorder} ${glass} px-3 py-2.5 backdrop-blur-xl transition-colors duration-300 hover:opacity-90 sm:gap-2.5 sm:px-4`}
         aria-pressed={sound}
       >
         <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
