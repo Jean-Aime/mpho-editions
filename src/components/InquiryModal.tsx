@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { footer } from '../config/experienceConfig';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import { BrandLogo } from './BrandMarks';
@@ -17,12 +17,16 @@ const labelClass = 'font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#E5
 /** Private inquiry modal opened from the Section 8 CTA (and the HUD pill). */
 export function InquiryModal({ open, onClose }: InquiryModalProps) {
   const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle');
+  const [error, setError] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [property, setProperty] = useState(PROPERTIES[0]);
   const [arrival, setArrival] = useState('');
   const [departure, setDeparture] = useState('');
   const [message, setMessage] = useState('');
+  // Honeypot field for bots. Hidden from visitors.
+  const [website, setWebsite] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -31,6 +35,8 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
   useEffect(() => {
     if (!open) return;
     setSent(false);
+    setStatus('idle');
+    setError('');
     const focusTimer = window.setTimeout(() => nameRef.current?.focus(), 160);
     return () => window.clearTimeout(focusTimer);
   }, [open]);
@@ -38,6 +44,37 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
   if (!open) return null;
 
   const firstName = name.trim().split(/\s+/)[0] ?? '';
+
+  const submitInquiry = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === 'sending') return;
+    setStatus('sending');
+    setError('');
+    try {
+      const response = await fetch('/api/inquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, property, arrival, departure, message, website }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: unknown };
+      if (!response.ok) {
+        throw new Error(
+          typeof data.error === 'string'
+            ? data.error
+            : 'We could not send your inquiry. Please try again in a moment.',
+        );
+      }
+      setSent(true);
+      setStatus('idle');
+    } catch (submitError) {
+      setStatus('error');
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : 'We could not send your inquiry. Please try again in a moment.',
+      );
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-[90]">
@@ -102,13 +139,7 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
               </button>
             </div>
           ) : (
-            <form
-              className="relative mt-7"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setSent(true);
-              }}
-            >
+            <form className="relative mt-7" onSubmit={submitInquiry}>
               <h3 id="inquiry-title" className="text-[24px] font-semibold tracking-[-0.02em] sm:text-[26px]">
                 Request a private inquiry
               </h3>
@@ -194,12 +225,33 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
                 />
               </label>
 
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
+
+              {status === 'error' && error ? (
+                <p
+                  role="alert"
+                  className="mt-5 rounded-xl border border-[#E5C99B]/35 bg-[#E5C99B]/10 px-4 py-3 text-[13px] leading-[1.6] text-[#F5F3EE]"
+                >
+                  {error}
+                </p>
+              ) : null}
+
               <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="submit"
-                  className="glass-pill w-full border-[#E5C99B]/50 bg-[#E5C99B] px-7 text-[#0C1713] hover:bg-[#C8A26A] sm:w-auto"
+                  disabled={status === 'sending'}
+                  className="glass-pill w-full border-[#E5C99B]/50 bg-[#E5C99B] px-7 text-[#0C1713] transition-opacity hover:bg-[#C8A26A] disabled:cursor-wait disabled:opacity-60 sm:w-auto"
                 >
-                  Send inquiry
+                  {status === 'sending' ? 'Sending…' : 'Send inquiry'}
                 </button>
                 <p className="font-mono text-[9px] uppercase leading-[1.6] tracking-[0.16em] text-[#F5F3EE]/40">
                   {footer.left}

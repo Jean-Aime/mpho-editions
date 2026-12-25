@@ -7,6 +7,7 @@ import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { TLSSocket } from 'node:tls';
+import inquiryHandler from './api/inquiry';
 import { validateContent } from './src/config/validateContent';
 import {
   MEDIA_FORMATS,
@@ -389,6 +390,11 @@ function contentPanel(): Plugin {
 
         void receiveUpload(req, res);
       });
+
+      // Same handler that Vercel uses, so the inquiry form works in local dev.
+      server.middlewares.use('/api/inquiry', (req, res) => {
+        void inquiryHandler(req, res);
+      });
     },
   };
 }
@@ -398,6 +404,11 @@ export default defineConfig(({ mode }) => {
   const siteUrl = normalizeSiteUrl(env.VITE_SITE_URL || process.env.VITE_SITE_URL);
   const clerkPublishableKey =
     env.VITE_CLERK_PUBLISHABLE_KEY || process.env.VITE_CLERK_PUBLISHABLE_KEY;
+
+  // Make server-only inquiry keys from .env visible to the local API handler.
+  for (const key of ['WEB3FORMS_ACCESS_KEY', 'INQUIRY_WEBHOOK_URL']) {
+    if (!process.env[key] && env[key]) process.env[key] = env[key];
+  }
 
   return {
     plugins: [react(), contentPanel(), siteVersion(), siteSeo(siteUrl, clerkPublishableKey)],

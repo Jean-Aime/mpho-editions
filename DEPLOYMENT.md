@@ -77,6 +77,23 @@ No public website can be made impossible to clone: visitors can always view and 
 
 After the first production deploy, check the headers and CSP in a normal browser (including the admin sign-in and a Blob upload). `vite preview` applies the meta CSP but not the HTTP headers from `vercel.json`.
 
+## 8. Connect the inquiry form to email or CRM
+
+The public inquiry form posts to `/api/inquiry`. The API checks the fields, limits repeat sends and sends the inquiry to a real destination. Pick one option, add the variable in Vercel for **Production**, then redeploy.
+
+**Option A — email to your inbox (Web3Forms, easiest)**
+
+1. Open https://web3forms.com and enter the reservations inbox email address.
+2. Copy the access key shown on the page or sent by email.
+3. In Vercel, add `WEB3FORMS_ACCESS_KEY` with that value (server-only; do not add a `VITE_` prefix).
+4. Redeploy and send a test inquiry from the live site.
+
+**Option B — CRM or automation webhook**
+
+Set `INQUIRY_WEBHOOK_URL` to an HTTPS address that accepts a JSON `POST` (for example HubSpot, Pipedrive, Zapier, Make or your own service). Each inquiry arrives as JSON with `type`, `source`, `submittedAt`, `name`, `email`, `property`, `arrival`, `departure` and `message`. If both variables are set, the webhook is used.
+
+Until one variable is set, the form shows an error and keeps the typed message, and the API returns `503` and logs the missing setting. The API requires a same-site request, allows six sends per address in ten minutes, and drops bot submissions through a hidden field.
+
 ## How publishing works
 
 The admin API requires a valid Clerk session and an approved user ID for both reading and writing. Invalid or expired tokens get a `401` response. API responses also carry `Cache-Control: no-store` and restrictive security headers. Saving content commits the JSON file to the configured GitHub branch. Uploads use Vercel Blob when a Blob store is connected; otherwise small uploads are committed under `public/images/` or `public/videos/`. The background can be an image (PNG, JPG, WEBP, AVIF) or a video (MP4, WEBM), from an upload, a publicly accessible HTTPS link, or a site path beginning with `/images/` or `/videos/`. Vercel then builds and deploys that commit automatically.
