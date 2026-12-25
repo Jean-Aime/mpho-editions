@@ -183,6 +183,10 @@ function DrawerMediaBlock({ media, alt }: { media?: DrawerMedia; alt: string }) 
             loop
             autoPlay
             playsInline
+            disablePictureInPicture
+            controlsList="nodownload noremoteplayback noplaybackrate"
+            draggable={false}
+            onContextMenu={(event) => event.preventDefault()}
             preload="metadata"
             aria-label={alt}
             onClick={togglePlay}

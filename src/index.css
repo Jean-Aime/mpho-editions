@@ -691,6 +691,22 @@ input[type='range'].stay-slider:focus-visible {
   border: 2px solid #f5f3ee;
 }
 
+/* Videos: block drag, long-press menus and download controls          */
+video {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+video::-internal-media-controls-download-button {
+  display: none;
+}
+
+video::-webkit-media-controls-enclosure {
+  overflow: hidden;
+}
+
 /* ------------------------------------------------------------------ */
 /* Scroll rail: slim on phones so copy and hotspots stay clear        */
 /* ------------------------------------------------------------------ */

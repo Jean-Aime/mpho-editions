@@ -202,6 +202,10 @@ export function FilmSection() {
           autoPlay
           loop
           playsInline
+          disablePictureInPicture
+          controlsList="nodownload noremoteplayback noplaybackrate"
+          draggable={false}
+          onContextMenu={(event) => event.preventDefault()}
           preload="metadata"
           className="h-full w-full object-cover"
           onClick={togglePlay}

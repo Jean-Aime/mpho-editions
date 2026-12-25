@@ -46,6 +46,10 @@ function StaticBackdrop() {
           autoPlay
           loop
           playsInline
+          disablePictureInPicture
+          controlsList="nodownload noremoteplayback noplaybackrate"
+          draggable={false}
+          onContextMenu={(event) => event.preventDefault()}
           preload="auto"
           className="absolute inset-0 h-full w-full object-cover opacity-65"
         />

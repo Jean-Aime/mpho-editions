@@ -30,6 +30,22 @@ export default function App() {
     window.scrollTo(0, 0);
   }, []);
 
+  // Ask browsers not to open the save / download menu on videos.
+  useEffect(() => {
+    const onContextMenu = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('video')) event.preventDefault();
+    };
+    const onDragStart = (event: DragEvent) => {
+      if (event.target instanceof Element && event.target.closest('video')) event.preventDefault();
+    };
+    document.addEventListener('contextmenu', onContextMenu);
+    document.addEventListener('dragstart', onDragStart);
+    return () => {
+      document.removeEventListener('contextmenu', onContextMenu);
+      document.removeEventListener('dragstart', onDragStart);
+    };
+  }, []);
+
   // lock native scroll until the entry flow is complete
   useEffect(() => {
     document.body.style.overflow = entered ? '' : 'hidden';

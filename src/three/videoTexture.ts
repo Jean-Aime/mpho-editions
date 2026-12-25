@@ -67,6 +67,9 @@ function createEntry(src: string): VideoEntry {
   video.preload = 'auto';
   video.controls = false;
   video.disablePictureInPicture = true;
+  video.disableRemotePlayback = true;
+  video.draggable = false;
+  video.setAttribute('controlslist', 'nodownload noremoteplayback noplaybackrate');
   video.tabIndex = -1;
   video.setAttribute('crossorigin', 'anonymous');
   video.setAttribute('playsinline', '');
