@@ -133,7 +133,7 @@
     right: max(1rem, calc(env(safe-area-inset-right) + 0.75rem));
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 800px) {
     .hud-selector {
       top: max(1.5rem, calc(env(safe-area-inset-top) + 1rem));
       right: max(1.75rem, calc(env(safe-area-inset-right) + 1rem));
@@ -218,7 +218,7 @@
 }
 
 /* Short landscape viewports: move the region control to the top-right row */
-@media (max-height: 620px) and (min-aspect-ratio: 19/20) {
+@media (max-height: 620px) and (min-aspect-ratio: 19/20) and (min-width: 844px) {
   .hud-selector {
     top: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
     right: max(0.75rem, calc(env(safe-area-inset-right, 0px) + 0.5rem));
@@ -667,8 +667,8 @@ input[type='range'].stay-slider:focus-visible {
 /* Sidebar (DetailDrawer): always scrollable and easy to read         */
 /* ------------------------------------------------------------------ */
 .drawer-panel {
-  height: calc(100vh - 16px);
-  height: calc(100svh - 16px);
+  max-height: 100%;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -689,13 +689,6 @@ input[type='range'].stay-slider:focus-visible {
   background: #c8a26a;
   border-radius: 999px;
   border: 2px solid #f5f3ee;
-}
-
-@media (min-width: 640px) {
-  .drawer-panel {
-    height: calc(100vh - 32px);
-    height: calc(100svh - 32px);
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -729,11 +722,172 @@ input[type='range'].stay-slider:focus-visible {
   }
 }
 
-/* Keep portrait copy clear of the rail on phones */
-@media (max-aspect-ratio: 19/20) and (max-width: 639px) {
+/* Keep portrait copy clear of the rail on phones and portrait tablets */
+@media (max-aspect-ratio: 19/20) {
   .chapter-layout--right,
   .chapter-layout--left {
-    padding-right: calc(clamp(1.25rem, 4vw, 2.5rem) + 1.5rem);
+    padding-right: calc(clamp(1.25rem, 4vw, 2.5rem) + 1.75rem);
+  }
+}
+
+/* Wide tablets in landscape: keep right-aligned copy clear of the rail */
+@media (min-aspect-ratio: 19/20) and (min-width: 640px) and (max-width: 1023px) {
+  .chapter-layout--right {
+    padding-right: calc(2.5rem + 2rem);
+  }
+}
+
+/* Hero: readable scrim, clear of the rail, caption above the scroll cue */
+.hero-scrim {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(12, 23, 19, 0.45) 0%,
+    rgba(12, 23, 19, 0.08) 24%,
+    rgba(12, 23, 19, 0.1) 52%,
+    rgba(12, 23, 19, 0.72) 82%,
+    rgba(12, 23, 19, 0.94) 100%
+  );
+}
+
+.hero-microcopy {
+  text-shadow:
+    0 1px 12px rgba(6, 16, 12, 0.95),
+    0 0 3px rgba(6, 16, 12, 0.85);
+}
+
+.hero-scroll-cue span:first-child {
+  text-shadow: 0 1px 8px rgba(6, 16, 12, 0.9);
+}
+
+@media (max-aspect-ratio: 19/20) and (max-width: 1023px) {
+  .hero-content {
+    padding-right: 3.25rem;
+  }
+
+  .narrative-layout {
+    padding-right: calc(clamp(1.25rem, 4vw, 2.5rem) + 1.75rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .hero-content {
+    padding-left: 1.25rem;
+    padding-right: 2.75rem;
+  }
+
+  .narrative-layout {
+    padding-left: 1.25rem;
+    padding-right: 2.75rem;
+    padding-top: 5.5rem;
+    padding-bottom: 5rem;
+  }
+
+  .capabilities-heading-wrap {
+    left: 1.25rem;
+    right: 3rem;
+  }
+
+  .hint-hover {
+    bottom: 5.75rem;
+  }
+
+  .hero-microcopy {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 9.5rem);
+    right: 1.25rem;
+    max-width: min(220px, calc(100vw - 5rem));
+    color: rgba(245, 243, 238, 0.8);
+  }
+}
+
+/* Short portrait phones (iPhone SE, small Androids, browser toolbars) */
+@media (max-aspect-ratio: 19/20) and (max-height: 700px) {
+  .chapter-layout--right,
+  .chapter-layout--left {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 5.25rem);
+    padding-right: calc(clamp(1.25rem, 4vw, 2.5rem) + 1.75rem);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4.5rem);
+    padding-left: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  .chapter-copy .copy-title-wrap {
+    margin-top: 0.65rem;
+  }
+
+  .chapter-copy .copy-body-wrap {
+    margin-top: 0.75rem;
+  }
+
+  .chapter-copy .copy-cta-wrap {
+    margin-top: 0.9rem;
+  }
+
+  .chapter-copy .copy-cta {
+    gap: 0.5rem;
+  }
+
+  .chapter-heading {
+    font-size: clamp(1.75rem, 6.2vw, 3rem);
+  }
+
+  .chapter-body {
+    font-size: 10px;
+    line-height: 1.65;
+  }
+
+  .chapter-copy .glass-pill {
+    height: 40px;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+    font-size: 10px;
+  }
+
+  .chapter-copy .arrow-circle {
+    height: 40px;
+    width: 40px;
+  }
+
+  .capabilities-heading-wrap {
+    top: 7.75rem;
+  }
+
+  .capabilities-heading {
+    font-size: clamp(1.8rem, 5.4vw, 2.8rem);
+  }
+}
+
+/* Short landscape phones */
+@media (min-aspect-ratio: 19/20) and (max-height: 440px) {
+  .hero-content {
+    padding-top: 4rem;
+    padding-bottom: 3.25rem;
+  }
+
+  .narrative-layout {
+    padding-top: 4rem;
+    padding-bottom: 3.5rem;
+  }
+}
+
+/* Film controls: icons only on narrow phones so nothing is cut off */
+@media (max-width: 420px) {
+  .film-control-text {
+    display: none;
+  }
+}
+
+/* Sidebar: safe-area padding and full-height scroll panel */
+.drawer-aside {
+  height: 100dvh;
+  padding:
+    max(8px, env(safe-area-inset-top, 0px))
+    max(8px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px))
+    max(8px, env(safe-area-inset-left, 0px));
+}
+
+@media (min-width: 640px) {
+  .drawer-aside {
+    padding: 1rem;
   }
 }
 

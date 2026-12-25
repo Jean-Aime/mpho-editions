@@ -273,7 +273,7 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
 
       <aside
         ref={panelRef}
-        className={`absolute left-0 top-0 h-full w-[min(420px,94vw)] p-2 sm:w-[min(420px,92vw)] sm:p-4 ${
+        className={`drawer-aside absolute left-0 top-0 flex h-full w-[min(420px,94vw)] flex-col sm:w-[min(420px,92vw)] ${
           closing
             ? '-translate-x-[110%] transition-transform duration-[520ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]'
             : 'animate-[drawerIn_560ms_cubic-bezier(0.22,1,0.36,1)_both]'
@@ -284,7 +284,7 @@ export function DetailDrawer({ content, onClose }: DetailDrawerProps) {
       >
         <div
           data-lenis-prevent
-          className="drawer-panel relative flex flex-col overflow-y-auto overscroll-contain rounded-[18px] bg-[#F5F3EE] px-5 py-5 text-[#0C1713] shadow-[0_30px_80px_-20px_rgba(6,16,12,0.6)] sm:rounded-[20px] sm:px-7 sm:py-6"
+          className="drawer-panel relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-[18px] bg-[#F5F3EE] px-5 py-5 text-[#0C1713] shadow-[0_30px_80px_-20px_rgba(6,16,12,0.6)] sm:rounded-[20px] sm:px-7 sm:py-6"
         >
           {/* topographic watermark */}
           <svg

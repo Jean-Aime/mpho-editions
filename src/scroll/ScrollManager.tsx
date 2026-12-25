@@ -104,11 +104,12 @@ function findAnchor(geometry: StepGeometry, y: number, direction: 1 | -1): numbe
   const candidates = direction > 0 ? [...geometry.anchors, geometry.zoneEnd] : geometry.anchors;
   if (direction > 0) {
     const next = candidates.find((anchor) => anchor > y + eps);
-    return next === undefined ? null : Math.min(Math.round(next), geometry.maxScroll);
+    // Land just inside the chapter so the index counter matches the copy.
+    return next === undefined ? null : Math.min(Math.ceil(next) + 1, geometry.maxScroll);
   }
   for (let i = candidates.length - 1; i >= 0; i -= 1) {
     if (candidates[i] <= y - eps) {
-      return Math.min(Math.round(candidates[i]), geometry.maxScroll);
+      return Math.min(Math.ceil(candidates[i]) + 1, geometry.maxScroll);
     }
   }
   return null;
@@ -161,9 +162,15 @@ export function ScrollManager({ running, paused = false }: ScrollManagerProps) {
         start: 'top top',
         end: 'bottom bottom',
         invalidateOnRefresh: true,
-        onUpdate: (self) => setRunProgress(self.progress, self.direction),
+        onUpdate: (self) => {
+          setRunProgress(self.progress, self.direction);
+          setRunActive(self.isActive);
+        },
         onToggle: (self) => setRunActive(self.isActive),
-        onRefresh: (self) => setRunProgress(self.progress, self.direction),
+        onRefresh: (self) => {
+          setRunProgress(self.progress, self.direction);
+          setRunActive(self.isActive);
+        },
       });
     }
 

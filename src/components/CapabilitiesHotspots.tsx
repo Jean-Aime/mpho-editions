@@ -41,7 +41,7 @@ export function CapabilitiesHotspots({ onSelect, active }: CapabilitiesHotspotsP
           aria-label={`${skill.index}. ${skill.title}`}
           className="group pointer-events-auto absolute flex h-10 min-w-[34px] items-center overflow-hidden rounded-[7px] border border-white/50 bg-white/[0.14] backdrop-blur-[8px] transition-[background-color,border-color] duration-300 hover:border-white/75 hover:bg-white/25 focus-visible:border-[#E5C99B] sm:h-8 sm:min-w-[30px]"
           style={{
-            left: `${skill.position.x * 100}%`,
+            left: `min(${skill.position.x * 100}%, calc(100% - 72px))`,
             top: `${skill.position.y * 100}%`,
             transform: 'translate(-50%, -50%)',
           }}

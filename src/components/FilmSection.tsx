@@ -30,7 +30,7 @@ function ControlButton({
       className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-2.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#F5F3EE] backdrop-blur-md transition-colors hover:border-[#E5C99B]/60 hover:bg-[#E5C99B] hover:text-[#0C1713]"
     >
       {children}
-      {text ? <span className="whitespace-nowrap">{text}</span> : null}
+      {text ? <span className="film-control-text whitespace-nowrap">{text}</span> : null}
     </button>
   );
 }

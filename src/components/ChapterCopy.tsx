@@ -91,7 +91,8 @@ function Body({ chapter }: { chapter: Chapter }) {
 function HeroLayout({ chapter, active }: { chapter: Chapter; active: boolean }) {
   return (
     <div className="relative h-full w-full">
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-5 pb-20 pt-24 text-center sm:px-6 sm:pb-0 sm:pt-0">
+      <div className="chapter-scrim hero-scrim" aria-hidden="true" />
+      <div className="hero-content relative z-[1] flex h-full flex-col items-center justify-center px-5 pb-20 pt-24 text-center sm:px-6 sm:pb-0 sm:pt-0">
         <div className="u-eyebrow flex items-center gap-2.5 text-[#E5C99B]/85 sm:gap-3">
           <span className="h-px w-6 bg-[#E5C99B]/45 sm:w-8" />
           {chapter.eyebrow ?? 'Sanctuary'}
@@ -117,8 +118,8 @@ function HeroLayout({ chapter, active }: { chapter: Chapter; active: boolean }) 
         </p>
       ) : null}
 
-      <div className="pointer-events-none absolute bottom-[5rem] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 sm:bottom-7">
-        <span className="font-mono text-[8.5px] uppercase tracking-[0.32em] text-[#F5F3EE]/40">
+      <div className="hero-scroll-cue pointer-events-none absolute bottom-[5rem] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 sm:bottom-7">
+        <span className="font-mono text-[8.5px] uppercase tracking-[0.32em] text-[#F5F3EE]/65">
           Scroll
         </span>
         <span className="relative block h-8 w-px overflow-hidden bg-white/15 sm:h-9">
@@ -191,7 +192,7 @@ function LeftLayout({
 
 function NarrativeLayout({ active }: { active: boolean }) {
   return (
-    <div className="relative flex h-full flex-col items-center justify-center px-5 pb-24 pt-24 text-center sm:px-10 sm:pb-0 sm:pt-0">
+    <div className="narrative-layout relative flex h-full flex-col items-center justify-center px-5 pb-24 pt-24 text-center sm:px-10 sm:pb-0 sm:pt-0">
       <div className="chapter-scrim chapter-scrim--center" aria-hidden="true" />
       <p className="relative z-[1] max-w-[780px] text-balance text-[clamp(1.3rem,2.7vw,2.55rem)] font-medium leading-[1.35] tracking-[-0.025em] text-[#F5F3EE]/90 sm:leading-[1.3]">
         <RevealText text={narrative.sans} active={active} />

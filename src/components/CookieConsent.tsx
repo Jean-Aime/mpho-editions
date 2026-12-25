@@ -62,14 +62,15 @@ export function CookieConsent({
   return (
     <>
       {showNotice ? (
-        <div
-          role="region"
-          aria-label="Cookie choices"
-          className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)_+_0.75rem))] left-1/2 z-[75] w-[min(440px,calc(100vw_-_2rem))] -translate-x-1/2 animate-[modalIn_420ms_cubic-bezier(0.22,1,0.36,1)_both] rounded-2xl border border-[#E5C99B]/20 bg-[#0F1E19]/95 p-5 text-[#F5F3EE] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-6"
-        >
+        <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,calc(env(safe-area-inset-bottom)_+_0.75rem))] z-[75] flex justify-center px-4">
+          <div
+            role="region"
+            aria-label="Cookie choices"
+            className="pointer-events-auto w-full max-w-[440px] animate-[modalIn_420ms_cubic-bezier(0.22,1,0.36,1)_both] rounded-2xl border border-[#E5C99B]/20 bg-[#0F1E19]/95 p-4 text-[#F5F3EE] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-6"
+          >
           <div className="flex items-start gap-3">
             <span className="mt-1 shrink-0">
-              <BrandLogo tone="on-dark" className="h-7 w-[96px]" />
+              <BrandLogo tone="on-dark" className="h-6 w-[76px] sm:h-7 sm:w-[96px]" />
             </span>
             <div className="min-w-0">
               <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-[#E5C99B]/75">
@@ -95,6 +96,7 @@ export function CookieConsent({
             <button type="button" onClick={() => choose(true)} className={goldButton}>
               Accept all
             </button>
+          </div>
           </div>
         </div>
       ) : null}

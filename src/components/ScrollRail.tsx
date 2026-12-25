@@ -146,6 +146,7 @@ export function ScrollRail({ visible, paused = false }: ScrollRailProps) {
 
   return (
     <div
+      data-lenis-prevent
       className={`scroll-rail fixed top-1/2 z-40 -translate-y-1/2 transition-all duration-300 ${
         shown ? 'pointer-events-auto translate-x-0 opacity-100' : 'pointer-events-none translate-x-2 opacity-0'
       }`}

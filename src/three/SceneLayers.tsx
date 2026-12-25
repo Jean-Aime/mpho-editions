@@ -115,7 +115,12 @@ function MediaPlane({ texture, mediaAspect, zoom, tint }: MediaPlaneProps) {
     const visibleH = 2 * Math.tan(((fov * Math.PI) / 180) / 2) * 5;
     const visibleW = visibleH * viewportAspect;
     const zoomFactor = zoom ?? 1;
-    const planeH = visibleH * BACKGROUND_FRAMING.scale * zoomFactor;
+    // Phones and tablets always fill the screen (like object-fit: cover) so
+    // landscape screens do not show dark bars around the media.
+    const cover = size.width < 1024;
+    const planeH = cover
+      ? Math.max(visibleH, visibleW / mediaAspect) * zoomFactor
+      : visibleH * BACKGROUND_FRAMING.scale * zoomFactor;
     const planeW = planeH * mediaAspect;
 
     return {
@@ -124,7 +129,7 @@ function MediaPlane({ texture, mediaAspect, zoom, tint }: MediaPlaneProps) {
       x: BACKGROUND_FRAMING.x * (visibleW / 2),
       y: BACKGROUND_FRAMING.y * (visibleH / 2),
     };
-  }, [fov, mediaAspect, viewportAspect, zoom]);
+  }, [fov, mediaAspect, viewportAspect, zoom, size.width]);
 
   const uniforms = useMemo(
     () => ({
