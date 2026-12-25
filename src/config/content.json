@@ -144,23 +144,23 @@
         "light": false
       },
       "eyebrow": "04 — Conservation",
-      "title": "Conservation",
-      "body": "BUILT WITH LOCALLY SOURCED VOLCANIC STONE, SOLAR ENERGY, AND ZERO-WASTE WATER SYSTEMS — DESIGNED TO PROTECT THE VIRUNGA ECOSYSTEM AND UPLIFT LOCAL COMMUNITIES.",
+      "title": "CONSERVATION ",
+      "body": "WITH A 100-YEAR COMMITMENT TO CONSERVATION, WE ARE PASSIONATE ABOUT PROTECTING THE WILDLIFE, FORESTS, AND NATURAL BEAUTY SURROUNDING VOLCANOES NATIONAL PARK. THROUGH RESPONSIBLE HOSPITALITY, WE AIM TO SUPPORT LOCAL CONSERVATION EFFORTS, EMPOWER COMMUNITIES, AND HELP PRESERVE THIS EXTRAORDINARY LANDSCAPE FOR GENERATIONS TO COME.",
       "cta": "Our impact",
       "drawer": {
         "title": "Conservation",
         "kicker": "Impact",
         "media": {
           "kind": "image",
-          "src": ""
+          "src": "/images/IMG_5366.jpg"
         },
         "fact": {
           "label": "The build",
-          "body": "Every structure is assembled by hand from stone quarried within the district, with reclaimed timber and lime-based finishes that breathe with the mountain climate. Solar generation, rainwater capture and a greywater reed bed mean no suite is connected to a municipal supply."
+          "body": "our sanctuary and camps are rooted in a 100-year vision of conservation. we believe in protecting the beauty, wildlife, and forests of volcanoes national park while working hand in hand with local communities. through thoughtful hospitality and sustainable practices, we hope to preserve this special place for generations to come."
         },
         "practice": {
           "label": "The community",
-          "body": "A fixed 12% share of every stay funds the people who make the forest worth protecting — ranger patrols, indigenous tree nurseries, and scholarships for the children of Kinigi. A written impact statement accompanies every invoice."
+          "body": "A fixed 10%share of every stay funds the people who make the forest worth protecting — ranger patrols, indigenous tree nurseries, and scholarships for the children of Kinigi. A written impact statement accompanies every invoice."
         }
       }
     },
