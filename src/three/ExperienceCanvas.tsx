@@ -1,6 +1,8 @@
 import {
   Component,
   Suspense,
+  useEffect,
+  useRef,
   useState,
   type ErrorInfo,
   type ReactNode,
@@ -9,6 +11,7 @@ import { Canvas } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { background, chapters } from '../config/experienceConfig';
+import { ensureAutoplay } from '../lib/autoplay';
 import { BackgroundScene } from './SceneLayers';
 
 const FALLBACK_PIXEL =
@@ -29,6 +32,36 @@ function supportsWebGL2() {
   }
 }
 
+/** Muted looping video that keeps retrying autoplay until a phone allows it. */
+function AutoplayVideo({ src, className }: { src: string; className: string }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    return ensureAutoplay(video);
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      muted
+      autoPlay
+      loop
+      playsInline
+      disablePictureInPicture
+      controlsList="nodownload noremoteplayback noplaybackrate"
+      draggable={false}
+      onContextMenu={(event) => event.preventDefault()}
+      preload="auto"
+      className={className}
+    />
+  );
+}
+
 /** Fallback when WebGL is not available: the same shared background as a DOM layer. */
 function StaticBackdrop() {
   return (
@@ -40,17 +73,8 @@ function StaticBackdrop() {
           className="absolute inset-0 h-full w-full object-cover opacity-65"
         />
       ) : (
-        <video
+        <AutoplayVideo
           src={background.src}
-          muted
-          autoPlay
-          loop
-          playsInline
-          disablePictureInPicture
-          controlsList="nodownload noremoteplayback noplaybackrate"
-          draggable={false}
-          onContextMenu={(event) => event.preventDefault()}
-          preload="auto"
           className="absolute inset-0 h-full w-full object-cover opacity-65"
         />
       )}

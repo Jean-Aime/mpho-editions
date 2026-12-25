@@ -38,13 +38,14 @@ function getVideoHost(): HTMLDivElement {
   if (videoHost && videoHost.isConnected) return videoHost;
   const host = document.createElement('div');
   host.setAttribute('aria-hidden', 'true');
+  // Keep the host inside the viewport but invisible. Phones pause or stop
+  // decoding video that sits off screen, which froze the WebGL background.
   host.style.position = 'fixed';
-  host.style.left = '-10000px';
-  host.style.top = '0';
-  host.style.width = '1px';
-  host.style.height = '1px';
+  host.style.inset = '0';
+  host.style.width = '100%';
+  host.style.height = '100%';
   host.style.overflow = 'hidden';
-  host.style.opacity = '0';
+  host.style.opacity = '0.001';
   host.style.pointerEvents = 'none';
   host.style.zIndex = '-1';
   document.body.appendChild(host);
@@ -69,6 +70,11 @@ function createEntry(src: string): VideoEntry {
   video.disablePictureInPicture = true;
   video.disableRemotePlayback = true;
   video.draggable = false;
+  video.style.position = 'absolute';
+  video.style.inset = '0';
+  video.style.width = '100%';
+  video.style.height = '100%';
+  video.style.objectFit = 'cover';
   video.setAttribute('controlslist', 'nodownload noremoteplayback noplaybackrate');
   video.tabIndex = -1;
   video.setAttribute('crossorigin', 'anonymous');

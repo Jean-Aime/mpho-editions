@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { film } from '../config/experienceConfig';
+import { ensureAutoplay } from '../lib/autoplay';
 import { RevealText } from './RevealText';
 
 const INLINE_CLASSES = 'film-player absolute inset-0 overflow-hidden bg-black';
@@ -122,7 +123,8 @@ export function FilmSection() {
     const video = videoRef.current;
     if (!video) return;
     video.muted = true;
-    void video.play().catch(() => {});
+    video.defaultMuted = true;
+    return ensureAutoplay(video);
   }, []);
 
   useEffect(() => {
@@ -206,7 +208,7 @@ export function FilmSection() {
           controlsList="nodownload noremoteplayback noplaybackrate"
           draggable={false}
           onContextMenu={(event) => event.preventDefault()}
-          preload="metadata"
+          preload="auto"
           className="h-full w-full object-cover"
           onClick={togglePlay}
           onPlay={() => setPlaying(true)}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ensureAutoplay } from '../lib/autoplay';
 import type { DrawerContent, DrawerMedia } from '../config/experienceConfig';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import { BrandLogo } from './BrandMarks';
@@ -114,6 +115,15 @@ function DrawerMediaBlock({ media, alt }: { media?: DrawerMedia; alt: string }) 
   const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
+    if (media?.kind !== 'video') return;
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    return ensureAutoplay(video);
+  }, [media?.kind, media?.src]);
+
+  useEffect(() => {
     const onChange = () => setFullscreen(Boolean(hostRef.current) && document.fullscreenElement === hostRef.current);
     document.addEventListener('fullscreenchange', onChange);
     document.addEventListener('webkitfullscreenchange', onChange);
@@ -187,7 +197,7 @@ function DrawerMediaBlock({ media, alt }: { media?: DrawerMedia; alt: string }) 
             controlsList="nodownload noremoteplayback noplaybackrate"
             draggable={false}
             onContextMenu={(event) => event.preventDefault()}
-            preload="metadata"
+            preload="auto"
             aria-label={alt}
             onClick={togglePlay}
             onPlay={() => setPlaying(true)}
