@@ -65,7 +65,7 @@
     {
       "id": "mila-nest",
       "slot": "[SECTION_2_ASSET]",
-      "navLabel": "MPHO EDITIONS",
+      "navLabel": "MILA NEST",
       "displayIndex": 2,
       "scrollVh": 170,
       "layout": "right",
@@ -75,24 +75,24 @@
         "accent": "#E5C99B",
         "light": false
       },
-      "eyebrow": "02 — Mpho Editions",
-      "title": "Mpho Editions",
+      "eyebrow": "02 — Mila Nest",
+      "title": "Mila Nest",
       "body": "LOCATED MINUTES FROM THE MOUNTAIN GORILLA HABITAT IN KINIGI. MILA NEST IS OUR FLAGSHIP CONSERVATION-LED SANCTUARY — OPENING LATE 2026 / EARLY 2027 WITH LOW-IMPACT STONE AND RECLAIMED WOOD ARCHITECTURE.",
       "cta": "Explore sanctuary",
       "drawer": {
-        "title": "Mpho Editions",
+        "title": "Mila Nest",
         "kicker": "About Us",
         "media": {
-          "kind": "image",
-          "src": "/images/1769694765994.jpg"
+          "kind": "video",
+          "src": ""
         },
         "fact": {
           "label": "The design",
-          "body": "Six low-impact suites are cut into a forested slope minutes from the mountain gorilla habitat  locally quarried volcanic stone, reclaimed eucalyptus, hand-thrown clay and lime plaster. Solar arrays, rainwater harvesting and a closed-loop water garden carry the property entirely off the grid."
+          "body": "Three low-impact suites are cut into a forested slope minutes from the mountain gorilla habitat  locally quarried volcanic stone, reclaimed eucalyptus, hand-thrown clay and lime plaster. Solar arrays, rainwater harvesting and a closed-loop water garden carry the property entirely off the grid."
         },
         "practice": {
           "label": "Privacy & opening",
-          "body": "No more than twelve guests at any time, with private terraces facing the Virunga peaks and no shared corridors. Mila Nest opens to founding guests in late 2026 / early 2027; the waitlist is limited to the first hundred names."
+          "body": "No more than Seven guests at any time, with private terraces facing the Virunga peaks and no shared corridors. Mila Nest opens to founding guests in late 2026 / early 2027; the waitlist is limited to the first hundred names."
         }
       }
     },
