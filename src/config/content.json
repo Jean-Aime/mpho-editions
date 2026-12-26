@@ -30,8 +30,8 @@
     }
   },
   "background": {
-    "kind": "video",
-    "src": "/videos/IMG_9381.mp4"
+    "kind": "image",
+    "src": "/images/MAP.jpg"
   },
   "chapters": [
     {
