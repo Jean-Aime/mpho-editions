@@ -99,7 +99,7 @@
     {
       "id": "skojet",
       "slot": "[SECTION_3_ASSET]",
-      "navLabel": "MPHO EDITIONS",
+      "navLabel": "Mpho Editions",
       "displayIndex": 3,
       "scrollVh": 170,
       "layout": "left",
@@ -110,8 +110,8 @@
         "light": false
       },
       "eyebrow": "03 — Mpho Editions",
-      "title": "Mpho Editions",
-      "body": "MPHO EDITIONS IS A CONSERVATION-LED COLLECTION OF EXCLUSIVE SAFARI LODGES, CAMPS AND PRIVATE RETREATS ACROSS AFRICA, INCLUDING OUR OWN LUXURY SANCTUARY, MILA NEST IN KINIGI RWANDA, UNITED BY A COMMITMENT TO EXCEPTIONAL WILDLIFE EXPERIENCES AND RESPONSIBLE TOURISM.",
+      "title": "MPHO EDITIONS",
+      "body": "MPHO EDITIONS IS A CONSERVATION-LED COLLECTION OF EXCLUSIVE SAFARI LODGES, CAMPS AND PRIVATE RETREATS ACROSS AFRICA. INCLUDING OUR OWN LUXURY SANCTUARY MILA NEST IN KINIGI RWANDA, UNITED BY A COMMITMENT TO EXCEPTIONAL WILDLIFE EXPERIENCES AND RESPONSIBLE TOURISM.",
       "cta": "View more",
       "drawer": {
         "title": " Mpho Editions",
@@ -121,8 +121,8 @@
           "src": "/images/Cyril_2.png"
         },
         "fact": {
-          "label": "The suites",
-          "body": "WHO WE ARE\n\nAn exclusive African collection of exceptional safari lodges, camps and private retreats, each offering a distinctive sense of place and meaningful connections with nature, wildlife and local communities. \n\nOur collection includes Mila Nest, our exclusive luxury sanctuary in Kinigi, Rwanda, reflecting our commitment to creating memorable experiences while celebrating the people, cultures and landscapes that make Africa extraordinary.\n\nOUR PHILOSOPHY\n\nWe believe in meaningful experiences, a strong sense of place and a natural balance between understated luxury and the environment. We value the people and communities who call these landscapes home, recognising that their prosperity, the restoration of forests and the protection of wildlife are all essential to preserving Africa’s natural heritage for generations to come.\n"
+          "label": "WHO WE ARE",
+          "body": "An exclusive African collection of exceptional safari lodges, camps and private retreats, each offering a distinctive sense of place and meaningful connections with wildlife and local communities. \n\nOur collection includes Mila Nest, our exclusive luxury sanctuary in Kinigi Rwanda reflecting our commitment to creating memorable experiences while celebrating the people, cultures and landscapes that make Africa extraordinary.\n\nOUR PHILOSOPHY\n\nWe believe in meaningful experiences, a strong sense of place and a natural balance between understated luxury and the environment. We value the people and communities who call these landscapes home, recognising that their prosperity, the restoration of forests and the protection of wildlife are all essential to preserving Africa’s natural heritage for generations to come.\n"
         },
         "practice": {
           "label": "VISION & MISSION",
@@ -145,7 +145,7 @@
       },
       "eyebrow": "04 — Conservation",
       "title": "CONSERVATION ",
-      "body": "WITH A 100-YEAR COMMITMENT TO CONSERVATION, WE ARE PASSIONATE ABOUT PROTECTING THE WILDLIFE, FORESTS, AND NATURAL BEAUTY SURROUNDING VOLCANOES NATIONAL PARK. THROUGH RESPONSIBLE HOSPITALITY, WE AIM TO SUPPORT LOCAL CONSERVATION EFFORTS, EMPOWER COMMUNITIES, AND HELP PRESERVE THIS EXTRAORDINARY LANDSCAPE FOR GENERATIONS TO COME.",
+      "body": "\nGUIDED BY A 100-YEAR COMMITMENT TO CONSERVATION, WE ARE DEDICATED TO PROTECTING AFRICA’S WILDLIFE, RESTORING FORESTS AND PRESERVING VITAL ECOSYSTEMS. THROUGH LONG-TERM PARTNERSHIPS AND COMMUNITY ENGAGEMENT, WE SEEK TO ENSURE THAT BOTH NATURE AND THE PEOPLE WHO DEPEND ON IT CAN THRIVE FOR GENERATIONS TO COME.",
       "cta": "Our impact",
       "drawer": {
         "title": "Conservation",
@@ -160,7 +160,7 @@
         },
         "practice": {
           "label": "The community",
-          "body": "A fixed 10%share of every stay funds the people who make the forest worth protecting — ranger patrols, indigenous tree nurseries, and scholarships for the children of Kinigi. A written impact statement accompanies every invoice."
+          "body": "Every stay contributes to the conservation of the natural landscapes surrounding our properties, with an ambition to allocate approximately 10% towards protecting wildlife, restoring forests and supporting local communities. \n\nThrough conservation initiatives, education and sustainable livelihoods, we aim to ensure that the places we call home continue to thrive alongside the people who protect them."
         }
       }
     },
@@ -185,15 +185,15 @@
         "kicker": "Daily rituals",
         "media": {
           "kind": "image",
-          "src": ""
+          "src": "/images/one-only-nyungwe-house-1024x682.jpg"
         },
         "fact": {
           "label": "The morning",
-          "body": "Tea is picked on the ridge above the lodge and steeped at your table as the mist lifts. There is no schedule before nine; breakfast arrives whenever you wake, and the only sound is the bamboo and the kettle."
+          "body": "\nAll our lodges and camps offer a range of morning wellness experiences and outdoor activities, from guided yoga, meditation and nature walks to stretching, forest bathing and locally inspired rituals. \n\nEach experience is designed to awaken the senses, restore balance and bring guests closer to their natural surroundings allowing every day to begin at its own pace.\n\n"
         },
         "practice": {
           "label": "The rhythm",
-          "body": "Afternoons belong to the botanical spa — eucalyptus steam, volcanic-stone massage, and a cold plunge fed by mountain runoff. Evenings end early, by the fire, with a single glass of Rwandan coffee and nothing on the agenda."
+          "body": "Afternoons invite moments of relaxation and renewal, from restorative spa treatments and soothing massages to refreshing dips in nature.\n\nDining follows a farm to table philosophy, bringing together fresh, locally sourced ingredients and seasonal produce in dishes inspired by the flavours and traditions of each destination. \n\nAs evening falls, guests can experience the richness of local culture through traditional performances, music and storytelling, alongside sundowners and fireside gatherings beneath the African sky. Each moment offers an opportunity to connect with the people, culture and natural beauty that make every destination unique."
         }
       }
     },
