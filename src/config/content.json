@@ -111,22 +111,22 @@
       },
       "eyebrow": "03 — Mpho Editions",
       "title": "Mpho Editions",
-      "body": "SKOJET BY MPHO EDITION OFFERS JUST FOUR PRIVATE SUITES IN MUSANZE — HOSTING A MAXIMUM OF EIGHT GUESTS AT A TIME WITH VOLCANO VIEWS, OUTDOOR SHOWERS, AND BESPOKE FARM-TO-TABLE DINING.",
-      "cta": "View suites",
+      "body": "MPHO EDITIONS IS A CONSERVATION-LED COLLECTION OF EXCLUSIVE SAFARI LODGES, CAMPS AND PRIVATE RETREATS ACROSS AFRICA, INCLUDING OUR OWN LUXURY SANCTUARY, MILA NEST IN KINIGI RWANDA, UNITED BY A COMMITMENT TO EXCEPTIONAL WILDLIFE EXPERIENCES AND RESPONSIBLE TOURISM.",
+      "cta": "View more",
       "drawer": {
         "title": " Mpho Editions",
-        "kicker": "Suite detail",
+        "kicker": "ABOUT US",
         "media": {
-          "kind": "video",
-          "src": "/videos/IMG_5047.mp4"
+          "kind": "image",
+          "src": "/images/Cyril_2.png"
         },
         "fact": {
           "label": "The suites",
-          "body": "Four private suites, each with a wood-burning hearth, a sunken stone bath and an open-air shower beneath the eucalyptus canopy. Every room faces the volcanoes; two connect for families travelling with children over twelve.\n"
+          "body": "WHO WE ARE\n\nAn exclusive African collection of exceptional safari lodges, camps and private retreats, each offering a distinctive sense of place and meaningful connections with nature, wildlife and local communities. \n\nOur collection includes Mila Nest, our exclusive luxury sanctuary in Kinigi, Rwanda, reflecting our commitment to creating memorable experiences while celebrating the people, cultures and landscapes that make Africa extraordinary.\n\nOUR PHILOSOPHY\n\nWe believe in meaningful experiences, a strong sense of place and a natural balance between understated luxury and the environment. We value the people and communities who call these landscapes home, recognising that their prosperity, the restoration of forests and the protection of wildlife are all essential to preserving Africa’s natural heritage for generations to come.\n"
         },
         "practice": {
-          "label": "Booking",
-          "body": "A maximum of eight guests keeps the house quiet and the guiding personal. Stays are booked directly with our reservations team, who arrange permits, transfers from Kigali and a private guide for the length of your visit."
+          "label": "VISION & MISSION",
+          "body": "OUR VISION\nTo contribute to the long term conservation and protection of more than three million acres of African landscapes over the next 100 years, safeguarding biodiversity, restoring natural ecosystems and preserving these vital habitats for future generations.\n\nOUR MISSION\nTo develop exceptional destinations that connect people with Africa’s natural heritage while advancing wildlife conservation, empowering local communities and promoting responsible stewardship of the landscapes in which we operate."
         }
       }
     },
