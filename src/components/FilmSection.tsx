@@ -129,11 +129,17 @@ export function FilmSection() {
 
   useEffect(() => {
     const onChange = () => setFullscreen(Boolean(document.fullscreenElement));
+    const onBegin = () => setFullscreen(true);
+    const onEnd = () => setFullscreen(false);
     document.addEventListener('fullscreenchange', onChange);
     document.addEventListener('webkitfullscreenchange', onChange);
+    document.addEventListener('webkitbeginfullscreen', onBegin);
+    document.addEventListener('webkitendfullscreen', onEnd);
     return () => {
       document.removeEventListener('fullscreenchange', onChange);
       document.removeEventListener('webkitfullscreenchange', onChange);
+      document.removeEventListener('webkitbeginfullscreen', onBegin);
+      document.removeEventListener('webkitendfullscreen', onEnd);
     };
   }, []);
 
@@ -238,7 +244,7 @@ export function FilmSection() {
           </button>
         ) : null}
 
-        <div className="absolute inset-x-0 bottom-0 z-[2] flex items-center justify-between gap-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pb-3 pt-10 sm:px-4 sm:pb-4">
+        <div className="film-bar absolute inset-x-0 bottom-0 z-[2] flex items-center justify-between gap-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pb-3 pt-10 sm:px-4 sm:pb-4">
           <div className="flex items-center gap-1.5">
             <ControlButton onClick={togglePlay} label={playing ? 'Pause video' : 'Play video'}>
               {playing ? <PauseIcon /> : <PlayIcon />}

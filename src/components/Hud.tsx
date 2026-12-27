@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { brand, chapters, indexItems, stay } from '../config/experienceConfig';
 import { getScrollVersion, scrollState, subscribeScroll } from '../lib/scroll';
 import { scrollToTop } from '../scroll/ScrollManager';
@@ -37,16 +37,6 @@ export function Hud({ sound, onToggleSound, onOpenInquiry }: HudProps) {
   const activeItem = indexItems.find((item) => item.id === activeId);
   const currentIndex = activeItem?.index ?? 1;
   const total = indexItems.length;
-
-  // Phones and short screens fold the compact index when the chapter changes;
-  // tablets keep it open until the visitor folds it.
-  useEffect(() => {
-    if (
-      window.matchMedia('(max-width: 639px), (max-height: 620px)').matches
-    ) {
-      setIndexOpen(false);
-    }
-  }, [activeId]);
 
   const ink = light ? 'text-[#0C1713]' : 'text-white';
   const softBorder = light ? 'border-[#0C1713]/15' : 'border-white/15';

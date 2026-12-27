@@ -125,11 +125,17 @@ function DrawerMediaBlock({ media, alt }: { media?: DrawerMedia; alt: string }) 
 
   useEffect(() => {
     const onChange = () => setFullscreen(Boolean(hostRef.current) && document.fullscreenElement === hostRef.current);
+    const onBegin = () => setFullscreen(true);
+    const onEnd = () => setFullscreen(false);
     document.addEventListener('fullscreenchange', onChange);
     document.addEventListener('webkitfullscreenchange', onChange);
+    document.addEventListener('webkitbeginfullscreen', onBegin);
+    document.addEventListener('webkitendfullscreen', onEnd);
     return () => {
       document.removeEventListener('fullscreenchange', onChange);
       document.removeEventListener('webkitfullscreenchange', onChange);
+      document.removeEventListener('webkitbeginfullscreen', onBegin);
+      document.removeEventListener('webkitendfullscreen', onEnd);
     };
   }, []);
 
