@@ -416,6 +416,13 @@
   .chapter-layout--right {
     padding-right: 7vw;
   }
+
+  /* Keep long chapter titles such as "MPHO EDITIONS" on one line on
+     computers, the same way they read on phones. The body stays narrow. */
+  .chapter-layout--right .chapter-copy--right,
+  .chapter-layout--left .chapter-copy--left {
+    max-width: 640px !important;
+  }
 }
 
 .chapter-copy--right {
