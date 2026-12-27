@@ -110,7 +110,7 @@
         "light": false
       },
       "eyebrow": "03 — Mpho Editions",
-      "title": "MPHO EDITIONS",
+      "title": "Mpho Editions",
       "body": "MPHO EDITIONS IS A CONSERVATION-LED COLLECTION OF EXCLUSIVE SAFARI LODGES, CAMPS AND PRIVATE RETREATS ACROSS AFRICA. INCLUDING OUR OWN LUXURY SANCTUARY MILA NEST IN KINIGI RWANDA, UNITED BY A COMMITMENT TO EXCEPTIONAL WILDLIFE EXPERIENCES AND RESPONSIBLE TOURISM.",
       "cta": "View more",
       "drawer": {
@@ -144,7 +144,7 @@
         "light": false
       },
       "eyebrow": "04 — Conservation",
-      "title": "CONSERVATION ",
+      "title": "Conservation",
       "body": "\nGUIDED BY A 100-YEAR COMMITMENT TO CONSERVATION, WE ARE DEDICATED TO PROTECTING AFRICA’S WILDLIFE, RESTORING FORESTS AND PRESERVING VITAL ECOSYSTEMS. THROUGH LONG-TERM PARTNERSHIPS AND COMMUNITY ENGAGEMENT, WE SEEK TO ENSURE THAT BOTH NATURE AND THE PEOPLE WHO DEPEND ON IT CAN THRIVE FOR GENERATIONS TO COME.",
       "cta": "Our impact",
       "drawer": {
@@ -521,7 +521,7 @@
   "footer": {
     "left": "Mpho Editions — Kinigi, Musanze, Rwanda",
     "center": "Sustainability & Transparency",
-    "right": "16 Destinations • 6 Continents",
+    "right": " Destination - RWANDA•  Continent - AFRICA",
     "copyright": "© {year} {brand}. All rights reserved.",
     "socials": [
       {
@@ -530,11 +530,7 @@
       },
       {
         "label": "Facebook",
-        "url": "https://www.facebook.com/"
-      },
-      {
-        "label": "X (Twitter)",
-        "url": "https://x.com/"
+        "url": "https://www.facebook.com/share/1FYw9nn7am/?mibextid=wwXIfr"
       }
     ]
   },
