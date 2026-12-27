@@ -492,7 +492,7 @@
     ],
     "rates": {
       "suiteNightly": 1314,
-      "guestNightly": 28,
+      "guestNightly": 7,
       "permitFee": 1500,
       "ritualFee": 280,
       "conservationRate": 0
