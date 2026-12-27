@@ -491,11 +491,11 @@
       }
     ],
     "rates": {
-      "suiteNightly": 1450,
-      "guestNightly": 260,
+      "suiteNightly": 1314,
+      "guestNightly": 28,
       "permitFee": 1500,
-      "ritualFee": 180,
-      "conservationRate": 0.12
+      "ritualFee": 280,
+      "conservationRate": 0
     },
     "suitesPerProperty": 4,
     "seasonWindow": {
