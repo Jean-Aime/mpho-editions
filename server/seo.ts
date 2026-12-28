@@ -336,7 +336,7 @@ export function buildAdminCsp(siteUrl: string, publishableKey?: string): string 
     // protected by Clerk sign-in and an approved-user allowlist on the API.
     `script-src 'self' 'unsafe-inline' ${clerkScriptSources}`,
     "style-src 'self' 'unsafe-inline'",
-    `font-src 'self' data: ${clerkHosts.join(' ')} https://*.clerk.accounts.dev https://*.clerk.com`.trim(),
+    `font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com ${clerkHosts.join(' ')} https://*.clerk.accounts.dev https://*.clerk.com`.trim(),
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
     `connect-src 'self' ${clerkBase} https://clerk-telemetry.com https://*.clerk-telemetry.com https://img.clerk.com https://vercel.com https://*.vercel-storage.com`,

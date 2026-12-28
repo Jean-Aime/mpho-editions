@@ -580,7 +580,10 @@ const video = (path: string, kindPath: string, label: string, hint?: string): Fi
 /*  Panel schema                                                              */
 /* -------------------------------------------------------------------------- */
 
-type ModalEntry = { kind: 'chapter'; index: number } | { kind: 'skill'; index: number };
+type ModalEntry =
+  | { kind: 'chapter'; index: number }
+  | { kind: 'skill'; index: number }
+  | { kind: 'group'; id: string };
 
 function chapterSectionLabel(chapter: Record<string, any>, index: number): string {
   const slot = String(chapter.slot ?? '');
@@ -758,10 +761,13 @@ function buildGroups(content: Content): Group[] {
     label: `${currency.code} — ${currency.symbol}`,
   }));
 
+  const stayControls = (content.stay?.controls ?? []) as Array<{ id: string }>;
+
   groups.push({
-    id: 'stay-copy',
+    id: 'stay',
     kicker: 'Section 7',
-    title: 'Stay estimator — copy',
+    title: 'Stay estimator — copy, fields & prices',
+    note: 'Everything for the stay estimator in one place: the words, the sliders and the prices. Each slider has a lowest value, a starting value and a highest value. Set the lowest value to 1 so a solo guest can start from 1 night or 1 guest.',
     fields: [
       text('stay.navLabel', 'Index label'),
       text('stay.eyebrow', 'Eyebrow'),
@@ -772,31 +778,30 @@ function buildGroups(content: Content): Group[] {
       { path: 'stay.defaultCurrency', label: 'Default currency', kind: 'select', options: currencyOptions },
       area('stay.inclusions', 'Inclusions line'),
       area('stay.disclaimer', 'Disclaimer'),
-    ],
-  });
-
-  groups.push({
-    id: 'stay-fields',
-    kicker: 'Section 7',
-    title: 'Stay estimator — fields',
-    fields: [
       text('stay.seasonWindow.standard', 'Season window — standard'),
       text('stay.seasonWindow.buyout', 'Season window — full buyout'),
-      ...((content.stay?.controls ?? []) as Array<{ id: string }>).flatMap((_control, i) => [
-        text(`stay.controls.${i}.label`, `Control ${i + 1} — label`),
-        text(`stay.controls.${i}.unit`, `Control ${i + 1} — unit`),
+      ...stayControls.flatMap((_control, i) => [
+        text(`stay.controls.${i}.label`, `Slider ${i + 1} — label`),
+        text(`stay.controls.${i}.unit`, `Slider ${i + 1} — unit`),
+        numberField(
+          `stay.controls.${i}.min`,
+          `Slider ${i + 1} — lowest value`,
+          '1',
+          'The first value the visitor can pick. Use 1 to start at 1 night or 1 guest.',
+        ),
+        numberField(`stay.controls.${i}.defaultValue`, `Slider ${i + 1} — starting value`, '1'),
+        numberField(`stay.controls.${i}.max`, `Slider ${i + 1} — highest value`, '1'),
+        numberField(`stay.controls.${i}.step`, `Slider ${i + 1} — step`, '1'),
       ]),
       ...((content.stay?.results ?? []) as Array<{ id: string }>).flatMap((_result, i) => [
         text(`stay.results.${i}.label`, `Summary row ${i + 1} — label`),
       ]),
-    ],
-  });
-
-  groups.push({
-    id: 'stay-rates',
-    kicker: 'Section 7',
-    title: 'Stay estimator — prices',
-    fields: [
+      numberField(
+        'stay.suitesPerProperty',
+        'Suites in the property',
+        '1',
+        'Used by the “Sanctuary Exclusivity” row to work out the share of the property.',
+      ),
       numberField('stay.rates.suiteNightly', 'Suite per night (USD)', '10'),
       numberField('stay.rates.guestNightly', 'Guest per night (USD)', '10'),
       numberField('stay.rates.permitFee', 'Gorilla permit (USD)', '10'),
@@ -1515,6 +1520,22 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
         );
       }
 
+      if (entry.kind === 'group') {
+        const groupEntry = groups.find((item) => item.id === entry.id);
+        if (!groupEntry) return null;
+        return (
+          <AdminModal
+            key={`group-${depth}-${groupEntry.id}`}
+            kicker={groupEntry.kicker}
+            title={groupEntry.title}
+            note={groupEntry.note}
+            onClose={onClose}
+          >
+            <div className="fields modal-fields">{groupEntry.fields.map(renderField)}</div>
+          </AdminModal>
+        );
+      }
+
       const skills = Array.isArray(content.skills)
         ? (content.skills as Array<Record<string, any>>)
         : [];
@@ -1570,7 +1591,11 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
               key={entry.id}
               type="button"
               className={entry.id === group.id ? 'active' : ''}
-              onClick={() => setActiveId(entry.id)}
+              aria-haspopup="dialog"
+              onClick={() => {
+                setActiveId(entry.id);
+                setModals((current) => [...current, { kind: 'group', id: entry.id }]);
+              }}
             >
               <span className="nav-index">{String(groups.indexOf(entry) + 1).padStart(2, '0')}</span>
               <span className="side-title">{entry.title}</span>
@@ -1688,7 +1713,21 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
                 {group.fields.length} {group.fields.some((field) => field.kind === 'chapters') ? 'LIST' : 'FIELDS'}
               </span>
             </div>
-            <div className="fields">{group.fields.map(renderField)}</div>
+            <div className="section-open-card">
+              <p>
+                This section opens in a window, the same way story chapters open. Your edits stay in
+                the draft until you press Save changes.
+              </p>
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() =>
+                  setModals((current) => [...current, { kind: 'group', id: group.id }])
+                }
+              >
+                Open {group.title} <span aria-hidden="true">↗</span>
+              </button>
+            </div>
             <div className="form-footer">
               <span>{dirty ? 'You have unpublished edits.' : 'Your content is up to date.'}</span>
               <button

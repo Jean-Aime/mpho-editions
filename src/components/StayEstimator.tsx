@@ -14,7 +14,7 @@ export function StayEstimator() {
   const defaults = useMemo(
     () =>
       stay.controls.reduce((acc, control) => {
-        acc[control.id] = control.defaultValue;
+        acc[control.id] = clamp(control.defaultValue, control.min, control.max);
         return acc;
       }, {} as StayValues),
     [],
