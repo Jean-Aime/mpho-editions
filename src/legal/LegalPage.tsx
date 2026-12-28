@@ -164,8 +164,8 @@ export function LegalPage() {
 
           <h3>Information on this site</h3>
           <p>
-            This website gives general information about Mpho Editions, Mila Nest, Skojet Boutique
-            and related experiences. Prices, dates and stay estimates are indicative only. They are
+            This website gives general information about Mpho Editions, Mila Nest and related
+            experiences. Prices, dates and stay estimates are indicative only. They are
             not a booking offer. Permits, rooms and dates depend on availability and are confirmed
             only by our reservations team.
           </p>

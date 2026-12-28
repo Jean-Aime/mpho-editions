@@ -17,10 +17,6 @@
       {
         "code": "Mila Nest",
         "label": "Mila Nest"
-      },
-      {
-        "code": "Skojet",
-        "label": "Mila Nest"
       }
     ],
     "defaultRegion": "Kinigi, RW",
@@ -97,7 +93,7 @@
       }
     },
     {
-      "id": "skojet",
+      "id": "mpho-editions",
       "slot": "[SECTION_3_ASSET]",
       "navLabel": "Mpho Editions",
       "displayIndex": 3,
@@ -509,7 +505,7 @@
     },
     "suitesPerProperty": 4,
     "seasonWindow": {
-      "standard": "Mila Nest Preview / Skojet Open Now",
+      "standard": "Mila Nest Preview",
       "buyout": "Full Buyout · Mila Nest Preview"
     },
     "inclusions": "Includes suites, all dining, guiding and transfers within Musanze.",

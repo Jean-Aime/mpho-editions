@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { stay, type StayControl, type StayResultId } from '../config/experienceConfig';
+
+interface StayEstimatorProps {
+  /** Sends a plain-text copy of the current estimate to the inquiry form. */
+  onSummary?: (text: string) => void;
+}
 import { computeStay, type StayValues } from '../lib/stay';
 import { currencyAmount } from '../lib/format';
 import { setZone } from '../lib/scroll';
@@ -10,7 +15,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  * Section 7 — the decoupled Private Stay & Retreat Estimator.
  * Set `stay.enableCalculator` to false to flow Section 6 straight into Section 8.
  */
-export function StayEstimator() {
+export function StayEstimator({ onSummary }: StayEstimatorProps = {}) {
   const defaults = useMemo(
     () =>
       stay.controls.reduce((acc, control) => {
@@ -39,6 +44,20 @@ export function StayEstimator() {
 
   const currency = stay.currencies.find((entry) => entry.code === currencyCode) ?? stay.currencies[0];
   const summary = computeStay(values, currency);
+
+  const resultLabel = (id: StayResultId, fallback: string) =>
+    stay.results.find((result) => result.id === id)?.label ?? fallback;
+
+  useEffect(() => {
+    if (!onSummary) return;
+    const parts = stay.controls.map(
+      (control) => `${values[control.id] ?? control.defaultValue} ${control.unit}`,
+    );
+    onSummary(
+      `${parts.join(' · ')} — ${resultLabel('estimate', 'Estimated stay')}: ${currencyAmount(summary.estimate, currency)} ${currency.code}; ${resultLabel('conservation', 'Conservation contribution')}: ${currencyAmount(summary.conservation, currency)} ${currency.code}; ${resultLabel('exclusivity', 'Exclusivity')}: ${summary.exclusivity}; ${resultLabel('season', 'Season window')}: ${summary.seasonWindow}.`,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [values, currencyCode, onSummary]);
 
   const setValue = (control: StayControl, next: number) => {
     if (!Number.isFinite(next)) return;

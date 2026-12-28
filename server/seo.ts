@@ -5,7 +5,7 @@ export const FALLBACK_SITE_URL = 'https://www.mpho-editions.com';
 const SITE_NAME = 'Mpho Editions';
 const SITE_TITLE = 'Mpho Editions — Sanctuaries in Kinigi, Rwanda';
 const SITE_DESCRIPTION =
-  "An ultra-intimate collection of conservation-led sanctuaries at the foot of Rwanda's Volcanoes National Park. Mila Nest and Skojet by Mpho Editions, Kinigi.";
+  "An ultra-intimate collection of conservation-led sanctuaries at the foot of Rwanda's Volcanoes National Park. Mila Nest by Mpho Editions, Kinigi.";
 const OG_IMAGE_PATH = '/images/og-image.jpg';
 const OG_IMAGE_ALT =
   'A Virunga volcano rising above mist and forest at sunrise, with the Mpho Editions wordmark.';
@@ -241,7 +241,7 @@ export function buildIndexHead(
     `<meta name="description" content="${escapeHtml(SITE_DESCRIPTION)}" />`,
     `<meta name="author" content="${escapeHtml(name)}" />`,
     '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />',
-    `<meta name="keywords" content="Mpho Editions, Mila Nest, Skojet Boutique, Kinigi, Rwanda, Volcanoes National Park, Virunga, gorilla trekking, conservation-led sanctuaries, slow living, luxury lodges Rwanda" />`,
+    `<meta name="keywords" content="Mpho Editions, Mila Nest, Kinigi, Rwanda, Volcanoes National Park, Virunga, gorilla trekking, conservation-led sanctuaries, slow living, luxury lodges Rwanda" />`,
     `<meta name="theme-color" content="${THEME_COLOR}" />`,
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
     iconTags(),

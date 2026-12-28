@@ -95,7 +95,7 @@ export function computeStay(values: StayValues, currency: Currency): StaySummary
       ? 'Private Sanctuary'
       : fullBuyout
         ? 'Full Private Buyout'
-        : `${Math.round((suites / perProperty) * 100)}% of Property`;
+        : `${Math.min(100, Math.round((suites / perProperty) * 100))}% of Property`;
 
   return {
     exclusivity,

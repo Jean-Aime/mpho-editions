@@ -24,6 +24,7 @@ export default function App() {
   const [sound, setSound] = useState(false);
   const [drawer, setDrawer] = useState<DrawerContent | null>(null);
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [stayBrief, setStayBrief] = useState('');
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
 
   useEffect(() => {
@@ -93,7 +94,7 @@ export default function App() {
 
       <main id="main" className="relative z-10">
         <PinnedChapters onOpenDrawer={setDrawer} />
-        {stay.enableCalculator ? <StayEstimator /> : null}
+        {stay.enableCalculator ? <StayEstimator onSummary={setStayBrief} /> : null}
         <FilmSection />
         <FinalSection
           onOpenDrawer={setDrawer}
@@ -110,7 +111,11 @@ export default function App() {
 
       <DetailDrawer content={drawer} onClose={() => setDrawer(null)} />
 
-      <InquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
+      <InquiryModal
+        open={inquiryOpen}
+        onClose={() => setInquiryOpen(false)}
+        stayBrief={stayBrief}
+      />
 
       <CookieConsent
         active={entered}

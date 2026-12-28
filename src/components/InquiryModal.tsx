@@ -6,16 +6,18 @@ import { BrandLogo } from './BrandMarks';
 interface InquiryModalProps {
   open: boolean;
   onClose: () => void;
+  /** Current stay planner estimate, sent with the inquiry. */
+  stayBrief?: string;
 }
 
-const PROPERTIES = ['Skojet Boutique Hotel', 'Mila Nest Waitlist'];
+const PROPERTIES = ['Mila Nest'];
 
 const fieldClass =
   'mt-2 min-h-[44px] w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-[16px] text-[#F5F3EE] outline-none transition-colors placeholder:text-white/30 focus:border-[#E5C99B]/60 sm:text-[15px]';
 const labelClass = 'font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#E5C99B]/75';
 
 /** Private inquiry modal opened from the Section 8 CTA (and the HUD pill). */
-export function InquiryModal({ open, onClose }: InquiryModalProps) {
+export function InquiryModal({ open, onClose, stayBrief = '' }: InquiryModalProps) {
   const [sent, setSent] = useState(false);
   const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle');
   const [error, setError] = useState('');
@@ -54,7 +56,17 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
       const response = await fetch('/api/inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, property, arrival, departure, message, website }),
+        body: JSON.stringify({
+          name,
+          email,
+          property,
+          arrival,
+          departure,
+          message: stayBrief
+            ? [message.trim(), `Stay planner: ${stayBrief}`].filter(Boolean).join('\n\n')
+            : message,
+          website,
+        }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: unknown };
       if (!response.ok) {
@@ -224,6 +236,13 @@ export function InquiryModal({ open, onClose }: InquiryModalProps) {
                   className={`${fieldClass} min-h-[96px] resize-none`}
                 />
               </label>
+
+              {stayBrief ? (
+                <div className="mt-5 rounded-xl border border-[#E5C99B]/20 bg-[#E5C99B]/[0.06] px-4 py-3">
+                  <span className={labelClass}>Your stay planner estimate</span>
+                  <p className="mt-1.5 text-[12px] leading-[1.6] text-[#F5F3EE]/75">{stayBrief}</p>
+                </div>
+              ) : null}
 
               <input
                 type="text"

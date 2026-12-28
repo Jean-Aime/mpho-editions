@@ -862,7 +862,7 @@ function buildGroups(content: Content): Group[] {
     id: 'stay',
     kicker: 'Section 7',
     title: 'Stay estimator — copy, sliders & prices',
-    note: 'Everything for the stay estimator in one place: the words, the sliders and the prices. Press a slider to change it, or remove it. Add a slider for a solo guest (start at 1) or a couple (start at 2).',
+    note: 'Everything for the stay estimator in one place: the words, the sliders and the prices. Every estimate, contribution and exclusivity share is worked out from the prices and numbers you set here. Press a slider to change it, or remove it. Add a slider for a solo guest (start at 1) or a couple (start at 2).',
     fields: [
       text('stay.navLabel', 'Index label'),
       text('stay.eyebrow', 'Eyebrow'),
