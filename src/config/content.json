@@ -425,6 +425,8 @@
       {
         "id": "nights",
         "label": "Number of nights",
+        "role": "nights",
+        "price": 0,
         "min": 1,
         "max": 14,
         "step": 1,
@@ -434,6 +436,8 @@
       {
         "id": "guests",
         "label": "Number of guests",
+        "role": "per-night",
+        "price": 7,
         "min": 1,
         "max": 8,
         "step": 1,
@@ -443,6 +447,8 @@
       {
         "id": "suites",
         "label": "Private suites required",
+        "role": "suites",
+        "price": 1314,
         "min": 1,
         "max": 4,
         "step": 1,
@@ -452,6 +458,8 @@
       {
         "id": "permits",
         "label": "Gorilla trekking permits",
+        "role": "once",
+        "price": 1500,
         "min": 0,
         "max": 8,
         "step": 1,
@@ -461,6 +469,8 @@
       {
         "id": "rituals",
         "label": "Curated spa & dining rituals",
+        "role": "once",
+        "price": 280,
         "min": 1,
         "max": 10,
         "step": 1,

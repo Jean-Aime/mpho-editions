@@ -116,7 +116,10 @@ export interface Skill {
   practice: DrawerBlock;
 }
 
-export type StayFieldId = 'nights' | 'guests' | 'suites' | 'permits' | 'rituals';
+export type StayFieldId = string;
+
+/** How one slider adds to the estimate. */
+export type StayRole = 'nights' | 'per-night' | 'suites' | 'once' | 'none';
 
 export interface StayControl {
   id: StayFieldId;
@@ -127,6 +130,10 @@ export interface StayControl {
   defaultValue: number;
   /** tiny unit shown beside the value badge */
   unit: string;
+  /** how this slider adds to the price (defaults by id for older content) */
+  role?: StayRole;
+  /** price in USD for one unit of this slider */
+  price?: number;
 }
 
 export type StayResultId = 'exclusivity' | 'estimate' | 'conservation' | 'season';

@@ -16,7 +16,8 @@ type Kind =
   | 'media'
   | 'socials'
   | 'chapters'
-  | 'skills';
+  | 'skills'
+  | 'staySliders';
 type MediaKind = 'image' | 'video';
 
 interface SocialLink {
@@ -583,7 +584,103 @@ const video = (path: string, kindPath: string, label: string, hint?: string): Fi
 type ModalEntry =
   | { kind: 'chapter'; index: number }
   | { kind: 'skill'; index: number }
+  | { kind: 'staySlide'; index: number }
   | { kind: 'group'; id: string };
+
+const STAY_ROLE_OPTIONS = [
+  { value: 'nights', label: 'Nights — sets how many nights the stay lasts' },
+  { value: 'per-night', label: 'Price per night — price × value × nights' },
+  { value: 'suites', label: 'Suites — price per night, and counts for exclusivity' },
+  { value: 'once', label: 'One-off fee — price × value' },
+  { value: 'none', label: 'No price — only shows a number' },
+];
+
+const STAY_ROLE_LABELS: Record<string, string> = {
+  nights: 'sets the nights',
+  'per-night': 'price per night',
+  suites: 'price per night · counts for exclusivity',
+  once: 'one-off fee',
+  none: 'no price',
+};
+
+const STAY_PRESETS = [
+  {
+    key: 'nights',
+    button: 'Nights',
+    label: 'Number of nights',
+    unit: 'nights',
+    min: 1,
+    max: 14,
+    defaultValue: 4,
+    role: 'nights',
+    rate: '',
+  },
+  {
+    key: 'guests',
+    button: 'Guests',
+    label: 'Number of guests',
+    unit: 'guests',
+    min: 1,
+    max: 8,
+    defaultValue: 2,
+    role: 'per-night',
+    rate: 'guestNightly',
+  },
+  {
+    key: 'suites',
+    button: 'Suites',
+    label: 'Private suites required',
+    unit: 'suites',
+    min: 1,
+    max: 4,
+    defaultValue: 1,
+    role: 'suites',
+    rate: 'suiteNightly',
+  },
+  {
+    key: 'permits',
+    button: 'Permits',
+    label: 'Gorilla trekking permits',
+    unit: 'permits',
+    min: 0,
+    max: 8,
+    defaultValue: 2,
+    role: 'once',
+    rate: 'permitFee',
+  },
+  {
+    key: 'rituals',
+    button: 'Rituals',
+    label: 'Curated spa & dining rituals',
+    unit: 'rituals',
+    min: 1,
+    max: 10,
+    defaultValue: 3,
+    role: 'once',
+    rate: 'ritualFee',
+  },
+  {
+    key: 'blank',
+    button: 'Blank slider',
+    label: 'New slider',
+    unit: 'units',
+    min: 1,
+    max: 5,
+    defaultValue: 1,
+    role: 'none',
+    rate: '',
+  },
+];
+
+function describeStayControl(control: Record<string, any>): string {
+  const role = String(control.role ?? 'none');
+  const price = Number(control.price ?? 0);
+  const pricing =
+    role === 'none' ? 'no price' : `${STAY_ROLE_LABELS[role] ?? role} · $${price.toLocaleString()}`;
+  return `${control.min ?? 0}–${control.max ?? 0} ${control.unit ?? ''} · starts at ${
+    control.defaultValue ?? 0
+  } · ${pricing}`;
+}
 
 function chapterSectionLabel(chapter: Record<string, any>, index: number): string {
   const slot = String(chapter.slot ?? '');
@@ -761,13 +858,11 @@ function buildGroups(content: Content): Group[] {
     label: `${currency.code} — ${currency.symbol}`,
   }));
 
-  const stayControls = (content.stay?.controls ?? []) as Array<{ id: string }>;
-
   groups.push({
     id: 'stay',
     kicker: 'Section 7',
-    title: 'Stay estimator — copy, fields & prices',
-    note: 'Everything for the stay estimator in one place: the words, the sliders and the prices. Each slider has a lowest value, a starting value and a highest value. Set the lowest value to 1 so a solo guest can start from 1 night or 1 guest.',
+    title: 'Stay estimator — copy, sliders & prices',
+    note: 'Everything for the stay estimator in one place: the words, the sliders and the prices. Press a slider to change it, or remove it. Add a slider for a solo guest (start at 1) or a couple (start at 2).',
     fields: [
       text('stay.navLabel', 'Index label'),
       text('stay.eyebrow', 'Eyebrow'),
@@ -780,19 +875,12 @@ function buildGroups(content: Content): Group[] {
       area('stay.disclaimer', 'Disclaimer'),
       text('stay.seasonWindow.standard', 'Season window — standard'),
       text('stay.seasonWindow.buyout', 'Season window — full buyout'),
-      ...stayControls.flatMap((_control, i) => [
-        text(`stay.controls.${i}.label`, `Slider ${i + 1} — label`),
-        text(`stay.controls.${i}.unit`, `Slider ${i + 1} — unit`),
-        numberField(
-          `stay.controls.${i}.min`,
-          `Slider ${i + 1} — lowest value`,
-          '1',
-          'The first value the visitor can pick. Use 1 to start at 1 night or 1 guest.',
-        ),
-        numberField(`stay.controls.${i}.defaultValue`, `Slider ${i + 1} — starting value`, '1'),
-        numberField(`stay.controls.${i}.max`, `Slider ${i + 1} — highest value`, '1'),
-        numberField(`stay.controls.${i}.step`, `Slider ${i + 1} — step`, '1'),
-      ]),
+      {
+        path: 'stay.controls',
+        label: 'Sanctuary stay sliders',
+        kind: 'staySliders',
+        hint: 'Press Edit on a slider to change its words, its range or its price. Remove takes it off the estimator. Set the lowest value to 1 and the starting value to 1 for a solo guest, or 2 for a couple.',
+      },
       ...((content.stay?.results ?? []) as Array<{ id: string }>).flatMap((_result, i) => [
         text(`stay.results.${i}.label`, `Summary row ${i + 1} — label`),
       ]),
@@ -802,11 +890,12 @@ function buildGroups(content: Content): Group[] {
         '1',
         'Used by the “Sanctuary Exclusivity” row to work out the share of the property.',
       ),
-      numberField('stay.rates.suiteNightly', 'Suite per night (USD)', '10'),
-      numberField('stay.rates.guestNightly', 'Guest per night (USD)', '10'),
-      numberField('stay.rates.permitFee', 'Gorilla permit (USD)', '10'),
-      numberField('stay.rates.ritualFee', 'Ritual fee (USD)', '10'),
-      numberField('stay.rates.conservationRate', 'Conservation share (0–1)', '0.01'),
+      numberField(
+        'stay.rates.conservationRate',
+        'Conservation share (0–1)',
+        '0.01',
+        'The part of every stay that goes to conservation. Use 0.12 for 12%.',
+      ),
       ...currencies.flatMap((currency, i) => [
         text(`stay.currencies.${i}.symbol`, `${currency.code} — symbol`),
         numberField(`stay.currencies.${i}.rate`, `${currency.code} — rate`, '0.01'),
@@ -1104,6 +1193,67 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
     setModals((current) => current.filter((entry) => entry.kind !== 'skill'));
   };
 
+  const addStaySlide = (presetKey: string) => {
+    if (!content) return;
+    const controls = Array.isArray(content.stay?.controls)
+      ? (content.stay.controls as Array<Record<string, any>>)
+      : [];
+    const rates = (content.stay?.rates ?? {}) as Record<string, unknown>;
+    const preset = STAY_PRESETS.find((entry) => entry.key === presetKey) ?? STAY_PRESETS[STAY_PRESETS.length - 1];
+    const usedIds = new Set(controls.map((control) => String(control.id)));
+    let suffix = 1;
+    while (usedIds.has(`slider-${suffix}`)) suffix += 1;
+    const next = controls.map((control) => ({ ...control }));
+    next.push({
+      id: `slider-${suffix}`,
+      label: preset.label,
+      unit: preset.unit,
+      min: preset.min,
+      max: preset.max,
+      step: 1,
+      defaultValue: preset.defaultValue,
+      role: preset.role,
+      price: preset.rate ? Number(rates[preset.rate] ?? 0) : 0,
+    });
+    update('stay.controls', next);
+    setModals((current) => [...current, { kind: 'staySlide', index: next.length - 1 }]);
+  };
+
+  const removeStaySlide = (index: number) => {
+    if (!content) return;
+    const controls = Array.isArray(content.stay?.controls)
+      ? (content.stay.controls as Array<Record<string, any>>)
+      : [];
+    const control = controls[index];
+    if (!control || controls.length <= 1) return;
+    const name = String(control.label ?? 'this slider');
+    if (
+      !window.confirm(
+        `Remove the slider "${name}"? It disappears from the stay estimator after you press Save changes.`,
+      )
+    ) {
+      return;
+    }
+    update(
+      'stay.controls',
+      controls.filter((_, i) => i !== index).map((entry) => ({ ...entry })),
+    );
+    setModals((current) => current.filter((entry) => entry.kind !== 'staySlide'));
+  };
+
+  const moveStaySlide = (index: number, direction: -1 | 1) => {
+    if (!content) return;
+    const controls = Array.isArray(content.stay?.controls)
+      ? (content.stay.controls as Array<Record<string, any>>)
+      : [];
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= controls.length) return;
+    const next = controls.map((entry) => ({ ...entry }));
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    update('stay.controls', next);
+  };
+
   const save = async () => {
     if (!content) return;
     setStatus({ tone: 'busy', text: 'Saving…' });
@@ -1373,6 +1523,86 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
       );
     }
 
+    if (field.kind === 'staySliders') {
+      const controls = Array.isArray(content.stay?.controls)
+        ? (content.stay.controls as Array<Record<string, any>>)
+        : [];
+      return (
+        <div className="field item-editor" key={field.path}>
+          <span className="field-label">{field.label}</span>
+          {controls.length === 0 ? (
+            <p className="hint social-empty">
+              No sliders yet. Add one below so visitors can build a stay.
+            </p>
+          ) : (
+            <div className="item-list">
+              {controls.map((control, index) => (
+                <div className="item-row" key={`${String(control.id)}-${index}`}>
+                  <span className="item-num">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="item-main">
+                    <strong>{String(control.label ?? 'Slider')}</strong>
+                    <span>{describeStayControl(control)}</span>
+                  </span>
+                  <span className="item-move">
+                    <button
+                      type="button"
+                      className="btn ghost item-move-btn"
+                      aria-label={`Move ${String(control.label ?? 'slider')} up`}
+                      disabled={index === 0}
+                      onClick={() => moveStaySlide(index, -1)}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      className="btn ghost item-move-btn"
+                      aria-label={`Move ${String(control.label ?? 'slider')} down`}
+                      disabled={index === controls.length - 1}
+                      onClick={() => moveStaySlide(index, 1)}
+                    >
+                      ↓
+                    </button>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() =>
+                      setModals((current) => [...current, { kind: 'staySlide', index }])
+                    }
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn ghost item-remove"
+                    disabled={controls.length <= 1}
+                    title={controls.length <= 1 ? 'Keep at least one slider' : undefined}
+                    onClick={() => removeStaySlide(index)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="stay-add-row">
+            <span className="stay-add-label">Add a slider</span>
+            {STAY_PRESETS.map((preset) => (
+              <button
+                key={preset.key}
+                type="button"
+                className="btn ghost stay-add"
+                onClick={() => addStaySlide(preset.key)}
+              >
+                + {preset.button}
+              </button>
+            ))}
+          </div>
+          {field.hint ? <p className="hint">{field.hint}</p> : null}
+        </div>
+      );
+    }
+
     if (field.kind === 'socials') {
       const rawSocials = getValue(content, field.path);
       const socials: SocialLink[] = Array.isArray(rawSocials)
@@ -1532,6 +1762,76 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
             onClose={onClose}
           >
             <div className="fields modal-fields">{groupEntry.fields.map(renderField)}</div>
+          </AdminModal>
+        );
+      }
+
+      if (entry.kind === 'staySlide') {
+        const controls = Array.isArray(content.stay?.controls)
+          ? (content.stay.controls as Array<Record<string, any>>)
+          : [];
+        const control = controls[entry.index];
+        if (!control) return null;
+        const role = String(control.role ?? 'none');
+        const i = entry.index;
+        const fields: Field[] = [
+          text(`stay.controls.${i}.label`, 'Slider label', 'Shown to the visitor above the slider.'),
+          text(
+            `stay.controls.${i}.unit`,
+            'Unit',
+            'The small word after the number, for example nights, guests or couples.',
+          ),
+          {
+            path: `stay.controls.${i}.role`,
+            label: 'How it changes the price',
+            kind: 'select',
+            options: STAY_ROLE_OPTIONS,
+            hint: 'Nights sets the length of the stay. Price per night adds value × nights. One-off fee adds value once.',
+          },
+          ...(role === 'nights' || role === 'none'
+            ? []
+            : [
+                numberField(
+                  `stay.controls.${i}.price`,
+                  'Price for one unit (USD)',
+                  '1',
+                  'For a couple slider with 1 couple = 1, this is the price for one couple.',
+                ),
+              ]),
+          numberField(
+            `stay.controls.${i}.min`,
+            'Lowest value',
+            '1',
+            'The first value a visitor can pick. Use 1 so a solo guest can start at 1.',
+          ),
+          numberField(
+            `stay.controls.${i}.defaultValue`,
+            'Starting value',
+            '1',
+            'Where the slider starts. Use 1 for solo, 2 for a couple.',
+          ),
+          numberField(`stay.controls.${i}.max`, 'Highest value', '1'),
+          numberField(`stay.controls.${i}.step`, 'Step', '1', 'Use 1 so the slider moves in whole numbers.'),
+        ];
+        return (
+          <AdminModal
+            key={`stay-slide-${depth}-${i}`}
+            kicker={`Sanctuary stay · slider ${i + 1}`}
+            title={`Edit slider — ${String(control.label ?? 'Slider')}`}
+            note="This slider shows on the stay estimator. Change its words, its range or its price."
+            onClose={onClose}
+          >
+            <div className="fields modal-fields">{fields.map(renderField)}</div>
+            <div className="stay-slide-foot">
+              <button
+                type="button"
+                className="btn ghost item-remove"
+                disabled={controls.length <= 1}
+                onClick={() => removeStaySlide(i)}
+              >
+                Remove this slider
+              </button>
+            </div>
           </AdminModal>
         );
       }

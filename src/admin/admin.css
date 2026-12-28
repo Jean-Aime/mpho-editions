@@ -963,6 +963,54 @@ select {
   color: var(--err);
 }
 
+/* Stay estimator sliders */
+.item-move {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.item-move-btn {
+  min-width: 28px;
+  padding: 4px 6px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.item-move-btn:disabled {
+  opacity: 0.35;
+}
+
+.stay-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.stay-add-label {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stay-add {
+  padding: 5px 9px;
+  font-size: 10px;
+}
+
+.stay-slide-foot {
+  padding: 0 20px 16px;
+}
+
+.stay-slide-foot .item-remove:hover:not(:disabled) {
+  border-color: rgba(238, 158, 145, 0.45);
+  color: var(--err);
+}
+
 /* Edit pop-up windows */
 .admin-modal-backdrop {
   position: fixed;
