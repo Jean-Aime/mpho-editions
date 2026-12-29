@@ -1,7 +1,7 @@
 import { stay, type Currency, type StayControl, type StayRole } from '../config/experienceConfig';
 
 export interface StaySummary {
-  /** "25% of Property" … "Full Private Buyout" */
+  /** Private occupancy status, when applicable. */
   exclusivity: string;
   /** stay & experiences in the selected currency */
   estimate: number;
@@ -99,7 +99,7 @@ export function computeStay(values: StayValues, currency: Currency): StaySummary
       ? 'Private Sanctuary'
       : fullBuyout
         ? 'Full Private Buyout'
-        : `${Math.min(100, Math.round((suites / perProperty) * 100))}% of Property`;
+        : '';
 
   return {
     exclusivity,

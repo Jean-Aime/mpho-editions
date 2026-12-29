@@ -50,11 +50,19 @@ export function StayEstimator({ onSummary }: StayEstimatorProps = {}) {
 
   useEffect(() => {
     if (!onSummary) return;
-    const parts = stay.controls.map(
+    const controlParts = stay.controls.map(
       (control) => `${values[control.id] ?? control.defaultValue} ${control.unit}`,
     );
+    const resultParts = [
+      `${resultLabel('estimate', 'Estimated stay')}: ${currencyAmount(summary.estimate, currency)} ${currency.code}`,
+      `${resultLabel('conservation', 'Conservation contribution')}: ${currencyAmount(summary.conservation, currency)} ${currency.code}`,
+      summary.exclusivity
+        ? `${resultLabel('exclusivity', 'Exclusivity')}: ${summary.exclusivity}`
+        : '',
+      `${resultLabel('season', 'Season window')}: ${summary.seasonWindow}`,
+    ].filter(Boolean);
     onSummary(
-      `${parts.join(' · ')} — ${resultLabel('estimate', 'Estimated stay')}: ${currencyAmount(summary.estimate, currency)} ${currency.code}; ${resultLabel('conservation', 'Conservation contribution')}: ${currencyAmount(summary.conservation, currency)} ${currency.code}; ${resultLabel('exclusivity', 'Exclusivity')}: ${summary.exclusivity}; ${resultLabel('season', 'Season window')}: ${summary.seasonWindow}.`,
+      `${controlParts.join(' · ')} — ${resultParts.join('; ')}.`,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [values, currencyCode, onSummary]);
@@ -80,6 +88,9 @@ export function StayEstimator({ onSummary }: StayEstimatorProps = {}) {
         return summary.seasonWindow;
     }
   };
+  const visibleResults = stay.results.filter(
+    (result) => result.id !== 'exclusivity' || summary.exclusivity,
+  );
 
   return (
     <section
@@ -214,7 +225,7 @@ export function StayEstimator({ onSummary }: StayEstimatorProps = {}) {
             </h3>
 
             <dl className="relative mt-6" aria-live="polite">
-              {stay.results.map((result, index) => (
+              {visibleResults.map((result, index) => (
                 <div
                   key={result.id}
                   className={`flex items-start justify-between gap-6 py-4 ${
