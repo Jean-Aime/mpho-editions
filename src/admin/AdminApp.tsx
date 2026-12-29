@@ -93,6 +93,8 @@ const UPLOAD_EXTENSION_FORMATS: Record<string, UploadFileFormat> = {
   webm: UPLOAD_FILE_FORMATS['video/webm'],
 };
 
+const MAX_BLOB_UPLOAD_BYTES = 5 * 1024 ** 4;
+
 function detectFileFormat(file: File): UploadFileFormat | null {
   const byMime = UPLOAD_FILE_FORMATS[file.type.toLowerCase()];
   if (byMime) return byMime;
@@ -248,7 +250,6 @@ function MediaFieldEditor({
   const accept = isVideo
     ? 'video/mp4,video/webm,.mp4,.webm'
     : 'image/png,image/jpeg,image/webp,image/avif';
-  const canUploadAnySize = import.meta.env.DEV || directUpload;
   const previewSrc =
     localPreview && localPreview.kind === kind && (!localPreview.uploadedSrc || localPreview.uploadedSrc === src)
       ? localPreview.objectUrl
@@ -458,9 +459,11 @@ function MediaFieldEditor({
             {field.hint ?? 'Its size and position stay as they are.'}{' '}
             {isVideo
               ? `${
-                  canUploadAnySize
-                    ? 'MP4 or WEBM, any size.'
-                    : 'MP4 or WEBM, up to 2.5 MB without cloud storage.'
+                  import.meta.env.DEV
+                    ? 'MP4 or WEBM, limited only by available disk space.'
+                    : directUpload
+                      ? 'MP4 or WEBM, up to 5 TB per file with Vercel Blob storage.'
+                      : 'MP4 or WEBM, up to 2.5 MB without Vercel Blob storage.'
                 } Keeps its original resolution and plays muted on a loop.`
               : `PNG, JPG, WEBP or AVIF${
                   import.meta.env.DEV
@@ -589,6 +592,7 @@ type ModalEntry =
 
 const STAY_ROLE_OPTIONS = [
   { value: 'nights', label: 'Nights — sets how many nights the stay lasts' },
+  { value: 'guest-multiplier', label: 'Guests — multiplies the suite price, with no separate fee' },
   { value: 'per-night', label: 'Price per night — price × value × nights' },
   { value: 'suites', label: 'Suites — price per night, and counts for exclusivity' },
   { value: 'once', label: 'One-off fee — price × value' },
@@ -597,6 +601,7 @@ const STAY_ROLE_OPTIONS = [
 
 const STAY_ROLE_LABELS: Record<string, string> = {
   nights: 'sets the nights',
+  'guest-multiplier': 'multiplies suite price · no separate fee',
   'per-night': 'price per night',
   suites: 'price per night · counts for exclusivity',
   once: 'one-off fee',
@@ -623,8 +628,8 @@ const STAY_PRESETS = [
     min: 1,
     max: 8,
     defaultValue: 2,
-    role: 'per-night',
-    rate: 'guestNightly',
+    role: 'guest-multiplier',
+    rate: '',
   },
   {
     key: 'suites',
@@ -676,7 +681,9 @@ function describeStayControl(control: Record<string, any>): string {
   const role = String(control.role ?? 'none');
   const price = Number(control.price ?? 0);
   const pricing =
-    role === 'none' ? 'no price' : `${STAY_ROLE_LABELS[role] ?? role} · $${price.toLocaleString()}`;
+    role === 'none' || role === 'guest-multiplier'
+      ? STAY_ROLE_LABELS[role] ?? 'no price'
+      : `${STAY_ROLE_LABELS[role] ?? role} · $${price.toLocaleString()}`;
   return `${control.min ?? 0}–${control.max ?? 0} ${control.unit ?? ''} · starts at ${
     control.defaultValue ?? 0
   } · ${pricing}`;
@@ -1213,7 +1220,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
       step: 1,
       defaultValue: preset.defaultValue,
       role: preset.role,
-      price: preset.rate ? Number(rates[preset.rate] ?? 0) : 0,
+      ...(preset.rate ? { price: Number(rates[preset.rate] ?? 0) } : {}),
     });
     update('stay.controls', next);
     setModals((current) => [...current, { kind: 'staySlide', index: next.length - 1 }]);
@@ -1294,6 +1301,9 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
 
       if (import.meta.env.DEV && !isVideo && file.size > 12 * 1024 * 1024) {
         throw new Error('The image must be 12 MB or smaller.');
+      }
+      if (!import.meta.env.DEV && directUpload && isVideo && file.size > MAX_BLOB_UPLOAD_BYTES) {
+        throw new Error('Vercel Blob supports video files up to 5 TB each.');
       }
       if (!import.meta.env.DEV && !directUpload && file.size > 2.5 * 1024 * 1024) {
         throw new Error(
@@ -1788,7 +1798,7 @@ export function AdminApp({ getToken, onSignOut }: AdminAppProps) {
             options: STAY_ROLE_OPTIONS,
             hint: 'Nights sets the length of the stay. Price per night adds value × nights. One-off fee adds value once.',
           },
-          ...(role === 'nights' || role === 'none'
+          ...(role === 'nights' || role === 'guest-multiplier' || role === 'none'
             ? []
             : [
                 numberField(

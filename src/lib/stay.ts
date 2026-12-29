@@ -17,14 +17,18 @@ export type StayValues = Record<string, number>;
 
 /** Older content has no role; work it out from the slider id. */
 export function stayRole(control: StayControl): StayRole {
+  if (control.id === 'guests' && (!control.role || control.role === 'per-night')) {
+    return 'guest-multiplier';
+  }
+  if (control.id === 'suites' && control.role === 'per-night') return 'suites';
   if (control.role) return control.role;
   switch (control.id) {
     case 'nights':
       return 'nights';
+    case 'guests':
+      return 'guest-multiplier';
     case 'suites':
       return 'suites';
-    case 'guests':
-      return 'per-night';
     case 'permits':
     case 'rituals':
       return 'once';
@@ -40,8 +44,6 @@ function stayPrice(control: StayControl): number {
   switch (control.id) {
     case 'suites':
       return rates.suiteNightly ?? 0;
-    case 'guests':
-      return rates.guestNightly ?? 0;
     case 'permits':
       return rates.permitFee ?? 0;
     case 'rituals':
@@ -53,12 +55,10 @@ function stayPrice(control: StayControl): number {
 
 /**
  * Flexible stay estimate, driven by the sliders the admin made:
- *   nights slider × every slider that is priced per night
+ *   suite price × suites × nights × guests
+ *   + other sliders priced per night
  *   + every slider that is priced once
  *   conserve = subtotal × conservationRate
- *
- * With the default sliders (4 nights · 1 suite · 2 guests · 2 permits ·
- * 3 rituals) this matches the earlier fixed formula.
  */
 export function computeStay(values: StayValues, currency: Currency): StaySummary {
   const { rates, suitesPerProperty, seasonWindow } = stay;
@@ -70,16 +70,20 @@ export function computeStay(values: StayValues, currency: Currency): StaySummary
   };
 
   const nightsControl = controls.find((control) => stayRole(control) === 'nights');
+  const guestsControl = controls.find((control) => stayRole(control) === 'guest-multiplier');
   const nights = nightsControl ? valueOf(nightsControl) : 1;
+  const guests = guestsControl ? valueOf(guestsControl) : 1;
 
   let subtotal = 0;
   let suites: number | null = null;
 
   controls.forEach((control) => {
     const role = stayRole(control);
-    if (role === 'per-night' || role === 'suites') {
+    if (role === 'suites') {
+      suites = valueOf(control);
+      subtotal += nights * guests * suites * stayPrice(control);
+    } else if (role === 'per-night') {
       subtotal += nights * valueOf(control) * stayPrice(control);
-      if (role === 'suites') suites = valueOf(control);
     } else if (role === 'once') {
       subtotal += valueOf(control) * stayPrice(control);
     }

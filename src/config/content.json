@@ -432,8 +432,7 @@
       {
         "id": "guests",
         "label": "Number of guests",
-        "role": "per-night",
-        "price": 7,
+        "role": "guest-multiplier",
         "min": 1,
         "max": 7,
         "step": 1,
@@ -443,7 +442,7 @@
       {
         "id": "suites",
         "label": "Private suites required",
-        "role": "per-night",
+        "role": "suites",
         "price": 1380,
         "min": 1,
         "max": 4,
@@ -486,8 +485,7 @@
       }
     ],
     "rates": {
-      "suiteNightly": 1314,
-      "guestNightly": 7,
+      "suiteNightly": 1380,
       "permitFee": 1500,
       "ritualFee": 280,
       "conservationRate": 0

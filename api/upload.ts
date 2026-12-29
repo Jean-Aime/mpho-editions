@@ -13,9 +13,10 @@ import {
 
 // Without Blob storage, hosted uploads travel through a serverless function in
 // a base64 JSON body. Vercel caps that request at about 4.5 MB, so keep the
-// GitHub fallback at 2.5 MB per file. Videos of any size use direct upload to
-// Vercel Blob when the project has a Blob store connected.
+// GitHub fallback at 2.5 MB per file. Large videos use direct multipart upload
+// to Vercel Blob, which supports files up to 5 TB.
 const MAX_HOSTED_BYTES = 2.5 * 1024 * 1024;
+const MAX_BLOB_UPLOAD_BYTES = 5 * 1024 ** 4;
 const MAX_REQUEST_BYTES = 3_800_000;
 const BLOB_PATH_PATTERN = /^(videos|images)\/([A-Za-z0-9][A-Za-z0-9._-]{0,120})$/;
 
@@ -82,6 +83,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse): Pro
           }
           return {
             allowedContentTypes: [resolved.mime],
+            maximumSizeInBytes: MAX_BLOB_UPLOAD_BYTES,
             addRandomSuffix: true,
             cacheControlMaxAge: 60 * 60 * 24 * 30,
           };

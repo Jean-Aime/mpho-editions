@@ -119,7 +119,7 @@ export interface Skill {
 export type StayFieldId = string;
 
 /** How one slider adds to the estimate. */
-export type StayRole = 'nights' | 'per-night' | 'suites' | 'once' | 'none';
+export type StayRole = 'nights' | 'guest-multiplier' | 'per-night' | 'suites' | 'once' | 'none';
 
 export interface StayControl {
   id: StayFieldId;
@@ -132,7 +132,7 @@ export interface StayControl {
   unit: string;
   /** how this slider adds to the price (defaults by id for older content) */
   role?: StayRole;
-  /** price in USD for one unit of this slider */
+  /** price in USD for one unit when the slider's role has a separate fee */
   price?: number;
 }
 
@@ -166,7 +166,6 @@ export interface StayContent {
   results: StayResultDef[];
   rates: {
     suiteNightly: number;
-    guestNightly: number;
     permitFee: number;
     ritualFee: number;
     conservationRate: number;
