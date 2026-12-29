@@ -443,7 +443,7 @@
       {
         "id": "suites",
         "label": "Private suites required",
-        "role": "suites",
+        "role": "per-night",
         "price": 200,
         "min": 1,
         "max": 4,
