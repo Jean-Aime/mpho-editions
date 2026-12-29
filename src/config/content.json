@@ -444,7 +444,7 @@
         "id": "suites",
         "label": "Private suites required",
         "role": "per-night",
-        "price": 200,
+        "price": 1380,
         "min": 1,
         "max": 4,
         "step": 1,
@@ -461,17 +461,6 @@
         "step": 1,
         "defaultValue": 2,
         "unit": "permits"
-      },
-      {
-        "id": "rituals",
-        "label": "SPA Experience",
-        "role": "once",
-        "price": 280,
-        "min": 0,
-        "max": 7,
-        "step": 0,
-        "defaultValue": 1,
-        "unit": "rituals"
       }
     ],
     "results": [
