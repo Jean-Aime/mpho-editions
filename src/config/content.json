@@ -424,7 +424,7 @@
         "role": "nights",
         "price": 0,
         "min": 1,
-        "max": 14,
+        "max": 28,
         "step": 1,
         "defaultValue": 4,
         "unit": "nights"
@@ -444,7 +444,7 @@
         "id": "suites",
         "label": "Private suites required",
         "role": "suites",
-        "price": 1350,
+        "price": 200,
         "min": 1,
         "max": 4,
         "step": 1,
@@ -482,6 +482,28 @@
         "step": 1,
         "defaultValue": 4,
         "role": "nights",
+        "price": 0
+      },
+      {
+        "id": "slider-2",
+        "label": "Number of nights",
+        "unit": "nights",
+        "min": 1,
+        "max": 14,
+        "step": 1,
+        "defaultValue": 4,
+        "role": "nights",
+        "price": 0
+      },
+      {
+        "id": "slider-3",
+        "label": "New slider",
+        "unit": "units",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "defaultValue": 1,
+        "role": "none",
         "price": 0
       }
     ],
