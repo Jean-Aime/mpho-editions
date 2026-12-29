@@ -51,7 +51,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse): Pro
 
   if (!inquiryDeliveryConfigured()) {
     console.error(
-      'Inquiry form is not connected: set WEB3FORMS_ACCESS_KEY or INQUIRY_WEBHOOK_URL in the environment.',
+      'Inquiry webhook is not connected: set INQUIRY_WEBHOOK_URL in the environment.',
     );
     sendJson(res, 503, { error: 'The inquiry form is not connected yet. Please try again later.' });
     return;

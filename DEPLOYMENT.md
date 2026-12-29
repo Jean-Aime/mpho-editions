@@ -79,20 +79,20 @@ After the first production deploy, check the headers and CSP in a normal browser
 
 ## 8. Connect the inquiry form to email or CRM
 
-The public inquiry form posts to `/api/inquiry`. The API checks the fields, limits repeat sends and sends the inquiry to a real destination. Pick one option, add the variable in Vercel for **Production**, then redeploy.
-
 **Option A — email to your inbox (Web3Forms, easiest)**
 
-1. Open https://web3forms.com and enter the reservations inbox email address.
-2. Copy the access key shown on the page or sent by email.
-3. In Vercel, add `WEB3FORMS_ACCESS_KEY` with that value (server-only; do not add a `VITE_` prefix).
-4. Redeploy and send a test inquiry from the live site.
+1. Create a Web3Forms form for the reservations inbox and copy its access key.
+2. In Vercel, add `VITE_WEB3FORMS_ACCESS_KEY` with that value for **Production**.
+3. Make sure `VITE_INQUIRY_USE_WEBHOOK` is not set to `true`, then redeploy and test the live form.
+
+Web3Forms access keys are public by design. The Free plan requires submissions to be sent directly from the visitor's browser; its API blocks server-side submissions unless you have an active paid plan and have safelisted the server IP. The site CSP allows connections only to the Web3Forms submission endpoint.
+For migration, a previously configured `WEB3FORMS_ACCESS_KEY` is also read during the build and embedded into the public site bundle. You can rename it to `VITE_WEB3FORMS_ACCESS_KEY` in Vercel when convenient; do not treat either variable as a secret.
 
 **Option B — CRM or automation webhook**
 
-Set `INQUIRY_WEBHOOK_URL` to an HTTPS address that accepts a JSON `POST` (for example HubSpot, Pipedrive, Zapier, Make or your own service). Each inquiry arrives as JSON with `type`, `source`, `submittedAt`, `name`, `email`, `property`, `arrival`, `departure` and `message`. If both variables are set, the webhook is used.
+Set `INQUIRY_WEBHOOK_URL` to an HTTPS address that accepts a JSON `POST` (for example HubSpot, Pipedrive, Zapier, Make or your own service), and set `VITE_INQUIRY_USE_WEBHOOK=true` for **Production**. Each inquiry arrives as JSON with `type`, `source`, `submittedAt`, `name`, `email`, `property`, `arrival`, `departure` and `message`. The webhook URL stays server-only.
 
-Until one variable is set, the form shows an error and keeps the typed message, and the API returns `503` and logs the missing setting. The API requires a same-site request, allows six sends per address in ten minutes, and drops bot submissions through a hidden field.
+For webhook mode, the API validates submissions, requires a same-site request, limits repeat sends, and drops bot submissions through a hidden field. For Web3Forms mode, its public access key is sent from the browser as required by the Free plan.
 
 ## How publishing works
 

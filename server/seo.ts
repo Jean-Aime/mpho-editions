@@ -159,7 +159,7 @@ export function buildPublicCsp(scriptHashes: string[] = []): string {
     "font-src 'self' data:",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
-    "connect-src 'self'",
+    "connect-src 'self' https://api.web3forms.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "frame-src 'none'",

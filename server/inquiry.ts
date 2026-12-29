@@ -80,49 +80,18 @@ export function parseInquiry(body: unknown): InquiryPayload {
 }
 
 interface DeliveryConfig {
-  web3formsKey: string;
   webhookUrl: string;
 }
 
 function readConfig(): DeliveryConfig {
   return {
-    web3formsKey: (process.env.WEB3FORMS_ACCESS_KEY ?? '').trim(),
     webhookUrl: (process.env.INQUIRY_WEBHOOK_URL ?? '').trim(),
   };
 }
 
-/** True when at least one delivery destination is configured on the server. */
+/** True when the server-side webhook destination is configured. */
 export function inquiryDeliveryConfigured(): boolean {
-  const { web3formsKey, webhookUrl } = readConfig();
-  return Boolean(web3formsKey || webhookUrl);
-}
-
-async function sendViaWeb3Forms(accessKey: string, inquiry: InquiryPayload): Promise<void> {
-  const response = await fetch('https://api.web3forms.com/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      access_key: accessKey,
-      subject: `Stay inquiry — ${inquiry.property} — ${inquiry.name}`,
-      from_name: 'Mpho Editions website',
-      replyto: inquiry.email,
-      name: inquiry.name,
-      email: inquiry.email,
-      property: inquiry.property,
-      arrival: inquiry.arrival || 'Not set',
-      departure: inquiry.departure || 'Not set',
-      message: inquiry.message || 'No extra message',
-      botcheck: false,
-    }),
-  });
-
-  const result = (await response.json().catch(() => ({}))) as {
-    success?: boolean;
-    message?: string;
-  };
-  if (!response.ok || result.success === false) {
-    throw new Error(result.message || `Email service returned status ${response.status}.`);
-  }
+  return Boolean(readConfig().webhookUrl);
 }
 
 async function sendViaWebhook(url: string, inquiry: InquiryPayload): Promise<void> {
@@ -158,15 +127,8 @@ async function sendViaWebhook(url: string, inquiry: InquiryPayload): Promise<voi
 }
 
 /** Send the inquiry to the configured destination. Throws when delivery fails. */
-export async function deliverInquiry(inquiry: InquiryPayload): Promise<'webhook' | 'web3forms'> {
-  const { web3formsKey, webhookUrl } = readConfig();
-  if (webhookUrl) {
-    await sendViaWebhook(webhookUrl, inquiry);
-    return 'webhook';
-  }
-  if (web3formsKey) {
-    await sendViaWeb3Forms(web3formsKey, inquiry);
-    return 'web3forms';
-  }
-  throw new Error('Inquiry delivery is not configured.');
+export async function deliverInquiry(inquiry: InquiryPayload): Promise<void> {
+  const { webhookUrl } = readConfig();
+  if (!webhookUrl) throw new Error('Inquiry webhook is not configured.');
+  await sendViaWebhook(webhookUrl, inquiry);
 }

@@ -53,28 +53,65 @@ export function InquiryModal({ open, onClose, stayBrief = '' }: InquiryModalProp
     setStatus('sending');
     setError('');
     try {
-      const response = await fetch('/api/inquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          property,
-          arrival,
-          departure,
-          message: stayBrief
-            ? [message.trim(), `Stay planner: ${stayBrief}`].filter(Boolean).join('\n\n')
-            : message,
-          website,
-        }),
-      });
-      const data = (await response.json().catch(() => ({}))) as { error?: unknown };
-      if (!response.ok) {
-        throw new Error(
-          typeof data.error === 'string'
-            ? data.error
-            : 'We could not send your inquiry. Please try again in a moment.',
-        );
+      if (!website.trim()) {
+        const inquiryMessage = stayBrief
+          ? [message.trim(), `Stay planner: ${stayBrief}`].filter(Boolean).join('\n\n')
+          : message.trim();
+
+        if (import.meta.env.VITE_INQUIRY_USE_WEBHOOK === 'true') {
+          const response = await fetch('/api/inquiry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              email,
+              property,
+              arrival,
+              departure,
+              message: inquiryMessage,
+              website,
+            }),
+          });
+          const data = (await response.json().catch(() => ({}))) as { error?: unknown };
+          if (!response.ok) {
+            throw new Error(
+              typeof data.error === 'string'
+                ? data.error
+                : 'We could not send your inquiry. Please try again in a moment.',
+            );
+          }
+        } else {
+          const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+          if (!accessKey) {
+            throw new Error('The inquiry form is not connected yet. Please try again later.');
+          }
+          const response = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: accessKey,
+              subject: `Stay inquiry — ${property} — ${name.trim()}`,
+              from_name: 'Mpho Editions website',
+              replyto: email.trim(),
+              name: name.trim(),
+              email: email.trim(),
+              property,
+              arrival: arrival || 'Not set',
+              departure: departure || 'Not set',
+              message: inquiryMessage || 'No extra message',
+              botcheck: false,
+            }),
+          });
+          const data = (await response.json().catch(() => ({}))) as {
+            success?: boolean;
+            message?: string;
+          };
+          if (!response.ok || data.success !== true) {
+            throw new Error(
+              data.message || 'We could not send your inquiry. Please try again in a moment.',
+            );
+          }
+        }
       }
       setSent(true);
       setStatus('idle');

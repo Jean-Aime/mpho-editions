@@ -404,9 +404,15 @@ export default defineConfig(({ mode }) => {
   const siteUrl = normalizeSiteUrl(env.VITE_SITE_URL || process.env.VITE_SITE_URL);
   const clerkPublishableKey =
     env.VITE_CLERK_PUBLISHABLE_KEY || process.env.VITE_CLERK_PUBLISHABLE_KEY;
+  const web3formsAccessKey =
+    env.VITE_WEB3FORMS_ACCESS_KEY ||
+    process.env.VITE_WEB3FORMS_ACCESS_KEY ||
+    env.WEB3FORMS_ACCESS_KEY ||
+    process.env.WEB3FORMS_ACCESS_KEY ||
+    '';
 
-  // Make server-only inquiry keys from .env visible to the local API handler.
-  for (const key of ['WEB3FORMS_ACCESS_KEY', 'INQUIRY_WEBHOOK_URL']) {
+  // Make the optional webhook URL from .env visible to the local API handler.
+  for (const key of ['INQUIRY_WEBHOOK_URL']) {
     if (!process.env[key] && env[key]) process.env[key] = env[key];
   }
 
@@ -414,6 +420,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), contentPanel(), siteVersion(), siteSeo(siteUrl, clerkPublishableKey)],
     define: {
       __SITE_VERSION__: JSON.stringify(contentVersion()),
+      'import.meta.env.VITE_WEB3FORMS_ACCESS_KEY': JSON.stringify(web3formsAccessKey),
     },
     build: {
       sourcemap: false,
